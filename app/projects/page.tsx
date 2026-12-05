@@ -87,6 +87,7 @@ export default function Projects() {
               <Screen
                 src={p.shot!}
                 alt={`${p.name} screenshot`}
+                caption={`Fig ${i + 1}.0 · ${p.name}`}
                 h={p.slug === "pystruct" ? 1116 : 1000}
                 className="transition-transform duration-700 ease-out-quint group-hover:scale-[1.02]"
               />

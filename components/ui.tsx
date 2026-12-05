@@ -48,14 +48,18 @@ export function Arrow() {
 export function Label({
   children,
   light,
+  n,
 }: {
   children: React.ReactNode;
   light?: boolean;
+  /** Logbook-style section number, e.g. "02". */
+  n?: string;
 }) {
   return (
     <p
       className={`flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] ${light ? "text-white/70" : "text-body"}`}
     >
+      {n && <span className="font-mono tracking-normal text-accent">{n}</span>}
       <span className="h-0.5 w-7 bg-accent" />
       {children}
     </p>
@@ -69,12 +73,15 @@ export function Screen({
   h = 1000,
   className = "",
   style,
+  caption,
 }: {
   src: string;
   alt: string;
   h?: number;
   className?: string;
   style?: React.CSSProperties;
+  /** Figure label shown in the window bar, e.g. "Fig 1.0 · Hermit". */
+  caption?: string;
 }) {
   return (
     <div
@@ -88,6 +95,7 @@ export function Screen({
         {[0, 1, 2].map((i) => (
           <span key={i} className="size-2 rounded-full bg-black/15" />
         ))}
+        {caption && <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-body">{caption}</span>}
       </div>
       <Image
         src={src}

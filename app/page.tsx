@@ -66,7 +66,7 @@ export default function Home() {
       {/* Tools, on the dark water the waves roll into */}
       <section aria-label="Tools I ship with" className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white">
         <div className="flex justify-center">
-          <Label light>Tools I ship with</Label>
+          <Label light n="01">Tools I ship with</Label>
         </div>
         <div className="mt-8 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <ul className="marquee flex w-max gap-4">
@@ -85,7 +85,7 @@ export default function Home() {
       <section className={`${wrap} py-20 md:py-28`}>
         <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <Label>Selected projects</Label>
+            <Label n="02">Selected projects</Label>
             <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl">
               Shipped and <span className="text-accent">live</span>.
             </h2>
@@ -111,7 +111,7 @@ export default function Home() {
                 Read the case study
                 <Arrow />
               </span>
-              {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={p.slug === "pystruct" ? 1116 : 1000} className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0" />}
+              {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} caption={`Fig 2.${i + 1}`} h={p.slug === "pystruct" ? 1116 : 1000} className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0" />}
             </Link>
           ))}
         </div>
@@ -122,7 +122,7 @@ export default function Home() {
         <div data-reveal className="relative overflow-hidden rounded-3xl bg-accent px-8 py-14 text-white md:px-14 md:py-16">
           <div className="relative grid gap-10 md:grid-cols-[1fr_1.4fr] md:items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/80">Charting the course</p>
+              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80"><span className="font-mono tracking-normal text-white">03</span><span className="h-0.5 w-7 bg-white" />Charting the course</p>
               <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-5xl">Where I&apos;m headed.</h2>
             </div>
             <ul className="grid gap-3">

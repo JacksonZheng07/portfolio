@@ -15,10 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return p ? { title: p.name, description: p.tagline } : {};
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
     <section data-reveal className="grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
-      <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">{title}</h2>
+      <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">
+        <span className="mr-3 font-mono tracking-normal text-accent">{n}</span>
+        {title}
+      </h2>
       <div>{children}</div>
     </section>
   );
@@ -85,11 +88,11 @@ export default async function CaseStudy({ params }: Props) {
         )}
 
         <div className="mx-auto mt-16 max-w-5xl">
-          <Section title="Overview">
+          <Section n="1.0" title="Overview">
             <p className="text-xl leading-relaxed">{p.overview}</p>
           </Section>
 
-          <Section title="What I did">
+          <Section n="2.0" title="What I did">
             <ol className="grid gap-4">
               {p.contributions.map((c, k) => (
                 <li key={c} className="flex gap-5 text-[17px] leading-relaxed">
@@ -100,7 +103,7 @@ export default async function CaseStudy({ params }: Props) {
             </ol>
           </Section>
 
-          <Section title="How it works">
+          <Section n="3.0" title="How it works">
             <FlowDiagram steps={p.architecture} title={p.name} />
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {p.technical.map((t) => (
@@ -119,7 +122,7 @@ export default async function CaseStudy({ params }: Props) {
             </div>
           </Section>
 
-          <Section title="Build log">
+          <Section n="4.0" title="Build log">
             <ol data-timeline className="relative">
               <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-line" />
               <span data-fill aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px origin-top scale-y-0 bg-accent" />
