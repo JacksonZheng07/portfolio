@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import Palette, { type PaletteItem } from "@/components/Palette";
+import { projects } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export const wrap = "mx-auto max-w-[1200px] px-6";
@@ -174,6 +176,16 @@ export function Sea({
   );
 }
 
+const paletteItems: PaletteItem[] = [
+  { label: "Home", hint: "Page", href: "/" },
+  { label: "Projects", hint: "Page", href: "/projects/" },
+  { label: "Experience", hint: "Page", href: "/experience/" },
+  ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
+  { label: "Copy email", hint: site.email, copy: site.email },
+  { label: "GitHub", hint: "github.com", href: site.github },
+  { label: "LinkedIn", hint: "linkedin.com", href: site.linkedin },
+];
+
 export function Nav() {
   return (
     <header className="sticky top-0 z-30 border-b border-black/5 bg-paper/85 backdrop-blur-md">
@@ -192,6 +204,7 @@ export function Nav() {
           aria-label="Pages"
           className="flex items-center gap-6 text-sm font-medium md:gap-9"
         >
+          <Palette items={paletteItems} />
           <Link href="/projects/" className="hover:text-accent">
             Projects
           </Link>

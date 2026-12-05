@@ -225,6 +225,25 @@
   filter: none;
 }
 
+.kbd {
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.palette[open] {
+  animation: palette-in 0.18s var(--ease-out-quint);
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.98;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -259,5 +278,8 @@
   }
   .flow-dot {
     display: none;
+  }
+  .palette[open] {
+    animation: none;
   }
 }
