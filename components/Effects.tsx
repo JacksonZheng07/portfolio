@@ -13,17 +13,21 @@ export default function Effects() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
 
-    // Elements that come into view together are staggered so they don't all land at once.
+    // Elements that come into view together are staggered so they don't all land at once; an authored d() delay is kept as
+    // the element's own offset. Anything already scrolled past shows at once, so a jump or restored scroll never waits on it.
     const reveal = new IntersectionObserver(
-      (entries) =>
-        entries
-          // Anything already scrolled past counts too, so a fast scroll or a jump link never leaves it hidden.
-          .filter((e) => e.isIntersecting || e.boundingClientRect.top < 0)
-          .forEach((e, i) => {
-            (e.target as HTMLElement).style.setProperty("--d", `${100 + i * 150}ms`);
-            e.target.classList.add("in");
-            reveal.unobserve(e.target);
-          }),
+      (entries) => {
+        let n = 0;
+        entries.forEach((e) => {
+          if (!e.isIntersecting && e.boundingClientRect.top >= 0) return;
+          const el = e.target as HTMLElement;
+          const own = el.style.getPropertyValue("--d");
+          const delay = !e.isIntersecting ? 0 : own ? parseFloat(own) + 100 : 100 + n++ * 150;
+          el.style.setProperty("--d", `${delay}ms`);
+          el.classList.add("in");
+          reveal.unobserve(el);
+        });
+      },
       { rootMargin: "0px 0px -8% 0px" },
     );
     document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
@@ -62,9 +66,22 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("pointermove", move));
     }
 
+    // Plain timelines (a case study's build log): the accent line grows with scroll.
+    document.querySelectorAll<HTMLElement>("[data-timeline]:not(:has([data-route]))").forEach((tl) => {
+      const grow = tl.querySelector<HTMLElement>("[data-fill]");
+      if (!grow) return;
+      const onGrow = () => {
+        const r = tl.getBoundingClientRect();
+        grow.style.scale = `1 ${still ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.65 - r.top) / r.height))}`;
+      };
+      onGrow();
+      addEventListener("scroll", onGrow, { passive: true });
+      cleanups.push(() => removeEventListener("scroll", onGrow));
+    });
+
     // Voyage route: a curve drawn through every island (a zig-zag on desktop, straight on phones). The wake traces it as you
     // scroll, the ship rides its tip, and each island opens once the ship reaches it and closes if you scroll back above.
-    const line = document.querySelector<HTMLElement>("[data-timeline]");
+    const line = document.querySelector<HTMLElement>("[data-timeline]:has([data-route])");
     const base = line?.querySelector<SVGPathElement>("[data-route]");
     const fill = line?.querySelector<SVGPathElement>("[data-fill]");
     const ship = line?.querySelector<HTMLElement>("[data-ship]");
@@ -116,8 +133,9 @@ export default function Effects() {
         deck.forEach((card, i) => {
           const next = deck[i + 1];
           if (!next) return;
-          const a = card.getBoundingClientRect();
-          const b = next.getBoundingClientRect();
+          // Measure the unscaled wrappers so a card's own shrink doesn't feed back into the next frame.
+          const a = card.parentElement!.getBoundingClientRect();
+          const b = next.parentElement!.getBoundingClientRect();
           const p = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
           card.style.transform = `scale(${1 - p * 0.06})`;
           card.style.filter = `brightness(${1 - p * 0.3})`;
@@ -125,7 +143,11 @@ export default function Effects() {
       };
       onDeck();
       addEventListener("scroll", onDeck, { passive: true });
-      cleanups.push(() => removeEventListener("scroll", onDeck));
+      addEventListener("resize", onDeck);
+      cleanups.push(() => {
+        removeEventListener("scroll", onDeck);
+        removeEventListener("resize", onDeck);
+      });
     }
 
     return () => cleanups.forEach((c) => c());

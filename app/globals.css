@@ -216,6 +216,15 @@
   }
 }
 
+/* Keyboard focus never lands on a card that hasn't revealed yet. */
+.js [data-port]:focus-within .port-card,
+.js [data-port]:focus-within .port-card > *,
+.js [data-reveal]:focus-within {
+  opacity: 1;
+  translate: 0 0;
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -225,12 +234,16 @@
     translate: none;
   }
   .js [data-port] .port-card,
+  .js [data-port][data-side] .port-card,
   .js [data-port] .port-card > *,
   .js [data-port] .port-marker {
     opacity: 1;
     translate: none;
     scale: none;
     filter: none;
+  }
+  .js [data-port] .port-marker::after {
+    display: none;
   }
   [data-intro],
   .float-a,

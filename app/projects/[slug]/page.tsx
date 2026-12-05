@@ -43,7 +43,7 @@ export default async function CaseStudy({ params }: Props) {
           <div data-intro className="mt-10">
             <Label light>{p.kind} · {p.year}</Label>
           </div>
-          <h1 data-intro style={d(80)} className="mt-5 text-[clamp(3.25rem,9vw,7.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
+          <h1 data-intro style={d(80)} className="mt-5 text-[clamp(2.75rem,9vw,7.5rem)] font-extrabold [overflow-wrap:anywhere] uppercase leading-[0.88] tracking-[-0.05em]">
             {p.name}
             <span className="text-accent">.</span>
           </h1>
