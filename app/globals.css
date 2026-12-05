@@ -233,6 +233,9 @@
   background: white;
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
+body:has(dialog.palette[open]) {
+  overflow: hidden;
+}
 .palette[open] {
   animation: palette-in 0.18s var(--ease-out-quint);
 }
