@@ -247,6 +247,23 @@
   rotate: 180deg;
 }
 
+/* Lamp: a hairline highlight on a dark card's top edge with a faint warm glow spilling down. */
+.lamp {
+  position: relative;
+  isolation: isolate;
+}
+.lamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 15%, rgb(255 255 255 / 0.45) 50%, transparent 85%) top / 100% 1px no-repeat,
+    radial-gradient(60% 50% at 50% 0%, rgb(255 90 31 / 0.16), transparent 70%);
+}
+
 .kbd {
   border-radius: 4px;
   padding: 1px 5px;

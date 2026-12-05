@@ -117,7 +117,7 @@ export default function Experience() {
                 <span className={`port-marker relative z-[5] col-start-1 row-start-1 mt-2 block md:col-start-2 md:w-[120px] ${left ? "md:justify-self-start" : "md:justify-self-end"}`}>
                   <Island kind={e.kind} />
                 </span>
-                <div className={`port-card col-start-2 row-start-1 min-w-0 rounded-2xl p-6 md:p-7 ${left ? "md:col-start-1 md:text-right" : "md:col-start-3"} ${incoming ? "bg-ink text-white" : "bg-white ring-1 ring-line"}`}>
+                <div className={`port-card col-start-2 row-start-1 min-w-0 rounded-2xl p-6 md:p-7 ${left ? "md:col-start-1 md:text-right" : "md:col-start-3"} ${incoming ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}>
                   <div className={`flex flex-wrap items-center gap-3 text-xs ${left ? "md:justify-end" : ""}`}>
                     <span className={`font-mono ${incoming ? "text-accent" : "text-body"}`}>{range(e.start, e.kind === "award" ? undefined : "end" in e ? e.end : undefined)}</span>
                     <span className={`rounded-full px-2.5 py-0.5 font-bold uppercase tracking-wider ${incoming ? "bg-white/10 text-white" : work ? "bg-ink text-white" : "bg-paper text-ink"}`}>{kindLabel[e.kind]}</span>

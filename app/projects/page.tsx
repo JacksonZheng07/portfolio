@@ -47,7 +47,7 @@ export default function Projects() {
               href={`/projects/${p.slug}/`}
               data-reveal
               data-stack-card
-              className={`group grid origin-top items-center gap-10 overflow-hidden rounded-3xl p-8 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 ${i % 2 ? "bg-ink text-white" : "bg-white ring-1 ring-line"}`}
+              className={`group grid origin-top items-center gap-10 overflow-hidden rounded-3xl p-8 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 ${i % 2 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
             >
               <div className={i % 2 ? "md:order-2" : ""}>
                 <p className="font-mono text-sm text-accent">0{i + 1}</p>

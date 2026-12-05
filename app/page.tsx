@@ -102,7 +102,7 @@ export default function Home() {
               href={`/projects/${p.slug}/`}
               data-reveal
               style={d(i * 100)}
-              className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-3xl p-8 transition-transform duration-500 ease-out-quint hover:-translate-y-1.5 ${i === 1 ? "bg-ink text-white" : "bg-white ring-1 ring-line"}`}
+              className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-3xl p-8 transition-transform duration-500 ease-out-quint hover:-translate-y-1.5 ${i === 1 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
             >
               <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${i === 1 ? "text-white/60" : "text-body"}`}>{p.kind} · {p.year}</p>
               <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">{p.name}</h3>
