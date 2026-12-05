@@ -100,10 +100,12 @@ export default function Experience() {
           slides in when the ship arrives. Desktop alternates cards either side of a centred lane; phones keep the lane on the left. */}
       <section className={`${wrap} overflow-x-clip pb-28 pt-12`}>
         <ol data-timeline className="relative">
-          <span aria-hidden="true" className="absolute bottom-0 left-[27px] top-4 w-0.5 bg-[repeating-linear-gradient(to_bottom,var(--color-line)_0_8px,transparent_8px_16px)] md:left-1/2 md:-ml-px" />
-          <span data-fill aria-hidden="true" className="absolute bottom-0 left-[26.5px] top-4 w-[3px] origin-top rounded-full [transform:scaleY(0)] bg-accent md:left-1/2 md:-ml-[1.5px]" />
-          <span data-ship aria-hidden="true" className="absolute left-[12px] top-0 z-10 size-8 md:left-1/2 md:-ml-4">
-            <Ship className="size-8 -translate-y-1/2" />
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+            <path data-route fill="none" stroke="var(--color-line)" strokeWidth="2" strokeDasharray="8 8" />
+            <path data-fill fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          <span data-ship aria-hidden="true" className="absolute left-0 top-0 z-10 size-8">
+            <Ship className="size-8" />
           </span>
           {timeline.career.map((e, k) => {
             const project = "slug" in e && e.slug ? projectBySlug(e.slug) : undefined;
@@ -111,8 +113,8 @@ export default function Experience() {
             const incoming = e.start === "incoming";
             const left = k % 2 === 0;
             return (
-              <li key={e.title + e.org} data-port data-side={left ? "left" : "right"} className="relative grid grid-cols-[56px_1fr] items-start gap-x-4 pb-10 last:pb-0 md:-mt-28 md:first:mt-0 md:grid-cols-[1fr_120px_1fr] md:gap-x-6">
-                <span className="port-marker relative z-[5] col-start-1 row-start-1 mt-2 block md:col-start-2">
+              <li key={e.title + e.org} data-port data-side={left ? "left" : "right"} className="relative grid grid-cols-[56px_1fr] items-start gap-x-4 pb-10 last:pb-0 md:-mt-28 md:first:mt-0 md:grid-cols-[1fr_300px_1fr] md:gap-x-6">
+                <span className={`port-marker relative z-[5] col-start-1 row-start-1 mt-2 block md:col-start-2 md:w-[120px] ${left ? "md:justify-self-start" : "md:justify-self-end"}`}>
                   <Island kind={e.kind} />
                 </span>
                 <div className={`port-card col-start-2 row-start-1 min-w-0 rounded-2xl p-6 md:p-7 ${left ? "md:col-start-1 md:text-right" : "md:col-start-3"} ${incoming ? "bg-ink text-white" : "bg-white ring-1 ring-line"}`}>

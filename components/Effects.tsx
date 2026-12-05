@@ -62,23 +62,51 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("pointermove", move));
     }
 
+    // Voyage route: a curve drawn through every island (a zig-zag on desktop, straight on phones). The wake traces it as you
+    // scroll, the ship rides its tip, and each island opens once the ship reaches it and closes if you scroll back above.
     const line = document.querySelector<HTMLElement>("[data-timeline]");
-    const fill = line?.querySelector<HTMLElement>("[data-fill]");
+    const base = line?.querySelector<SVGPathElement>("[data-route]");
+    const fill = line?.querySelector<SVGPathElement>("[data-fill]");
     const ship = line?.querySelector<HTMLElement>("[data-ship]");
     const ports = [...(line?.querySelectorAll<HTMLElement>("[data-port]") ?? [])];
-    if (line && fill) {
+    if (line && base && fill) {
+      let total = 0;
+      let stops: number[] = [];
+      const build = () => {
+        const pts = ports.map((port) => {
+          const m = port.querySelector<HTMLElement>(".port-marker")!;
+          return { x: port.offsetLeft + m.offsetLeft + m.offsetWidth / 2, y: port.offsetTop + m.offsetTop + m.offsetHeight * 0.6 };
+        });
+        if (!pts.length) return;
+        const all = [{ x: pts[0].x, y: 0 }, ...pts, { x: pts[pts.length - 1].x, y: line.offsetHeight }];
+        let d = `M${all[0].x} ${all[0].y}`;
+        for (let k = 1; k < all.length; k++) {
+          const a = all[k - 1], b = all[k], my = (a.y + b.y) / 2;
+          d += ` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+        }
+        base.setAttribute("d", d);
+        fill.setAttribute("d", d);
+        total = fill.getTotalLength();
+        fill.style.strokeDasharray = `${total}`;
+        stops = pts.map((pt) => pt.y);
+        onScroll();
+      };
       const onScroll = () => {
+        if (!total) return;
         const r = line.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (innerHeight * 0.65 - r.top) / r.height));
-        fill.style.transform = `scaleY(${p})`;
-        const shipY = p * (r.height - 16) + 16;
-        if (ship) ship.style.transform = `translateY(${shipY}px)`;
-        // A port opens once the ship reaches its marker, and closes again if you scroll back above it.
-        ports.forEach((port) => port.classList.toggle("reached", still || port.offsetTop + 30 <= shipY));
+        fill.style.strokeDashoffset = `${total * (1 - p)}`;
+        const at = fill.getPointAtLength(total * p);
+        if (ship) ship.style.transform = `translate(${at.x - 16}px, ${at.y - 16}px)`;
+        ports.forEach((port, k) => port.classList.toggle("reached", still || stops[k] <= at.y + 8));
       };
-      onScroll();
+      const ro = new ResizeObserver(build);
+      ro.observe(line);
       addEventListener("scroll", onScroll, { passive: true });
-      cleanups.push(() => removeEventListener("scroll", onScroll));
+      cleanups.push(() => {
+        ro.disconnect();
+        removeEventListener("scroll", onScroll);
+      });
     }
 
     // Project deck: as the next card slides over one, the covered card shrinks and dims a little.
