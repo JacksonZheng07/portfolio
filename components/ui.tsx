@@ -45,6 +45,18 @@ export function Arrow() {
 }
 
 /** Small uppercase label with an accent dash. */
+/** Two-tone statement: the first sentence is set in `className` (the strong colour), the rest keeps the muted body colour. */
+export function Lead({ text, className }: { text: string; className: string }) {
+  const k = text.indexOf(". ");
+  if (k < 0) return <>{text}</>;
+  return (
+    <>
+      <span className={className}>{text.slice(0, k + 1)}</span>
+      {text.slice(k + 1)}
+    </>
+  );
+}
+
 export function Label({
   children,
   light,

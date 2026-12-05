@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FlowDiagram from "@/components/FlowDiagram";
-import { Arrow, Chevron, Label, Screen, d, outline, primary, wrap } from "@/components/ui";
+import { Arrow, Chevron, Label, Lead, Screen, d, outline, primary, wrap } from "@/components/ui";
 import { projectBySlug, projects } from "@/lib/projects";
 
 export const dynamicParams = false;
@@ -47,7 +47,7 @@ export default async function CaseStudy({ params }: Props) {
             {p.name}
             <span className="text-accent">.</span>
           </h1>
-          <p data-intro style={d(160)} className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 md:text-xl">{p.tagline}</p>
+          <p data-intro style={d(160)} className="mt-6 max-w-2xl text-lg leading-relaxed text-white/60 md:text-xl"><Lead text={p.tagline} className="text-white" /></p>
           <div data-intro style={d(240)} className="mt-8 flex flex-wrap items-center gap-3">
             {p.live && (
               <a href={p.live} target="_blank" rel="noreferrer" className={primary}>

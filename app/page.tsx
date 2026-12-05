@@ -35,7 +35,7 @@ export default function Home() {
               <span className="text-accent">mate</span>.
             </h1>
             <p data-intro style={d(160)} className="mt-7 max-w-[30rem] text-lg leading-relaxed text-body md:text-xl">
-              I&apos;m Jackson, a software engineer building backends that hold under load. Currently at Dealwire.
+              <span className="text-ink">I&apos;m Jackson, a software engineer building backends that hold under load.</span> Currently at Dealwire.
             </p>
             <div data-intro style={d(240)} className="mt-9 flex flex-wrap items-center gap-3">
               <Link href="/projects/" className={primary}>

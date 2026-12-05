@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arrow, Label, Screen, d, wrap } from "@/components/ui";
+import { Arrow, Label, Lead, Screen, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -62,7 +62,7 @@ export default function Projects() {
                 <p
                   className={`mt-4 max-w-md text-lg leading-relaxed ${i % 2 ? "text-white/70" : "text-body"}`}
                 >
-                  {p.tagline}
+                  <Lead text={p.tagline} className={i % 2 ? "text-white" : "text-ink"} />
                 </p>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {p.tags.slice(0, 2).map((t) => (
