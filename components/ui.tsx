@@ -44,11 +44,11 @@ export function Arrow() {
   );
 }
 
-/** Small uppercase label with an accent dash. */
-/** Two-tone statement: the first sentence is set in `className` (the strong colour), the rest keeps the muted body colour. */
+/** Two-tone statement: the lead clause (first sentence, else up to the first colon or comma) takes `className`; the rest stays muted. */
 export function Lead({ text, className }: { text: string; className: string }) {
-  const k = text.indexOf(". ");
-  if (k < 0) return <>{text}</>;
+  const breaks = text.includes(". ") ? [". "] : [": ", ", "];
+  const k = Math.min(...breaks.map((m) => text.indexOf(m)).filter((i) => i >= 0));
+  if (!Number.isFinite(k)) return <>{text}</>;
   return (
     <>
       <span className={className}>{text.slice(0, k + 1)}</span>
@@ -57,6 +57,7 @@ export function Lead({ text, className }: { text: string; className: string }) {
   );
 }
 
+/** Small uppercase label with an accent dash. */
 export function Label({
   children,
   light,
