@@ -1,0 +1,148 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import FlowDiagram from "@/components/FlowDiagram";
+import { Arrow, Chevron, Label, Screen, d, outline, primary, wrap } from "@/components/ui";
+import { projectBySlug, projects } from "@/lib/projects";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = projectBySlug((await params).slug);
+  return p ? { title: p.name, description: p.tagline } : {};
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section data-reveal className="grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
+      <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+export default async function CaseStudy({ params }: Props) {
+  const p = projectBySlug((await params).slug);
+  if (!p) notFound();
+  const i = projects.indexOf(p);
+  const nextUp = projects[(i + 1) % projects.length];
+
+  return (
+    <>
+      <header className={`bg-ink text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
+        <div className={`${wrap} pt-12 md:pt-16`}>
+          <Link href="/projects/" className="group inline-flex items-center text-sm font-semibold text-white/60 hover:text-white">
+            <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>All projects
+          </Link>
+          <div data-intro className="mt-10">
+            <Label light>{p.kind} · {p.year}</Label>
+          </div>
+          <h1 data-intro style={d(80)} className="mt-5 text-[clamp(3.25rem,9vw,7.5rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.05em]">
+            {p.name}
+            <span className="text-accent">.</span>
+          </h1>
+          <p data-intro style={d(160)} className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70 md:text-xl">{p.tagline}</p>
+          <div data-intro style={d(240)} className="mt-8 flex flex-wrap items-center gap-3">
+            {p.live && (
+              <a href={p.live} target="_blank" rel="noreferrer" className={primary}>
+                Live site
+                <Arrow />
+              </a>
+            )}
+            {p.repo && (
+              <a href={p.repo} target="_blank" rel="noreferrer" className={`${outline} ring-white/25 hover:bg-white/10`}>
+                Source<Chevron />
+              </a>
+            )}
+            <ul className="flex flex-wrap gap-2 md:ml-4">
+              {p.skills.map((s) => (
+                <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div className={wrap}>
+        {p.shot && (
+          <div data-intro style={d(320)} className="-mt-44 md:-mt-60">
+            <Screen src={p.shot} alt={`${p.name} screenshot`} h={p.slug === "pystruct" ? 1116 : 1000} className="mx-auto max-w-5xl" />
+          </div>
+        )}
+
+        {p.tags.length > 0 && (
+          <dl className="mx-auto mt-14 grid max-w-5xl gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-3">
+            {p.tags.slice(0, 3).map((t, k) => (
+              <div key={t.label} data-reveal style={d(k * 80)} className="flex flex-col-reverse bg-white p-6">
+                <dt className="mt-1 text-[15px] text-body">{t.label}</dt>
+                <dd className="text-3xl font-extrabold tracking-[-0.03em] text-accent">{t.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="mx-auto mt-16 max-w-5xl">
+          <Section title="Overview">
+            <p className="text-xl leading-relaxed">{p.overview}</p>
+          </Section>
+
+          <Section title="What I did">
+            <ol className="grid gap-4">
+              {p.contributions.map((c, k) => (
+                <li key={c} className="flex gap-5 text-[17px] leading-relaxed">
+                  <span className="mt-0.5 font-mono text-sm text-accent">{String(k + 1).padStart(2, "0")}</span>
+                  {c}
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section title="How it works">
+            <FlowDiagram steps={p.architecture} title={p.name} />
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {p.technical.map((t) => (
+                <div key={t.area} className="rounded-2xl bg-white p-6 ring-1 ring-line">
+                  <h3 className="font-extrabold">{t.area}</h3>
+                  <ul className="mt-3 grid gap-1.5 text-[15px] text-body">
+                    {t.points.map((pt) => (
+                      <li key={pt} className="flex gap-2.5">
+                        <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-accent" />
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Build log">
+            <ol data-timeline className="relative">
+              <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-line" />
+              <span data-fill aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px origin-top scale-y-0 bg-accent" />
+              {p.timeline.map((t) => (
+                <li key={t.date + t.what} className="relative pb-8 pl-9 last:pb-0">
+                  <span aria-hidden="true" className="absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-accent bg-paper" />
+                  <p className="font-mono text-xs text-body">{t.date}</p>
+                  <p className="mt-1 font-bold">{t.what}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-body">{t.how}</p>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        </div>
+
+        <Link href={`/projects/${nextUp.slug}/`} className="group mx-auto mt-6 flex max-w-5xl items-center justify-between gap-6 rounded-3xl bg-white p-8 ring-1 ring-line transition-colors hover:bg-ink hover:text-white md:p-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-body group-hover:text-white/60">Next project</p>
+            <p className="mt-2 text-3xl font-extrabold uppercase tracking-[-0.04em] md:text-5xl">{nextUp.name}</p>
+          </div>
+          <span className="text-3xl text-accent transition-transform group-hover:translate-x-1">→</span>
+        </Link>
+      </div>
+    </>
+  );
+}

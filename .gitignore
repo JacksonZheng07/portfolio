@@ -15,3 +15,6 @@ playwright-report/
 docs/AGENT-BRIEF.md
 docs/tone/
 docs/superpowers/
+
+# Local-only files, never committed
+private/
