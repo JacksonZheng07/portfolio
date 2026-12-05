@@ -225,6 +225,28 @@
   filter: none;
 }
 
+/* Ticket-stub edge: a row of half-circles in ink hangs off a dark band. */
+.scallop-bottom,
+.scallop-top {
+  position: relative;
+}
+.scallop-bottom::after,
+.scallop-top::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 7px;
+  background: radial-gradient(circle at 7px 0, var(--color-ink) 6.5px, transparent 7px) 0 0 / 14px 7px repeat-x;
+  pointer-events: none;
+}
+.scallop-bottom::after {
+  top: 100%;
+}
+.scallop-top::before {
+  bottom: 100%;
+  rotate: 180deg;
+}
+
 .kbd {
   border-radius: 4px;
   padding: 1px 5px;

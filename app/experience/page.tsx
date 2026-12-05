@@ -148,7 +148,7 @@ export default function Experience() {
       </section>
 
       {/* Closing look at the current role's system. */}
-      <section className="bg-ink text-white">
+      <section className="scallop-top bg-ink text-white">
         <div className={`${wrap} grid items-center gap-14 py-20 md:grid-cols-12 md:py-24`}>
           <div data-reveal className="md:col-span-5">
             <Label light>Now · Dealwire</Label>
