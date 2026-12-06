@@ -63,7 +63,7 @@ export default function Projects() {
                   <p className="mt-4 leading-relaxed text-body">
                     <Lead text={p.tagline} className="text-ink" />
                   </p>
-                  {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={h(p.slug)} className="mt-5" />}
+                  {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={h(p.slug)} loading="lazy" className="mt-5" />}
                 </div>
               </Link>
             </li>
@@ -79,7 +79,7 @@ export default function Projects() {
               className={`[grid-area:1/1] transition-[opacity,translate] duration-500 ease-out-quint motion-reduce:transition-none ${i === 0 ? "on" : ""} [&:not(.on)]:pointer-events-none [&:not(.on)]:translate-y-3 [&:not(.on)]:opacity-0`}
             >
               {p.shot ? (
-                <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} />
+                <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} loading="lazy" />
               ) : (
                 <div className="lamp relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
                   {/* Sea-chart grid */}

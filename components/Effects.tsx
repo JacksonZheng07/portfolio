@@ -175,7 +175,16 @@ export default function Effects() {
         set(best);
       };
       const enter = (e: Event) => { hovering = true; set(rows.indexOf(e.currentTarget as HTMLElement)); };
-      const leave = () => { hovering = false; onScroll(); };
+      // Pointer and keyboard can both hold a row; when one lets go, fall back to whichever still does, else to scroll.
+      const leave = () => {
+        const held = rows.findIndex((r) => r.matches(":hover, :focus"));
+        hovering = held >= 0;
+        if (hovering) set(held);
+        else onScroll();
+      };
+      // Rows can change height after first paint (font swap, wrapping), so re-place the ship when the list resizes.
+      const ro = new ResizeObserver(leave);
+      ro.observe(ledger.querySelector("ol")!);
       rows.forEach((r) => {
         r.addEventListener("pointerenter", enter);
         r.addEventListener("focus", enter);
@@ -184,10 +193,9 @@ export default function Effects() {
       });
       onScroll();
       addEventListener("scroll", onScroll, { passive: true });
-      addEventListener("resize", onScroll);
       cleanups.push(() => {
+        ro.disconnect();
         removeEventListener("scroll", onScroll);
-        removeEventListener("resize", onScroll);
         rows.forEach((r) => {
           r.removeEventListener("pointerenter", enter);
           r.removeEventListener("focus", enter);

@@ -89,6 +89,7 @@ export function Screen({
   style,
   caption,
   url,
+  loading = "eager",
 }: {
   src: string;
   alt: string;
@@ -99,6 +100,8 @@ export function Screen({
   caption?: string;
   /** Live address shown in a centred bar, browser-style. */
   url?: string;
+  /** "lazy" for copies that may sit in a display:none container, so hidden ones never download. */
+  loading?: "eager" | "lazy";
 }) {
   return (
     <div
@@ -126,7 +129,7 @@ export function Screen({
         width={1600}
         height={h}
         sizes="(min-width: 768px) 800px, 92vw"
-        loading="eager"
+        loading={loading}
         className="block h-auto w-full"
       />
     </div>
