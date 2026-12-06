@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Arrow, Label, Screen, Sea, d, outline, primary, wrap } from "@/components/ui";
+import { Arrow, Label, Lead, Screen, Sea, d, outline, primary, wrap } from "@/components/ui";
 import { projectBySlug } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -113,7 +113,7 @@ export default function Home() {
             >
               <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${i === 1 ? "text-white/60" : "text-body"}`}>{p.kind} · {p.year}</p>
               <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">{p.name}</h3>
-              <p className={`mt-3 line-clamp-3 leading-relaxed ${i === 1 ? "text-white/70" : "text-body"}`}>{p.tagline}</p>
+              <p className={`mt-3 line-clamp-3 leading-relaxed ${i === 1 ? "text-white/70" : "text-body"}`}><Lead text={p.tagline} className={i === 1 ? "text-white" : "text-ink"} /></p>
               <span className="mt-5 text-[15px] font-semibold text-accent">
                 Read the case study
                 <Arrow />

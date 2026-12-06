@@ -118,7 +118,7 @@ export default function Projects() {
               <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.03em]">
                 {p.name}
               </h3>
-              <p className="mt-3 leading-relaxed text-body">{p.tagline}</p>
+              <p className="mt-3 leading-relaxed text-body"><Lead text={p.tagline} className="text-ink" /></p>
               <span className="mt-5 inline-block text-[15px] font-semibold text-accent">
                 Read more
                 <Arrow />
