@@ -282,12 +282,13 @@ export default function Effects() {
       });
     }
 
-    // Mono waves: a stack of thin white lines rolling like a swell. Drawn only while on screen; one still frame under
+    // Mono waves: a stack of thin lines rolling like a swell, white by default or ink with data-waves="ink". Drawn only while on screen; one still frame under
     // reduced motion.
     document.querySelectorAll<HTMLCanvasElement>("canvas[data-waves]").forEach((cv) => {
       const ctx = cv.getContext("2d");
       if (!ctx) return;
       const LINES = 14;
+      const rgb = cv.dataset.waves === "ink" ? "17,17,17" : "255,255,255";
       let raf = 0, visible = false, t = 0;
       const draw = () => {
         const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio);
@@ -301,7 +302,7 @@ export default function Effects() {
         for (let i = 0; i < LINES; i++) {
           const base = (h / (LINES + 1)) * (i + 1);
           const amp = 6 + 10 * Math.sin((i / LINES) * Math.PI);
-          ctx.strokeStyle = `rgba(255,255,255,${0.05 + 0.09 * Math.sin((i / LINES) * Math.PI)})`;
+          ctx.strokeStyle = `rgba(${rgb},${0.05 + 0.09 * Math.sin((i / LINES) * Math.PI)})`;
           ctx.beginPath();
           for (let x = 0; x <= w; x += 8) {
             const y = base + amp * Math.sin(x * 0.006 + t * 0.9 + i * 0.45) + amp * 0.5 * Math.sin(x * 0.013 - t * 0.6 + i * 0.9);
