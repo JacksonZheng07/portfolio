@@ -150,7 +150,7 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Project deck: as the next card slides over one, the covered card shrinks and dims a little.
+    // Project deck: as the next card slides over one, the covered card shrinks, dims and heels to alternating sides, like boats at anchor.
     const deck = [...document.querySelectorAll<HTMLElement>("[data-stack] [data-stack-card]")];
     if (deck.length > 1 && !still) {
       const onDeck = () => {
@@ -161,7 +161,7 @@ export default function Effects() {
           const a = card.parentElement!.getBoundingClientRect();
           const b = next.parentElement!.getBoundingClientRect();
           const p = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
-          card.style.transform = `scale(${1 - p * 0.06})`;
+          card.style.transform = `rotate(${(i % 2 ? 1 : -1) * p * 0.8}deg) scale(${1 - p * 0.06})`;
           card.style.filter = `brightness(${1 - p * 0.3})`;
         });
       };

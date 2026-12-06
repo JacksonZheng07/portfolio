@@ -32,7 +32,7 @@ export default function Projects() {
         </p>
       </header>
 
-      {/* The deck: each card pins below the nav and the next one slides over it; covered cards shrink and dim. */}
+      {/* The deck: each card pins below the nav and the next slides over it, leaving its log strip showing; covered cards heel and dim. */}
       <section
         data-stack
         className={`${wrap} grid gap-6 md:gap-10 md:pb-[10vh]`}
@@ -41,18 +41,28 @@ export default function Projects() {
           <div
             key={p.slug}
             className="md:sticky"
-            style={{ top: `${96 + i * 28}px` }}
+            style={{ top: `${96 + i * 44}px` }}
           >
             <Link
               href={`/projects/${p.slug}/`}
               data-reveal
               data-stack-card
-              className={`group grid origin-top items-center gap-10 overflow-hidden rounded-3xl p-8 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 ${i % 2 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
+              className={`group grid origin-top grid-rows-[auto_1fr] items-center gap-x-10 gap-y-8 overflow-hidden rounded-3xl p-8 pt-0 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 md:pt-0 ${i % 2 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
             >
+              {/* Log strip: the part of the card that stays visible once the next one covers it. */}
+              <div className={`col-span-full -mx-8 flex h-11 items-center gap-3 border-b px-8 font-mono text-xs uppercase tracking-wider md:-mx-12 md:px-12 ${i % 2 ? "border-white/10 text-white/60" : "border-line text-body"}`}>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="pennant size-4 shrink-0 text-accent">
+                  <path d="M3 1v14" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M3.5 2h10l-3 3.5 3 3.5h-10z" fill="currentColor" />
+                </svg>
+                <span className="text-accent">No. 0{i + 1}</span>
+                <span className={i % 2 ? "text-white" : "text-ink"}>{p.name}</span>
+                <span aria-hidden="true" className={`h-px flex-1 border-t border-dashed ${i % 2 ? "border-white/20" : "border-ink/20"}`} />
+                <span>{p.year}</span>
+              </div>
               <div className={i % 2 ? "md:order-2" : ""}>
-                <p className="font-mono text-sm text-accent">0{i + 1}</p>
                 <p
-                  className={`mt-4 text-xs font-semibold uppercase tracking-[0.14em] ${i % 2 ? "text-white/60" : "text-body"}`}
+                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${i % 2 ? "text-white/60" : "text-body"}`}
                 >
                   {p.kind} · {p.year}
                 </p>

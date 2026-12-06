@@ -32,8 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh">
         <Effects />
-        {/* Hairline rails at the content edges, behind everything, so solid bands and cards cover them. */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-y-0 left-1/2 -z-10 hidden w-full max-w-[1200px] -translate-x-1/2 border-x border-ink/[0.08] md:block" />
         <Nav />
         <main className="pt-[68px]">{children}</main>
         <Footer />

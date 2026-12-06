@@ -343,3 +343,9 @@ body:has(dialog.palette[open]) {
     transition: none;
   }
 }
+
+/* Deck pennants flutter while their card is hovered. */
+@keyframes flutter { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-8deg) scaleX(0.9); } }
+.pennant path:last-child { transform-origin: 3px 5px; transform-box: view-box; }
+.group:hover .pennant path:last-child { animation: flutter 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .group:hover .pennant path:last-child { animation: none; } }
