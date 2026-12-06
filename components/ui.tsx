@@ -284,9 +284,11 @@ export function Footer() {
                   href={site.github}
                   target="_blank"
                   rel="noreferrer"
-                  className={link}
+                  className={`group ${link}`}
                 >
                   GitHub
+                  <span aria-hidden="true" className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
               <li>
@@ -294,9 +296,11 @@ export function Footer() {
                   href={site.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className={link}
+                  className={`group ${link}`}
                 >
                   LinkedIn
+                  <span aria-hidden="true" className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
               <li>
@@ -308,9 +312,10 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-white/10">
-          <p className={`${wrap} py-6 text-sm text-white/50`}>
-            © 2026 {site.name}
-          </p>
+          <div className={`${wrap} flex items-center justify-between gap-6 py-6 text-sm text-white/50`}>
+            <p>© 2026 {site.name}</p>
+            <p className="font-serif text-base italic text-white/70">Fair winds.</p>
+          </div>
         </div>
       </footer>
     </>
