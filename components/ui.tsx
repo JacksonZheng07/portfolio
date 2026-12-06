@@ -190,7 +190,7 @@ export function Sea({
 const paletteItems: PaletteItem[] = [
   { label: "Home", hint: "Page", href: "/" },
   { label: "Projects", hint: "Page", href: "/projects/" },
-  { label: "Experience", hint: "Page", href: "/experience/" },
+  { label: "My voyage", hint: "Page", href: "/experience/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },
@@ -221,7 +221,7 @@ export function Nav() {
             Projects
           </Link>
           <Link href="/experience/" className="hover:text-accent">
-            Experience
+            Voyage
           </Link>
           <a
             href="#contact"
@@ -280,7 +280,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/experience/" className={link}>
-                  Experience
+                  Voyage
                 </Link>
               </li>
             </ul>

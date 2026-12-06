@@ -19,26 +19,45 @@ export default function Effects() {
       (entries) => {
         let n = 0;
         entries.forEach((e) => {
-          if (!e.isIntersecting && e.boundingClientRect.top >= 0) return;
           const el = e.target as HTMLElement;
-          const own = el.style.getPropertyValue("--d");
+          if ((!e.isIntersecting && e.boundingClientRect.top >= 0) || el.classList.contains("in")) return;
+          el.dataset.d ??= el.style.getPropertyValue("--d");
+          const own = el.dataset.d;
           const delay = !e.isIntersecting ? 0 : own ? parseFloat(own) + 100 : 100 + n++ * 150;
           el.style.setProperty("--d", `${delay}ms`);
+          el.style.transitionDelay = "";
           el.classList.add("in");
-          reveal.unobserve(el);
         });
       },
       { rootMargin: "0px 0px -8% 0px" },
     );
-    document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
-    cleanups.push(() => reveal.disconnect());
+    // Once fully below the fold again it resets, so scrolling back down plays the rise again.
+    const rearm = new IntersectionObserver((entries) =>
+      entries.forEach((e) => {
+        const el = e.target as HTMLElement;
+        if (e.isIntersecting || e.boundingClientRect.top < 0) return;
+        el.style.transitionDelay = "0ms";
+        el.classList.remove("in");
+      }),
+    );
+    document.querySelectorAll("[data-reveal]").forEach((el) => (reveal.observe(el), rearm.observe(el)));
+    cleanups.push(() => (reveal.disconnect(), rearm.disconnect()));
 
     // Numbers like "16,500+" or "40×" count up from zero; anything else is left as written.
+    const frames = new Map<Element, number>();
     const counter = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        counter.unobserve(e.target);
         const el = e.target as HTMLElement;
+        if (!e.isIntersecting) {
+          if (e.boundingClientRect.top > 0 && el.dataset.counted) {
+            delete el.dataset.counted;
+            cancelAnimationFrame(frames.get(el) ?? 0);
+            if (!still) el.textContent = (el.dataset.count ?? "").replace(/\d[\d,]*/, "0");
+          }
+          return;
+        }
+        if (el.dataset.counted) return;
+        el.dataset.counted = "1";
         const text = el.dataset.count ?? "";
         const target = Number(text.replace(/[^\d]/g, ""));
         const suffix = text.replace(/[\d,]/g, "");
@@ -47,13 +66,13 @@ export default function Effects() {
         const step = (now: number) => {
           const k = Math.min(1, (now - t0) / 1600);
           el.textContent = Math.round(target * easeOut(k)).toLocaleString("en-US") + suffix;
-          if (k < 1) requestAnimationFrame(step);
+          if (k < 1) frames.set(el, requestAnimationFrame(step));
         };
-        requestAnimationFrame(step);
+        frames.set(el, requestAnimationFrame(step));
       }),
     );
     document.querySelectorAll("[data-count]").forEach((el) => counter.observe(el));
-    cleanups.push(() => counter.disconnect());
+    cleanups.push(() => (counter.disconnect(), frames.forEach((f) => cancelAnimationFrame(f))));
 
     const stage = document.querySelector<HTMLElement>("[data-tilt]");
     if (stage && !still && matchMedia("(pointer: fine)").matches) {
