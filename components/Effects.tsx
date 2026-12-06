@@ -190,7 +190,7 @@ export default function Effects() {
       const onScroll = () => {
         if (hovering) {
           // The list scrolls under a still cursor; hide the peek until the pointer moves onto a row again.
-          if (rows.some((r) => r.matches(":hover"))) return;
+          if (rows.some((r) => r.matches(":hover, :focus"))) return;
           hovering = false;
         }
         const mid = innerHeight / 2;
@@ -270,8 +270,11 @@ export default function Effects() {
         // The stage centres the frame below the 68px nav strip, so the rim sits 34px under the stage's middle.
         rim.style.translate = "-50% calc(-50% + 34px)";
         rim.style.opacity = String(clamp(1 - e * 1.6));
-        cap.style.opacity = String(clamp((p - 0.7) / 0.2));
-        cap.style.translate = `0 ${(1 - clamp((p - 0.7) / 0.2)) * 16}px`;
+        const o = clamp((p - 0.7) / 0.2);
+        cap.style.opacity = String(o);
+        cap.style.translate = `0 ${(1 - o) * 16}px`;
+        // Hidden (not just transparent) until it surfaces, so its link can't be tabbed to or clicked unseen.
+        cap.style.visibility = o > 0 ? "visible" : "hidden";
       };
       onHole();
       addEventListener("scroll", onHole, { passive: true });
