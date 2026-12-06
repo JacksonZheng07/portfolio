@@ -119,7 +119,7 @@ export default function Projects() {
 
             <div
               data-arc-list
-              className="relative mt-10 h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:absolute md:inset-0 md:mt-0 md:h-auto md:touch-none md:overflow-visible"
+              className="relative mt-10 h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:absolute md:inset-0 md:mt-0 md:h-auto md:pointer-events-none md:touch-none md:overflow-visible"
             >
               {/* The ship marks the helm: the slot at three o'clock the active title turns into. */}
               <span
@@ -138,7 +138,7 @@ export default function Projects() {
                   <li
                     key={p.slug}
                     data-arc-item
-                    className={`absolute left-1/2 top-1/2 whitespace-nowrap ${i === 0 ? "on" : ""}`}
+                    className={`absolute left-1/2 top-1/2 whitespace-nowrap md:pointer-events-auto ${i === 0 ? "on" : ""}`}
                     style={{ opacity: i === 0 ? 1 : 0 }}
                   >
                     <Link
