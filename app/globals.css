@@ -194,12 +194,12 @@
   opacity: 1;
 }
 /* On arrival the island surfaces first, then its card sails in and its lines follow one by one. */
-.js [data-port].reached .port-card { transition-delay: 0.15s; }
-.js [data-port].reached .port-card > * { transition-delay: 0.25s; }
-.js [data-port].reached .port-card > :nth-child(2) { transition-delay: 0.32s; }
-.js [data-port].reached .port-card > :nth-child(3) { transition-delay: 0.39s; }
-.js [data-port].reached .port-card > :nth-child(4) { transition-delay: 0.46s; }
-.js [data-port].reached .port-card > :nth-child(5) { transition-delay: 0.53s; }
+.js [data-port].reached .port-card { transition-delay: 75ms; }
+.js [data-port].reached .port-card > * { transition-delay: 125ms; }
+.js [data-port].reached .port-card > :nth-child(2) { transition-delay: 160ms; }
+.js [data-port].reached .port-card > :nth-child(3) { transition-delay: 195ms; }
+.js [data-port].reached .port-card > :nth-child(4) { transition-delay: 230ms; }
+.js [data-port].reached .port-card > :nth-child(5) { transition-delay: 265ms; }
 /* A ripple spreads from each island as it surfaces. */
 .js [data-port].reached .port-marker::after {
   content: "";
