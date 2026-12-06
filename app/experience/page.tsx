@@ -5,7 +5,7 @@ import { Arrow, Label, Ship, d, shadow, wrap } from "@/components/ui";
 import timeline from "@/content/timeline.json";
 import { projectBySlug } from "@/lib/projects";
 
-export const metadata: Metadata = { title: "Experience" };
+export const metadata: Metadata = { title: "My voyage" };
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const when = (s: string) => (s === "incoming" ? "Incoming" : `${months[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`);
@@ -75,7 +75,7 @@ export default function Experience() {
       <header className={`${wrap} grid items-center gap-10 pb-6 pt-14 md:grid-cols-[1fr_auto] md:pt-20`}>
         <div>
           <div data-intro>
-            <Label>Experience</Label>
+            <Label>My voyage</Label>
           </div>
           <h1 data-intro style={d(80)} className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]">
             Ports of <span className="text-accent">call</span>.
