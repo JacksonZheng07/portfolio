@@ -48,10 +48,10 @@ export default async function CaseStudy({ params }: Props) {
         {sections.map(([n, title]) => (
           <a key={n} href={`#${anchor(title)}`} className="group flex items-center gap-3 py-1">
             <span className="h-px w-4 bg-ink/30 transition-all duration-300 group-hover:bg-ink group-[.on]:w-8 group-[.on]:bg-accent" />
-            <span className="font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100 group-[.on]:opacity-100">
+            <span className="font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-[.on]:opacity-100">
               {n}
             </span>
-            <span className="-ml-1.5 rounded bg-paper/90 px-1.5 font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="-ml-1.5 rounded bg-paper/90 px-1.5 font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               {title}
             </span>
           </a>

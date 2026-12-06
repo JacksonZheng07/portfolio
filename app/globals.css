@@ -266,13 +266,16 @@
 
 /* The case-study ruler fades in once its sections reach the viewport. */
 .ruler {
+  visibility: hidden;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
 }
 .ruler.show {
+  visibility: visible;
   opacity: 1;
-  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .kbd {
@@ -334,5 +337,9 @@ body:has(dialog.palette[open]) {
   }
   .palette[open] {
     animation: none;
+  }
+  .ruler,
+  .ruler * {
+    transition: none;
   }
 }
