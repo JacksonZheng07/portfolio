@@ -60,22 +60,6 @@
   }
 }
 
-/* The screenshot stack drifts gently on its own. */
-.float-a {
-  animation: float 9s ease-in-out infinite;
-}
-.float-b {
-  animation: float 11s ease-in-out -3s infinite;
-}
-.float-c {
-  animation: float 10s ease-in-out -6s infinite;
-}
-@keyframes float {
-  50% {
-    translate: 0 -14px;
-  }
-}
-
 .marquee {
   animation: marquee 38s linear infinite;
 }
@@ -328,9 +312,6 @@ body:has(dialog.palette[open]) {
     display: none;
   }
   [data-intro],
-  .float-a,
-  .float-b,
-  .float-c,
   .spin-slow,
   .sail,
   .marquee,
