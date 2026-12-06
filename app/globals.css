@@ -337,10 +337,10 @@ body:has(dialog.palette[open]) {
 @property --fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @keyframes arc-fill { to { --fill: 100%; } }
 /* --fill set here too so browsers without @property still get a valid gradient. */
-.arc-title { --fill: 0%; color: var(--color-accent); transition: color 0.3s; }
+.arc-title { --fill: 0%; color: #a3a29e; transition: color 0.3s; }
 [data-arc-item].on .arc-title {
   color: transparent;
-  background: linear-gradient(90deg, var(--color-accent) var(--fill), color-mix(in oklab, var(--color-accent) 45%, transparent) var(--fill));
+  background: linear-gradient(90deg, var(--color-accent) var(--fill), #a3a29e var(--fill));
   -webkit-background-clip: text;
   background-clip: text;
   animation: arc-fill 3.5s linear forwards;
