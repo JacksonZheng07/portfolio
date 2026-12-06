@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   basePath,
   images: { unoptimized: true },
   trailingSlash: true,
+  devIndicators: false,
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   /*
    * There is an unrelated package-lock.json in the home directory, so Next

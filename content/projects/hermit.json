@@ -1,0 +1,108 @@
+{
+  "slug": "hermit",
+  "name": "Hermit",
+  "tagline": "Tell Hermit what your business needs and it finds the commercial space already built for it, then shows exactly what's left to do. Built at HackPrinceton 2026 for CoStar's AI for the Built World track.",
+  "start": "2026-11-14",
+  "end": "2026-11-15",
+  "skills": ["TypeScript", "Next.js", "React", "Gemini", "SQLite", "Postgres"],
+  "repo": "https://github.com/audreynge/Hermit",
+  "overview": "A first-time business owner can't afford a tenant rep or a contractor at every tour, and a listing never says whether the back rooms have plumbing or the lot fits ten cars. Hermit joins three kinds of evidence that normally live apart: CoStar building records, Matterport interior scans and Vexcel aerial imagery. One agent plans the search, screens cheap evidence first and reaches for expensive evidence only on promising spaces. The model only plans and explains; deterministic tools do the measuring and counting, and every number links to its source.",
+  "contributions": [
+    "Wrote the build brief and the technical design spec the team built from.",
+    "Built the core: the data pipeline, deterministic room matching, the rules checks and the budgeted agent loop.",
+    "Built the web app: plan, results and Shell Report pages, an SSE agent API, recorded-run replay and the Playwright suite.",
+    "Led the chat-first redesign: survey folded into the conversation, agent thinking shown live, layout studio and drafted broker emails.",
+    "Moved storage to SQLite: bundle, room graphs, replays, conversations and saved spaces.",
+    "Added a regulation research sub-agent with verified citations and LA parcel zoning lookups.",
+    "Added the room-aware Matterport viewer, Vexcel ortho and oblique views, a Gemini provider and an MCP server.",
+    "Ran the release bug sweep: must-haves enforced in code, a report verifier and honest fallbacks when a provider fails."
+  ],
+  "technical": [
+    {
+      "area": "Agent and retrieval",
+      "points": [
+        "LLM turns a sentence, survey or sketch into a structured RequirementSpec.",
+        "Search funnel: top 50 from records, site context for 20, room graphs for 8, up to 5 reports.",
+        "Budgets of about 25 tool calls and 4 photo checks per search, streamed as a live trace.",
+        "The agent can drop, escalate or reorder candidates on evidence."
+      ]
+    },
+    {
+      "area": "Deterministic scoring",
+      "points": [
+        "Hungarian assignment of required rooms to scanned rooms by size, label, fixtures and adjacency.",
+        "Shoelace areas from scan polygons, checked against listed size.",
+        "HVAC, electrical, fire, parking, zoning and ADA screening flags with cited rules.",
+        "Missing CoStar fields are unknown, never a pass."
+      ]
+    },
+    {
+      "area": "Data pipeline",
+      "points": [
+        "Offline ETL over the CoStar kit, Matterport GraphQL and Vexcel imagery.",
+        "OpenStreetMap, Census and traffic counts for neighborhood context.",
+        "SQLite locally, Supabase Postgres for the catalog."
+      ]
+    },
+    {
+      "area": "Frontend",
+      "points": [
+        "Chat-first studio with a layout editor and live agent trace.",
+        "Shell Report: layout on the real floor plan, evidence side by side, 3D tour.",
+        "Printable packet and drafted broker messages that are never sent automatically."
+      ]
+    }
+  ],
+  "architecture": [
+    "Spoken request, survey or sketched layout",
+    "RequirementSpec from the planner model",
+    "search_shells: CoStar filter and rank, top 50",
+    "site_context: zoning, parking, aerials for top 20",
+    "Room graphs + Hungarian fit for up to 8",
+    "Rules checks and work estimates",
+    "Photo checks on uncertain rooms",
+    "Shell Reports streamed to the studio"
+  ],
+  "timeline": [
+    {
+      "date": "Nov 14, 2026 2:43 AM",
+      "what": "Wrote the build brief and technical design spec.",
+      "how": "Laid out the runtime architecture, the search funnel and the honesty rules before any code."
+    },
+    {
+      "date": "Nov 14, 2026 3:13 AM",
+      "what": "Built the Hermit core.",
+      "how": "Data pipeline, deterministic matching, rules checks and the agent loop."
+    },
+    {
+      "date": "Nov 14, 2026 3:26 AM",
+      "what": "Shipped the first web app.",
+      "how": "Plan, results and shell pages over an SSE agent API, with replay, a sample bundle and Playwright tests."
+    },
+    {
+      "date": "Nov 14, 2026 4:53 AM",
+      "what": "Redesigned it chat-first.",
+      "how": "Survey, conversational search with visible agent thinking, layout studio, email drafts and the beach UI."
+    },
+    {
+      "date": "Nov 14, 2026 5:35 AM",
+      "what": "Moved storage to SQLite.",
+      "how": "Bundle, room graphs, replays, server-side conversations and saved spaces."
+    },
+    {
+      "date": "Nov 14, 2026 6:14 AM",
+      "what": "Added regulation research.",
+      "how": "A sub-agent with verified citations and LA parcel zoning, wired into search, reports and chat."
+    },
+    {
+      "date": "Nov 14, 2026 12:10 PM",
+      "what": "Added aerial and 3D views.",
+      "how": "Vexcel ortho and oblique views, a street minimap and a black-and-white fit plan with scale bar."
+    },
+    {
+      "date": "Nov 14, 2026 2:43 PM",
+      "what": "Ran the release bug sweep.",
+      "how": "Must-haves enforced in code, a report verifier, provider fallbacks and cleaner broker drafts."
+    }
+  ]
+}
