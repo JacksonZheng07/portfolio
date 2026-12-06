@@ -150,58 +150,72 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Project ledger: the entry nearest mid-screen (or the one under the pointer) lights up, the ship sails to it and the
-    // chart beside it switches to that project.
-    const ledger = document.querySelector<HTMLElement>("[data-ledger]");
-    if (ledger) {
-      const rows = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-row]")];
-      const charts = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-chart]")];
-      const ship = ledger.querySelector<HTMLElement>("[data-ledger-ship]");
-      let hovering = false;
-      const set = (n: number) => {
-        rows.forEach((r, i) => r.classList.toggle("on", i === n));
-        charts.forEach((c, i) => c.classList.toggle("on", i === n));
-        const li = rows[n].parentElement!;
-        if (ship) ship.style.transform = `translateY(${li.offsetTop + li.offsetHeight / 2 - 16}px)`;
+    // Project voyage: on wide screens the row pins and vertical scroll sails it sideways; elsewhere it is a native
+    // swipeable row. Either way the ship and its wake follow progress and the counter names the port in view.
+    const voyage = document.querySelector<HTMLElement>("[data-voyage]");
+    if (voyage) {
+      const track = voyage.querySelector<HTMLElement>("[data-voyage-track]")!;
+      const ship = voyage.querySelector<HTMLElement>("[data-voyage-ship]")!;
+      const wake = voyage.querySelector<HTMLElement>("[data-voyage-wake]")!;
+      const count = voyage.querySelector<HTMLElement>("[data-voyage-count]")!;
+      const ports = [...track.children] as HTMLElement[];
+      const wide = matchMedia("(min-width: 768px)");
+      let pinned = false;
+      let dist = 0;
+
+      const place = (p: number) => {
+        ship.style.left = `calc(${p} * (100% - 2rem))`;
+        wake.style.scale = `${p} 1`;
+        count.textContent = String(Math.round(p * (ports.length - 1)) + 1).padStart(2, "0");
       };
       const onScroll = () => {
-        if (hovering) return;
-        const mid = innerHeight / 2;
-        let best = 0;
-        rows.forEach((r, i) => {
-          const a = r.getBoundingClientRect(), b = rows[best].getBoundingClientRect();
-          if (Math.abs(a.top + a.height / 2 - mid) < Math.abs(b.top + b.height / 2 - mid)) best = i;
-        });
-        set(best);
+        if (!pinned) return;
+        const p = dist > 0 ? Math.min(1, Math.max(0, -voyage.getBoundingClientRect().top / dist)) : 0;
+        track.style.transform = `translateX(${-p * dist}px)`;
+        place(p);
       };
-      const enter = (e: Event) => { hovering = true; set(rows.indexOf(e.currentTarget as HTMLElement)); };
-      // Pointer and keyboard can both hold a row; when one lets go, fall back to whichever still does, else to scroll.
-      const leave = () => {
-        const held = rows.findIndex((r) => r.matches(":hover, :focus"));
-        hovering = held >= 0;
-        if (hovering) set(held);
-        else onScroll();
+      const onSwipe = () => {
+        if (pinned) return;
+        const max = track.scrollWidth - track.clientWidth;
+        place(max > 0 ? track.scrollLeft / max : 0);
       };
-      // Rows can change height after first paint (font swap, wrapping), so re-place the ship when the list resizes.
-      const ro = new ResizeObserver(leave);
-      ro.observe(ledger.querySelector("ol")!);
-      rows.forEach((r) => {
-        r.addEventListener("pointerenter", enter);
-        r.addEventListener("focus", enter);
-        r.addEventListener("pointerleave", leave);
-        r.addEventListener("blur", leave);
-      });
-      onScroll();
+      const layout = () => {
+        pinned = wide.matches && !still;
+        voyage.classList.toggle("pinned", pinned);
+        track.style.transform = "";
+        if (pinned) {
+          track.scrollLeft = 0;
+          // Measured to the last port plus the row's side padding, since scrollWidth may leave out the trailing padding.
+          const pad = parseFloat(getComputedStyle(track).paddingLeft);
+          const end = ports[ports.length - 1].getBoundingClientRect().right - track.getBoundingClientRect().left;
+          dist = Math.max(0, end + pad - innerWidth);
+          voyage.style.setProperty("--len", `${dist + innerHeight}px`);
+          onScroll();
+        } else {
+          voyage.style.removeProperty("--len");
+          onSwipe();
+        }
+      };
+      // Tabbing to a port that is off to the side scrolls the page to the point where that port is centred.
+      const onFocus = (e: FocusEvent) => {
+        if (!pinned) return;
+        const li = ports.find((el) => el.contains(e.target as Node));
+        if (!li) return;
+        track.scrollLeft = 0;
+        const x = Math.min(dist, Math.max(0, li.offsetLeft - (innerWidth - li.offsetWidth) / 2));
+        scrollTo({ top: voyage.getBoundingClientRect().top + scrollY + x, behavior: "instant" });
+      };
+
+      layout();
       addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", layout);
+      track.addEventListener("scroll", onSwipe, { passive: true });
+      track.addEventListener("focusin", onFocus);
       cleanups.push(() => {
-        ro.disconnect();
         removeEventListener("scroll", onScroll);
-        rows.forEach((r) => {
-          r.removeEventListener("pointerenter", enter);
-          r.removeEventListener("focus", enter);
-          r.removeEventListener("pointerleave", leave);
-          r.removeEventListener("blur", leave);
-        });
+        removeEventListener("resize", layout);
+        track.removeEventListener("scroll", onSwipe);
+        track.removeEventListener("focusin", onFocus);
       });
     }
 
