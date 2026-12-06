@@ -353,3 +353,10 @@ body:has(dialog.palette[open]) {
   .inline-shot { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .peek { transition: none; } }
+
+/* Projects porthole, active mode (set by Effects): pinned for a scroll runway while the opening grows. */
+.porthole-rim { display: none; }
+.porthole.on { height: 270svh; }
+.porthole.on .porthole-stage { position: sticky; top: 0; height: 100svh; padding-top: 68px; overflow: clip; }
+.porthole.on .porthole-rim { display: block; }
+.porthole:not(.on) .porthole-stage { padding-block: 2rem; }

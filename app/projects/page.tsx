@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
 
+const latest = projects[0];
 const h = (slug: string) => (slug === "pystruct" ? 1116 : 1000);
 
 export default function Projects() {
@@ -30,6 +32,36 @@ export default function Projects() {
           came together.
         </p>
       </header>
+
+      {/*
+        The porthole: scrolling opens a porthole onto the latest project, then its caption surfaces. Effects pins it and
+        drives the opening; without JS or with reduced motion it simply shows open.
+      */}
+      <section data-porthole className="porthole">
+        <div className="porthole-stage relative flex items-center justify-center px-4">
+          <div data-porthole-frame className="relative aspect-[16/10] w-[min(1100px,100%,calc((100svh-120px)*1.6))] overflow-hidden rounded-[18px] bg-ink">
+            <Image
+              data-porthole-img
+              src={latest.shot!}
+              alt={`${latest.name} screenshot`}
+              fill
+              sizes="(min-width: 1100px) 1100px, 100vw"
+              className="object-cover object-top"
+            />
+            <div data-porthole-caption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-28 text-white md:p-10 md:pt-44">
+              <p className="font-mono text-xs uppercase tracking-wider text-accent">Latest port · {latest.kind}</p>
+              <Link href={`/projects/${latest.slug}/`} className="group mt-2 inline-flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">{latest.name}</span>
+                <span className="text-[15px] font-semibold text-accent transition-transform group-hover:translate-x-1">Read the case study →</span>
+              </Link>
+            </div>
+          </div>
+          {/* The rim, sized by Effects to the opening; it fades as the porthole clears the frame. */}
+          <div data-porthole-rim aria-hidden="true" className="porthole-rim pointer-events-none absolute left-1/2 top-1/2 rounded-full border-[10px] border-ink">
+            <span className="absolute inset-1 rounded-full border border-dashed border-white/40" />
+          </div>
+        </div>
+      </section>
 
       {/* The ledger: one entry per project. The ship sails to the entry you're on; with a mouse, that project's shot follows the cursor. */}
       <section data-ledger className={`${wrap} pb-24`}>

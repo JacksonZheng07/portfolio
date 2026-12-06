@@ -247,6 +247,41 @@ export default function Effects() {
       });
     }
 
+    // Projects porthole: over the pinned runway a soft-edged circle grows from a porthole to past the frame's corners,
+    // the shot settles from a slight zoom, the rim fades out and the caption surfaces near the end.
+    const hole = document.querySelector<HTMLElement>("[data-porthole]");
+    if (hole && !still) {
+      const frame = hole.querySelector<HTMLElement>("[data-porthole-frame]")!;
+      const img = hole.querySelector<HTMLElement>("[data-porthole-img]")!;
+      const rim = hole.querySelector<HTMLElement>("[data-porthole-rim]")!;
+      const cap = hole.querySelector<HTMLElement>("[data-porthole-caption]")!;
+      hole.classList.add("on");
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      const onHole = () => {
+        const r = hole.getBoundingClientRect();
+        const p = clamp(-r.top / (r.height - innerHeight));
+        const e = easeOut(clamp(p / 0.84));
+        const w = frame.offsetWidth, hh = frame.offsetHeight;
+        const start = Math.min(w, hh) * 0.22, end = Math.hypot(w, hh) / 2 + 40;
+        const rad = start + (end - start) * e;
+        frame.style.maskImage = `radial-gradient(circle ${rad}px at 50% 50%, #000 ${rad - 24}px, transparent ${rad}px)`;
+        img.style.scale = String(1.14 - 0.14 * e);
+        rim.style.width = rim.style.height = `${rad * 2 + 8}px`;
+        // The stage centres the frame below the 68px nav strip, so the rim sits 34px under the stage's middle.
+        rim.style.translate = "-50% calc(-50% + 34px)";
+        rim.style.opacity = String(clamp(1 - e * 1.6));
+        cap.style.opacity = String(clamp((p - 0.7) / 0.2));
+        cap.style.translate = `0 ${(1 - clamp((p - 0.7) / 0.2)) * 16}px`;
+      };
+      onHole();
+      addEventListener("scroll", onHole, { passive: true });
+      addEventListener("resize", onHole);
+      cleanups.push(() => {
+        removeEventListener("scroll", onHole);
+        removeEventListener("resize", onHole);
+      });
+    }
+
     return () => cleanups.forEach((c) => c());
   }, [path]);
 
