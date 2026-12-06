@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Label, Lead, Screen, Sea, d, outline, primary, wrap } from "@/components/ui";
 import { projectBySlug } from "@/lib/projects";
@@ -57,17 +58,22 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Real screenshots, stacked in perspective; the stack tilts with the cursor. */}
-          <div data-intro style={d(300)} className="relative h-[300px] [perspective:2200px] sm:h-[420px] md:h-[500px]">
-            <div
-              data-tilt
-              className="absolute left-0 top-0 h-[560px] w-[760px] origin-top-left scale-[0.5] transition-transform duration-[900ms] ease-out-quint [transform-style:preserve-3d] [transform:rotateX(10deg)_rotateY(-18deg)_rotateZ(2deg)] sm:scale-[0.72] md:scale-[0.95]"
-            >
-              <Screen src="/shots/hermit.webp" alt="Hermit landing page" className="float-a absolute left-[60px] top-0 w-[620px]" style={{ transform: "translateZ(0)" }} />
-              <Screen src="/shots/skyprint.webp" alt="SkyPrint landing page" className="float-b absolute left-[300px] top-[250px] w-[440px]" style={{ transform: "translateZ(60px)" }} />
-              <Screen src="/shots/pystruct.webp" alt="PyStruct playground running a program" h={1116} className="float-c absolute left-0 top-[280px] w-[340px]" style={{ transform: "translateZ(120px)" }} />
+          {/* The helm of the USCG barque Eagle under sail. */}
+          <figure data-intro style={d(300)} className="relative">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
+              <Image
+                src="/shots/helm.webp"
+                alt="The wooden ship's wheel of the Coast Guard Cutter Eagle, under full sail against a blue sky"
+                fill
+                priority
+                sizes="(min-width: 768px) 55vw, 100vw"
+                className="object-cover object-[49%_62%]"
+              />
             </div>
-          </div>
+            <figcaption className="mt-3 text-right font-mono text-[11px] text-body/70">
+              USCG Eagle · photo by PO2 Walter Shinn, U.S. Coast Guard (public domain)
+            </figcaption>
+          </figure>
         </div>
         <Sea />
       </section>

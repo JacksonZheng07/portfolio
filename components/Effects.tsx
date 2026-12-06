@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
-/** Scroll reveals, count-ups, the hero tilt and the timeline fill, wired to data attributes. */
+/** Scroll reveals, count-ups and the timeline fill, wired to data attributes. */
 export default function Effects() {
   // Re-run on every client-side navigation so the new page's elements get wired too.
   const path = usePathname();
@@ -73,17 +73,6 @@ export default function Effects() {
     );
     document.querySelectorAll("[data-count]").forEach((el) => counter.observe(el));
     cleanups.push(() => (counter.disconnect(), frames.forEach((f) => cancelAnimationFrame(f))));
-
-    const stage = document.querySelector<HTMLElement>("[data-tilt]");
-    if (stage && !still && matchMedia("(pointer: fine)").matches) {
-      const move = (e: PointerEvent) => {
-        const x = e.clientX / innerWidth - 0.5;
-        const y = e.clientY / innerHeight - 0.5;
-        stage.style.transform = `rotateX(${10 - y * 8}deg) rotateY(${-18 + x * 12}deg) rotateZ(2deg)`;
-      };
-      addEventListener("pointermove", move);
-      cleanups.push(() => removeEventListener("pointermove", move));
-    }
 
     // Plain timelines (a case study's build log): the accent line grows with scroll.
     document.querySelectorAll<HTMLElement>("[data-timeline]:not(:has([data-route]))").forEach((tl) => {
