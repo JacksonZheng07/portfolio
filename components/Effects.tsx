@@ -165,23 +165,30 @@ export default function Effects() {
       // Wide screens: spokes of a wheel with its hub HUB px left of the helm, one title every TURN radians.
       const HUB = 520, TURN = 0.17;
       const render = () => {
-        list.scrollLeft = 0;
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
           const sc = Math.max(0.6, 1 - ak * 0.1);
           li.style.transform = wide.matches
             ? `translateY(-50%) translateX(${-HUB}px) rotate(${k * TURN}rad) translateX(${HUB}px) scale(${sc})`
             : `translate(calc(-50% + ${k * 170}px), calc(-50% + ${-9 * k * k}px)) scale(${sc})`;
-          li.style.transformOrigin = wide.matches ? "left center" : "center";
           li.style.opacity = String(Math.max(0, 1 - ak * 0.35));
           li.style.visibility = ak > 3.5 ? "hidden" : "visible";
         });
       };
-      const glide = () => {
-        pos += still ? target - pos : (target - pos) * 0.16;
-        if (Math.abs(target - pos) < 0.001) pos = target;
+      // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~1s.
+      const TAU = 0.32;
+      let lastFrame = 0;
+      const glide = (now: number) => {
+        const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
+        lastFrame = now;
+        pos += still ? target - pos : (target - pos) * (1 - Math.exp(-dt / TAU));
+        if (Math.abs(target - pos) < 0.0005) pos = target;
         render();
-        raf = pos !== target ? requestAnimationFrame(glide) : 0;
+        if (pos !== target) raf = requestAnimationFrame(glide);
+        else {
+          raf = 0;
+          lastFrame = 0;
+        }
       };
       const go = (to: number, wrap = false) => {
         const next = wrap ? (to + n) % n : Math.max(0, Math.min(n - 1, to));
@@ -267,6 +274,8 @@ export default function Effects() {
       // Only keyboard focus turns the wheel; a mouse press focuses the link too, and the click handler owns that case.
       const kbd = (el: Element | null) => !!el?.matches(":focus-visible");
       const onFocus = (e: FocusEvent) => {
+        // On phones the clipped row can scroll to reveal a focused title; the wheel does the moving instead.
+        list.scrollLeft = 0;
         if (!kbd(e.target as Element)) return;
         const i = links.indexOf(e.target as HTMLAnchorElement);
         if (i >= 0 && i !== target) go(i);
@@ -309,8 +318,13 @@ export default function Effects() {
       arc.addEventListener("pointerleave", onLeave);
       arc.addEventListener("focusin", onIn);
       arc.addEventListener("focusout", onOut);
-      wide.addEventListener("change", render);
-      render();
+      const origin = () => items.forEach((li) => (li.style.transformOrigin = wide.matches ? "left center" : "center"));
+      const relayout = () => {
+        origin();
+        render();
+      };
+      wide.addEventListener("change", relayout);
+      relayout();
       cleanups.push(() => {
         cancelAnimationFrame(raf);
         io.disconnect();
@@ -327,7 +341,7 @@ export default function Effects() {
         arc.removeEventListener("pointerleave", onLeave);
         arc.removeEventListener("focusin", onIn);
         arc.removeEventListener("focusout", onOut);
-        wide.removeEventListener("change", render);
+        wide.removeEventListener("change", relayout);
       });
     }
 

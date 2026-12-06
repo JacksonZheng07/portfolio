@@ -33,7 +33,7 @@ export default function Projects() {
 
       {/*
         The wheel: project titles are the spokes of a ship's wheel whose hub sits behind that project's shot. Wheel, drag,
-        arrow keys or Tab turn it; the active title fills orange as a timer and the wheel turns on by itself until you
+        arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel turns on by itself until you
         take the helm. Effects places the titles; the inline styles are the resting layout before it runs.
       */}
       <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-10`}>
