@@ -48,8 +48,10 @@ export default function Home() {
             </div>
             <Link href="/projects/hermit/" data-intro style={d(280)} className="group mt-7 inline-flex items-center gap-2 text-sm text-body">
               <span className="font-semibold text-ink">New:</span>
-              <span className="transition-colors group-hover:text-ink">Hermit, built at HackPrinceton 2026</span>
-              <Arrow />
+              <span className="transition-colors group-hover:text-ink">
+                Hermit, built at HackPrinceton 2026
+                <Arrow />
+              </span>
             </Link>
           </div>
 
