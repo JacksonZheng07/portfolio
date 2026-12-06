@@ -46,6 +46,11 @@ export default function Home() {
                 Email me
               </a>
             </div>
+            <Link href="/projects/hermit/" data-intro style={d(280)} className="group mt-7 inline-flex items-center gap-2 text-sm text-body">
+              <span className="font-semibold text-ink">New:</span>
+              <span className="transition-colors group-hover:text-ink">Hermit, built at HackPrinceton 2026</span>
+              <Arrow />
+            </Link>
           </div>
 
           {/* Real screenshots, stacked in perspective; the stack tilts with the cursor. */}
