@@ -35,7 +35,7 @@ export default async function CaseStudy({ params }: Props) {
 
   return (
     <>
-      <header className={`scallop-bottom bg-ink text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
+      <header className={`scallop-bottom -mt-[68px] bg-ink pt-[68px] text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
         <div className={`${wrap} pt-12 md:pt-16`}>
           <Link href="/projects/" className="group inline-flex items-center text-sm font-semibold text-white/60 hover:text-white">
             <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>All projects

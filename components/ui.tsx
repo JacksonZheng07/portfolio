@@ -188,11 +188,12 @@ const paletteItems: PaletteItem[] = [
 
 export function Nav() {
   return (
-    <header className="sticky top-0 z-30 border-b border-black/5 bg-paper/85 backdrop-blur-md">
-      <div className={`${wrap} flex h-16 items-center justify-between`}>
+    // A detached pill that floats over the page as it scrolls underneath.
+    <header className="sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full bg-paper/80 pl-5 pr-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-extrabold tracking-tight"
+          className="flex items-center gap-2 whitespace-nowrap text-lg font-extrabold tracking-tight"
         >
           <Ship className="size-7 -translate-y-0.5" />
           <span>
@@ -202,7 +203,7 @@ export function Nav() {
         </Link>
         <nav
           aria-label="Pages"
-          className="flex items-center gap-6 text-sm font-medium md:gap-9"
+          className="flex items-center gap-4 text-sm font-medium sm:gap-6 md:gap-9"
         >
           <Palette items={paletteItems} />
           <Link href="/projects/" className="hover:text-accent">
