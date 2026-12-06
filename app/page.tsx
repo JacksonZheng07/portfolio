@@ -71,11 +71,13 @@ export default function Home() {
       </section>
 
       {/* Tools, on the dark water the waves roll into */}
-      <section aria-label="Tools I ship with" className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white">
-        <div className="flex justify-center">
+      <section aria-label="Tools I ship with" className="relative -mt-px overflow-hidden bg-ink pb-14 pt-8 text-white">
+        {/* Mono waves: thin white swell lines drawn by Effects. */}
+        <canvas data-waves aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
+        <div className="relative flex justify-center">
           <Label light n="01">Tools I ship with</Label>
         </div>
-        <div className="mt-8 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+        <div className="relative mt-8 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <ul className="marquee flex w-max gap-4">
             {[...stack, ...stack].map(([slug, name], i) => (
               <li key={i} aria-hidden={i >= stack.length || undefined} className="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-5 py-3.5 ring-1 ring-white/10">

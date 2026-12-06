@@ -282,6 +282,54 @@ export default function Effects() {
       });
     }
 
+    // Mono waves: a stack of thin white lines rolling like a swell. Drawn only while on screen; one still frame under
+    // reduced motion.
+    document.querySelectorAll<HTMLCanvasElement>("canvas[data-waves]").forEach((cv) => {
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      const LINES = 14;
+      let raf = 0, visible = false, t = 0;
+      const draw = () => {
+        const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio);
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < LINES; i++) {
+          const base = (h / (LINES + 1)) * (i + 1);
+          const amp = 6 + 10 * Math.sin((i / LINES) * Math.PI);
+          ctx.strokeStyle = `rgba(255,255,255,${0.05 + 0.09 * Math.sin((i / LINES) * Math.PI)})`;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 8) {
+            const y = base + amp * Math.sin(x * 0.006 + t * 0.9 + i * 0.45) + amp * 0.5 * Math.sin(x * 0.013 - t * 0.6 + i * 0.9);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      };
+      const loop = () => {
+        t += 0.012;
+        draw();
+        raf = visible ? requestAnimationFrame(loop) : 0;
+      };
+      const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting && !still;
+        if (visible && !raf) raf = requestAnimationFrame(loop);
+      });
+      io.observe(cv);
+      draw();
+      addEventListener("resize", draw);
+      cleanups.push(() => {
+        io.disconnect();
+        cancelAnimationFrame(raf);
+        removeEventListener("resize", draw);
+      });
+    });
+
     return () => cleanups.forEach((c) => c());
   }, [path]);
 
