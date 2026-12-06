@@ -158,8 +158,7 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Projects wheel: titles are spokes turning around the porthole that holds the shot; `pos` glides toward `target`. On
-    // phones they run along a shallow horizontal arc under the shot instead.
+    // Projects wheel: titles ride an arc under the porthole, each turned to the arc's tangent; `pos` glides toward `target`.
     const arc = document.querySelector<HTMLElement>("[data-arc]");
     if (arc) {
       const list = arc.querySelector<HTMLElement>("[data-arc-list]")!;
@@ -169,27 +168,23 @@ export default function Effects() {
       const wide = matchMedia("(min-width: 768px)");
       const n = items.length;
       let pos = 0, target = 0, raf = 0;
-      const step = () => (wide.matches ? 76 : 170);
-      // Wide screens: spokes radiating from the porthole's centre, one title every TURN radians, starting GAP px past the rim.
-      const hubEl = arc.querySelector<HTMLElement>("[data-arc-hub]")!;
-      const rim = arc.querySelector<SVGElement>("[data-arc-rim]");
-      const ship = arc.querySelector<HTMLElement>("[data-arc-ship]");
-      const TURN = 0.3, GAP = 64;
-      let spoke = 0;
+      // The arc is a circle of radius R whose centre sits below the list; titles are THETA radians apart on it.
+      const R = () => (wide.matches ? 1100 : 600);
+      const THETA = () => (wide.matches ? 0.24 : 0.26);
+      const stepPx = () => R() * THETA();
+      const shown: string[] = [];
       const render = () => {
+        const r = R(), th = THETA();
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
-          const sc = Math.max(0.6, 1 - ak * 0.1);
-          li.style.transform = wide.matches
-            ? `translateY(-50%) rotate(${k * TURN}rad) translateX(${spoke}px) scale(${sc})`
-            : `translate(calc(-50% + ${k * 170}px), calc(-50% + ${-9 * k * k}px)) scale(${sc})`;
-          li.style.opacity = String(Math.max(0, 1 - ak * (wide.matches ? 0.4 : 0.35)));
-          li.style.visibility = ak > (wide.matches ? 2.5 : 3.5) ? "hidden" : "visible";
+          li.style.transform = `translate(-50%, -50%) translateY(${r}px) rotate(${k * th}rad) translateY(${-r}px) scale(${Math.max(0.7, 1 - ak * 0.1)})`;
+          li.style.opacity = String(Math.max(0, 1 - ak * 0.38));
+          const vis = ak > 2.5 ? "hidden" : "visible";
+          if (shown[i] !== vis) li.style.visibility = shown[i] = vis;
         });
-        if (rim) rim.style.rotate = `${-pos * TURN}rad`;
       };
       // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~1s.
-      const TAU = 0.32;
+      const TAU = 0.3;
       let lastFrame = 0;
       const glide = (now: number) => {
         const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
@@ -216,36 +211,35 @@ export default function Effects() {
         links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
         if (!raf) raf = requestAnimationFrame(glide);
       };
+      // Follow a live gesture directly (no easing lag), clamped with a little give past either end.
+      const follow = (p: number) => {
+        pos = target = Math.max(-0.4, Math.min(n - 0.6, p));
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastFrame = 0;
+        render();
+      };
 
-      // Wheel: one notch per title; at either end the page scrolls on as normal.
-      // A trackpad's momentum tail counts as part of the same gesture: one step per gesture, re-armed after a 160ms lull.
-      let acc = 0, lastEvent = 0, fired = false;
+      // Sideways swipes (trackpad, or Shift+wheel) turn it with the fingers and settle on the nearest title after a lull.
+      // Vertical scrolling is left to the page.
+      let settle = 0;
       const onWheel = (e: WheelEvent) => {
-        let d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-        d *= e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
-        if ((d < 0 && target === 0) || (d > 0 && target === n - 1)) return;
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        const d = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+        if ((d < 0 && pos <= 0) || (d > 0 && pos >= n - 1)) return;
         e.preventDefault();
-        const now = performance.now();
-        if (now - lastEvent > 160) {
-          acc = 0;
-          fired = false;
-        }
-        lastEvent = now;
-        acc += d;
-        if (!fired && Math.abs(acc) > 30) {
-          go(target + Math.sign(acc));
-          fired = true;
-        }
+        follow(pos + d / stepPx());
+        clearTimeout(settle);
+        settle = window.setTimeout(() => go(Math.round(pos)), 120);
       };
 
       // Drag: follows the pointer, then settles on the nearest title, carried a little by the flick.
       let start = 0, from = 0, dragging = false, moved = false, lastT = 0, lastP = 0, vel = 0;
-      const coord = (e: PointerEvent) => (wide.matches ? e.clientY : e.clientX);
       const onDown = (e: PointerEvent) => {
         if (e.button !== 0) return;
         dragging = true;
         moved = false;
-        start = lastP = coord(e);
+        start = lastP = e.clientX;
         lastT = performance.now();
         from = pos;
         vel = 0;
@@ -253,20 +247,17 @@ export default function Effects() {
       const onMoveDrag = (e: PointerEvent) => {
         if (dragging && !e.buttons) dragging = false;
         if (!dragging) return;
-        const c = coord(e);
+        const c = e.clientX;
         if (!moved && Math.abs(c - start) < 6) return;
         if (!moved) {
           moved = true;
           list.setPointerCapture(e.pointerId);
         }
         const now = performance.now();
-        vel = (lastP - c) / step() / Math.max(1, now - lastT);
+        vel = (lastP - c) / stepPx() / Math.max(1, now - lastT);
         lastP = c;
         lastT = now;
-        pos = target = Math.max(-0.4, Math.min(n - 0.6, from + (start - c) / step()));
-        cancelAnimationFrame(raf);
-        raf = 0;
-        render();
+        follow(from + (start - c) / stepPx());
       };
       const onUp = () => {
         if (!dragging) return;
@@ -288,14 +279,14 @@ export default function Effects() {
       // Only keyboard focus turns the wheel; a mouse press focuses the link too, and the click handler owns that case.
       const kbd = (el: Element | null) => !!el?.matches(":focus-visible");
       const onFocus = (e: FocusEvent) => {
-        // On phones the clipped row can scroll to reveal a focused title; the wheel does the moving instead.
+        // The clipped row can scroll to reveal a focused title; the wheel does the moving instead.
         list.scrollLeft = 0;
         if (!kbd(e.target as Element)) return;
         const i = links.indexOf(e.target as HTMLAnchorElement);
         if (i >= 0 && i !== target) go(i);
       };
       const onKey = (e: KeyboardEvent) => {
-        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
         if (!d) return;
         e.preventDefault();
         go(target + d);
@@ -332,24 +323,11 @@ export default function Effects() {
       arc.addEventListener("pointerleave", onLeave);
       arc.addEventListener("focusin", onIn);
       arc.addEventListener("focusout", onOut);
-      // Pin every spoke to the hub's centre (wide) or let the phone layout's centring classes apply.
-      const relayout = () => {
-        const r = hubEl.offsetWidth / 2;
-        const hubX = hubEl.offsetLeft + r;
-        spoke = r + GAP;
-        items.forEach((li) => {
-          li.style.transformOrigin = wide.matches ? "left center" : "center";
-          li.style.left = wide.matches ? `${hubX}px` : "";
-        });
-        if (ship) ship.style.left = `${hubX + r + 18}px`;
-        render();
-      };
-      const ro2 = new ResizeObserver(relayout);
-      ro2.observe(hubEl);
-      wide.addEventListener("change", relayout);
-      relayout();
+      wide.addEventListener("change", render);
+      render();
       cleanups.push(() => {
         cancelAnimationFrame(raf);
+        clearTimeout(settle);
         io.disconnect();
         list.removeEventListener("wheel", onWheel);
         list.removeEventListener("pointerdown", onDown);
@@ -364,8 +342,7 @@ export default function Effects() {
         arc.removeEventListener("pointerleave", onLeave);
         arc.removeEventListener("focusin", onIn);
         arc.removeEventListener("focusout", onOut);
-        ro2.disconnect();
-        wide.removeEventListener("change", relayout);
+        wide.removeEventListener("change", render);
       });
     }
 

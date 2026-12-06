@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Label, Lead, Ship, d, wrap } from "@/components/ui";
+import { Label, Lead, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -31,24 +31,19 @@ export default function Projects() {
       </header>
 
       {/*
-        The wheel: the shot sits in a round porthole that is the hub of a ship's wheel, and the project titles are its
-        spokes. Wheel, drag, arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel
-        turns on by itself until you take the helm. Effects places the spokes around the hub.
+        The wheel: the shot sits in a round porthole with a ship's wheel rim, and the project titles ride an arc under it.
+        Drag, swipe sideways, arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel
+        turns on by itself until you take the helm. Effects places the titles on the arc.
       */}
       <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-6`}>
-        {/* Hub plus spokes is about 900px wide; centre the whole wheel rather than pinning it to the left edge. */}
-        <div className="md:mx-auto md:max-w-[700px]">
-          <div className="relative md:h-[600px]">
-            <div
-              data-arc-hub
-              className="relative mx-auto aspect-square w-[min(80vw,360px)] md:absolute md:left-0 md:top-1/2 md:mx-0 md:w-[min(420px,36vw)] md:-translate-y-1/2"
-            >
-              {/* Handles on the rim; they turn with the spokes. */}
+        <div>
+          <div>
+            <div className="relative mx-auto aspect-square w-[min(70vw,400px)]">
+              {/* Handles on the rim */}
               <svg
-                data-arc-rim
                 aria-hidden="true"
                 viewBox="-60 -60 120 120"
-                className="absolute -inset-[9%] size-[118%] will-change-transform"
+                className="absolute -inset-[9%] size-[118%]"
               >
                 <defs>
                   <linearGradient
@@ -110,7 +105,7 @@ export default function Projects() {
                   </g>
                 ))}
               </svg>
-              <div className="absolute inset-0 overflow-hidden rounded-full bg-ink shadow-[0_30px_80px_-30px_rgb(0_0_0/0.5)]">
+              <div className="absolute inset-0 overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_30%,#2a1a10,var(--color-ink)_70%)] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.5)]">
                 {projects.map((p, i) => (
                   <div
                     key={p.slug}
@@ -121,14 +116,6 @@ export default function Projects() {
                   >
                     {p.shot ? (
                       <>
-                        <Image
-                          src={p.shot}
-                          alt=""
-                          fill
-                          sizes="(min-width: 768px) 420px, 80vw"
-                          loading={i < 2 ? "eager" : "lazy"}
-                          className="scale-110 object-cover opacity-50 blur-2xl"
-                        />
                         <div className="absolute inset-[9%]">
                           <Image
                             src={p.shot}
@@ -175,26 +162,14 @@ export default function Projects() {
 
             <div
               data-arc-list
-              className="relative mt-10 h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:absolute md:inset-0 md:mt-0 md:h-auto md:pointer-events-none md:touch-none md:overflow-visible"
+              className="relative mt-4 h-[130px] cursor-grab touch-pan-y select-none overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)] active:cursor-grabbing md:h-[210px]"
             >
-              {/* The ship marks the helm: the slot at three o'clock the active title turns into. */}
-              <span
-                data-arc-ship
-                aria-hidden="true"
-                className="absolute top-1/2 hidden size-8 -translate-y-1/2 md:block"
-              >
-                <Ship className="size-8" />
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden"
-              />
               <ol>
                 {projects.map((p, i) => (
                   <li
                     key={p.slug}
                     data-arc-item
-                    className={`absolute left-1/2 top-1/2 whitespace-nowrap md:pointer-events-auto ${i === 0 ? "on" : ""}`}
+                    className={`absolute left-1/2 top-[44px] whitespace-nowrap md:top-[56px] ${i === 0 ? "on" : ""}`}
                     style={{ opacity: i === 0 ? 1 : 0 }}
                   >
                     <Link
@@ -212,7 +187,7 @@ export default function Projects() {
             </div>
           </div>
 
-          <div className="mt-6 grid text-center md:mt-0 md:w-[min(420px,36vw)] md:text-left">
+          <div className="mx-auto grid max-w-xl text-center">
             {projects.map((p, i) => (
               <div
                 key={p.slug}
