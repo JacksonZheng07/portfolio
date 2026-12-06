@@ -159,6 +159,8 @@ export default function Effects() {
     }
 
     // Projects wheel: titles ride an arc under the porthole, each turned to the arc's tangent; `pos` glides toward `target`.
+    // It loops: positions are unbounded and each title sits at its shortest distance from `pos`, so the far end wraps
+    // round out of sight (it has faded to nothing before it swaps sides).
     const arc = document.querySelector<HTMLElement>("[data-arc]");
     if (arc) {
       const list = arc.querySelector<HTMLElement>("[data-arc-list]")!;
@@ -168,6 +170,7 @@ export default function Effects() {
       const wide = matchMedia("(min-width: 768px)");
       const n = items.length;
       let pos = 0, target = 0, raf = 0;
+      const wrapI = (i: number) => ((Math.round(i) % n) + n) % n;
       // The arc is a circle of radius R whose centre sits below the list; titles are THETA radians apart on it.
       const R = () => (wide.matches ? 1100 : 600);
       const THETA = () => (wide.matches ? 0.24 : 0.26);
@@ -176,15 +179,15 @@ export default function Effects() {
       const render = () => {
         const r = R(), th = THETA();
         items.forEach((li, i) => {
-          const k = i - pos, ak = Math.abs(k);
+          const d = i - pos, k = d - n * Math.round(d / n), ak = Math.abs(k);
           li.style.transform = `translate(-50%, -50%) translateY(${r}px) rotate(${k * th}rad) translateY(${-r}px) scale(${Math.max(0.7, 1 - ak * 0.1)})`;
-          li.style.opacity = String(Math.max(0, 1 - ak * 0.38));
-          const vis = ak > 2.5 ? "hidden" : "visible";
+          li.style.opacity = String(Math.max(0, 1 - ak * 0.35));
+          const vis = ak > 2.8 ? "hidden" : "visible";
           if (shown[i] !== vis) li.style.visibility = shown[i] = vis;
         });
       };
-      // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~1s.
-      const TAU = 0.3;
+      // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~0.45s.
+      const TAU = 0.15;
       let lastFrame = 0;
       const glide = (now: number) => {
         const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
@@ -199,11 +202,11 @@ export default function Effects() {
         }
       };
       let settle = 0;
-      const go = (to: number, wrap = false) => {
+      const go = (to: number) => {
         clearTimeout(settle);
         settle = 0;
-        const next = wrap ? (to + n) % n : Math.max(0, Math.min(n - 1, to));
-        target = next;
+        target = Math.round(to);
+        const next = wrapI(target);
         items.forEach((li, i) => li.classList.toggle("on", i === next));
         panes.forEach((pn) => {
           const on = Number(pn.dataset.i) === next;
@@ -214,10 +217,9 @@ export default function Effects() {
         links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
         if (!raf) raf = requestAnimationFrame(glide);
       };
-      // Follow a live gesture directly (no easing lag), clamped with a little give past either end. `target` stays the
-      // last whole title until the gesture settles.
+      // Follow a live gesture directly (no easing lag). `target` stays the last whole title until the gesture settles.
       const follow = (p: number) => {
-        pos = Math.max(-0.4, Math.min(n - 0.6, p));
+        pos = p;
         cancelAnimationFrame(raf);
         raf = 0;
         lastFrame = 0;
@@ -229,8 +231,6 @@ export default function Effects() {
       const onWheel = (e: WheelEvent) => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         const d = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-        // At either end a fresh swipe goes to the page; the momentum tail of one already turning the wheel stays here.
-        if (!settle && ((d < 0 && pos <= 0) || (d > 0 && pos >= n - 1))) return;
         e.preventDefault();
         follow(pos + d / stepPx());
         clearTimeout(settle);
@@ -274,12 +274,17 @@ export default function Effects() {
         setTimeout(() => (moved = false));
       };
       // A drag must not end in a link click; a click on a title that isn't at the helm turns it there first.
+      // The unbounded position of title i closest to where the wheel is now: goTo takes the shortest way round.
+      const nearest = (i: number) => {
+        const d = i - target;
+        return target + d - n * Math.round(d / n);
+      };
       const onClick = (e: MouseEvent) => {
         const i = links.findIndex((a) => a.contains(e.target as Node));
         if (i < 0) return;
-        if (moved || i !== target) {
+        if (moved || i !== wrapI(target)) {
           e.preventDefault();
-          if (!moved) go(i);
+          if (!moved) go(nearest(i));
         }
       };
       // Only keyboard focus turns the wheel; a mouse press focuses the link too, and the click handler owns that case.
@@ -289,19 +294,19 @@ export default function Effects() {
         list.scrollLeft = 0;
         if (!kbd(e.target as Element)) return;
         const i = links.indexOf(e.target as HTMLAnchorElement);
-        if (i >= 0 && i !== target) go(i);
+        if (i >= 0 && i !== wrapI(target)) go(nearest(i));
       };
       const onKey = (e: KeyboardEvent) => {
         const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
         if (!d) return;
         e.preventDefault();
         go(target + d);
-        links[target].focus({ preventScroll: true });
+        links[wrapI(target)].focus({ preventScroll: true });
       };
 
       // Autoplay: the active title's fill animation is the clock. Paused while you're at the helm or it's off screen.
       const onFilled = (e: AnimationEvent) => {
-        if (e.animationName === "arc-fill" && links[target].contains(e.target as Node)) go(target + 1, true);
+        if (e.animationName === "arc-fill" && links[wrapI(target)].contains(e.target as Node)) go(target + 1);
       };
       const hold = new Set<string>();
       const pause = (why: string, on: boolean) => {

@@ -32,10 +32,14 @@ export default function Projects() {
 
       {/*
         The wheel: the shot sits in a round porthole with a ship's wheel rim, and the project titles ride an arc under it.
-        Drag, swipe sideways, arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel
+        Drag, swipe sideways, arrow keys or Tab turn it; the active title fills orange over 3.5s as a timer; it loops round with no ends and the wheel
         turns on by itself until you take the helm. Effects places the titles on the arc.
       */}
-      <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-6`}>
+      <section
+        data-arc
+        aria-label="Projects"
+        className={`${wrap} flex min-h-[calc(100svh-6rem)] flex-col justify-center pb-16 pt-6`}
+      >
         <div>
           <div>
             <div className="relative mx-auto aspect-square w-[min(70vw,400px)]">
