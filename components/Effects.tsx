@@ -186,8 +186,8 @@ export default function Effects() {
           if (shown[i] !== vis) li.style.visibility = shown[i] = vis;
         });
       };
-      // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~0.45s.
-      const TAU = 0.15;
+      // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~0.3s.
+      const TAU = 0.1;
       let lastFrame = 0;
       const glide = (now: number) => {
         const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
@@ -202,39 +202,70 @@ export default function Effects() {
         }
       };
       let settle = 0;
-      const go = (to: number) => {
-        clearTimeout(settle);
-        settle = 0;
-        target = Math.round(to);
-        const next = wrapI(target);
-        items.forEach((li, i) => li.classList.toggle("on", i === next));
+      // Highlight title i, its shot and its subtitle.
+      let marked = 0;
+      const mark = (i: number) => {
+        if (i === marked) return;
+        marked = i;
+        items.forEach((li, k) => li.classList.toggle("on", k === i));
         panes.forEach((pn) => {
-          const on = Number(pn.dataset.i) === next;
+          const on = Number(pn.dataset.i) === i;
           pn.classList.toggle("on", on);
           if (on) pn.removeAttribute("aria-hidden");
           else pn.setAttribute("aria-hidden", "true");
         });
-        links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+        links.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      };
+      const go = (to: number) => {
+        clearTimeout(settle);
+        settle = 0;
+        target = Math.round(to);
+        mark(wrapI(target));
         if (!raf) raf = requestAnimationFrame(glide);
       };
-      // Follow a live gesture directly (no easing lag). `target` stays the last whole title until the gesture settles.
+      // Follow a live gesture directly (no easing lag); the title nearest the helm lights up as it passes.
       const follow = (p: number) => {
         pos = p;
+        target = Math.round(pos);
+        mark(wrapI(target));
         cancelAnimationFrame(raf);
         raf = 0;
         lastFrame = 0;
         render();
       };
 
-      // Sideways swipes (trackpad, or Shift+wheel) turn it with the fingers and settle on the nearest title after a lull.
-      // Vertical scrolling is left to the page.
+      // Sideways swipes (trackpad, or Shift+wheel) turn it with the fingers; vertical scrolling is left to the page. Each
+      // gesture locks to one axis from its first few pixels, so a scroll down that drifts sideways never grabs the wheel.
+      // Once the swipe's momentum fades it snaps to the next title in the direction of travel and ignores the rest of the tail.
+      let axis: "x" | "y" | null = null, wx = 0, wy = 0, lastWheel = 0, snapped = false, from0 = 0;
       const onWheel = (e: WheelEvent) => {
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        const d = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+        const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+        const dx = e.deltaX * scale, dy = e.deltaY * scale;
+        const now = performance.now();
+        if (now - lastWheel > 140) {
+          axis = null;
+          wx = wy = 0;
+          snapped = false;
+          from0 = pos;
+        }
+        lastWheel = now;
+        if (!axis) {
+          wx += Math.abs(dx);
+          wy += Math.abs(dy);
+          if (wx + wy < 6) return;
+          axis = wx > wy * 1.3 ? "x" : "y";
+        }
+        if (axis === "y") return;
         e.preventDefault();
-        follow(pos + d / stepPx());
+        if (snapped) return;
+        if (Math.abs(dx) < 3 && Math.abs(pos - from0) > 0.15) {
+          snapped = true;
+          go(Math.round(pos + 0.4 * Math.sign(pos - from0)));
+          return;
+        }
+        follow(pos + dx / stepPx());
         clearTimeout(settle);
-        settle = window.setTimeout(() => go(Math.round(pos)), 120);
+        settle = window.setTimeout(() => go(Math.round(pos)), 80);
       };
 
       // Drag: follows the pointer, then settles on the nearest title, carried a little by the flick.
