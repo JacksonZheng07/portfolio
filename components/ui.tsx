@@ -48,9 +48,8 @@ export function Arrow() {
 
 /** Two-tone statement: the lead clause (first sentence, else up to the first colon or comma) takes `className`; the rest stays muted. */
 export function Lead({ text, className }: { text: string; className: string }) {
-  const breaks = text.includes(". ") ? [". "] : [": ", ", "];
-  const k = Math.min(...breaks.map((m) => text.indexOf(m)).filter((i) => i >= 0));
-  if (!Number.isFinite(k)) return <>{text}</>;
+  const k = [". ", ": ", " where ", ", "].map((m) => text.indexOf(m)).find((i) => i >= 0);
+  if (k === undefined) return <>{text}</>;
   return (
     <>
       <span className={className}>{text.slice(0, k + 1)}</span>
