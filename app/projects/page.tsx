@@ -103,7 +103,7 @@ export default function Projects() {
 
           <div data-arc-list className="relative h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:h-[540px] md:touch-none md:overflow-visible">
             {/* The ship marks the helm: the slot the active title turns into. */}
-            <span aria-hidden="true" className="absolute left-0 top-1/2 hidden size-8 -translate-y-1/2 md:block">
+            <span aria-hidden="true" className="absolute left-[198px] top-1/2 hidden size-8 -translate-y-1/2 md:block">
               <Ship className="size-8" />
             </span>
             <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden" />
@@ -113,7 +113,7 @@ export default function Projects() {
                   key={p.slug}
                   data-arc-item
                   className={`absolute left-1/2 top-1/2 whitespace-nowrap md:left-14 ${i === 0 ? "on" : ""}`}
-                  style={{ transform: `translate(${22 * i * i}px, calc(-50% + ${i * 76}px))`, opacity: Math.max(0, 1 - i * 0.35) }}
+                  style={{ transform: `translate(${198 - 22 * i * i}px, calc(-50% + ${i * 76}px))`, opacity: Math.max(0, 1 - i * 0.35) }}
                 >
                   <Link href={`/projects/${p.slug}/`} data-arc-link aria-current={i === 0 ? "true" : undefined} className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
                     {p.name}

@@ -150,7 +150,7 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Projects arc: titles sit on a parabola (a near-circle at these sizes) around the helm slot; `pos` glides toward
+    // Projects arc: titles sit on a parabola (a near-circle at these sizes) bowed toward the shot around the helm slot; `pos` glides toward
     // `target`. Vertical beside the shot on wide screens, a shallow horizontal arc under it on phones.
     const arc = document.querySelector<HTMLElement>("[data-arc]");
     if (arc) {
@@ -162,11 +162,20 @@ export default function Effects() {
       const n = items.length;
       let pos = 0, target = 0, raf = 0;
       const step = () => (wide.matches ? 76 : 170);
+      const helm = list.querySelector<HTMLElement>(":scope > span")!;
+      // How far out the helm sits: up to 198px (22 * 3², the far edge), less when the column can't fit the widest title.
+      let ARC = 198;
+      const fit = () => {
+        const widest = Math.max(...links.map((a) => a.offsetWidth));
+        ARC = Math.max(0, Math.min(198, list.clientWidth - widest - 56 - 8));
+        helm.style.left = `${ARC}px`;
+      };
       const render = () => {
         list.scrollLeft = 0;
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
-          const [x, y] = wide.matches ? [22 * k * k, k * 76] : [k * 170, 9 * k * k];
+          // Bowed toward the shot: the helm title sits furthest out and the rest curve back in.
+          const [x, y] = wide.matches ? [ARC - (ARC / 9) * k * k, k * 76] : [k * 170, -9 * k * k];
           li.style.transform = wide.matches
             ? `translate(${x}px, calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`
             : `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`;
@@ -307,8 +316,14 @@ export default function Effects() {
       arc.addEventListener("pointerleave", onLeave);
       arc.addEventListener("focusin", onIn);
       arc.addEventListener("focusout", onOut);
-      wide.addEventListener("change", render);
-      render();
+      const relayout = () => {
+        fit();
+        render();
+      };
+      const ro2 = new ResizeObserver(relayout);
+      ro2.observe(list);
+      wide.addEventListener("change", relayout);
+      relayout();
       cleanups.push(() => {
         cancelAnimationFrame(raf);
         io.disconnect();
@@ -325,7 +340,8 @@ export default function Effects() {
         arc.removeEventListener("pointerleave", onLeave);
         arc.removeEventListener("focusin", onIn);
         arc.removeEventListener("focusout", onOut);
-        wide.removeEventListener("change", render);
+        ro2.disconnect();
+        wide.removeEventListener("change", relayout);
       });
     }
 
