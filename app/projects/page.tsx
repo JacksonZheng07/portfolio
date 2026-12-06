@@ -50,7 +50,7 @@ export default function Projects() {
               className={`group grid origin-top grid-rows-[auto_1fr] items-center gap-x-10 gap-y-8 overflow-hidden rounded-3xl p-8 pt-0 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 md:pt-0 ${i % 2 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
             >
               {/* Log strip: the part of the card that stays visible once the next one covers it. */}
-              <div className={`col-span-full -mx-8 flex h-11 items-center gap-3 border-b px-8 font-mono text-xs uppercase tracking-wider md:-mx-12 md:px-12 ${i % 2 ? "border-white/10 text-white/60" : "border-line text-body"}`}>
+              <div aria-hidden="true" className={`col-span-full -mx-8 flex h-11 items-center gap-3 border-b px-8 font-mono text-xs uppercase tracking-wider md:-mx-12 md:px-12 ${i % 2 ? "border-white/10 text-white/60" : "border-line text-body"}`}>
                 <svg viewBox="0 0 16 16" aria-hidden="true" className="pennant size-4 shrink-0 text-accent">
                   <path d="M3 1v14" stroke="currentColor" strokeWidth="1.5" />
                   <path d="M3.5 2h10l-3 3.5 3 3.5h-10z" fill="currentColor" />
