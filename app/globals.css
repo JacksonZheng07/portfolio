@@ -264,6 +264,17 @@
     radial-gradient(60% 50% at 50% 0%, rgb(255 90 31 / 0.16), transparent 70%);
 }
 
+/* The case-study ruler fades in once its sections reach the viewport. */
+.ruler {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.ruler.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .kbd {
   border-radius: 4px;
   padding: 1px 5px;

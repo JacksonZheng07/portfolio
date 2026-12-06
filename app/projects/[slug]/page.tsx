@@ -15,9 +15,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return p ? { title: p.name, description: p.tagline } : {};
 }
 
+const sections = [
+  ["1.0", "Overview"],
+  ["2.0", "What I did"],
+  ["3.0", "How it works"],
+  ["4.0", "Build log"],
+] as const;
+const anchor = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
+
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section data-reveal className="grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
+    <section id={anchor(title)} data-reveal className="scroll-mt-24 grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
       <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">
         <span className="mr-3 font-mono tracking-normal text-accent">{n}</span>
         {title}
@@ -35,6 +43,20 @@ export default async function CaseStudy({ params }: Props) {
 
   return (
     <>
+      {/* Section ruler: one tick per section in the left margin on wide screens; the current one stretches out with its label. */}
+      <nav data-ruler aria-label="Sections" className="ruler fixed left-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 min-[1400px]:flex">
+        {sections.map(([n, title]) => (
+          <a key={n} href={`#${anchor(title)}`} className="group flex items-center gap-3 py-1">
+            <span className="h-px w-4 bg-ink/30 transition-all duration-300 group-hover:bg-ink group-[.on]:w-8 group-[.on]:bg-accent" />
+            <span className="font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100 group-[.on]:opacity-100">
+              {n}
+            </span>
+            <span className="-ml-1.5 rounded bg-paper/90 px-1.5 font-mono text-[11px] text-body opacity-0 transition-opacity group-hover:opacity-100">
+              {title}
+            </span>
+          </a>
+        ))}
+      </nav>
       <header className={`scallop-bottom -mt-[68px] bg-ink pt-[68px] text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
         <div className={`${wrap} pt-12 md:pt-16`}>
           <Link href="/projects/" className="group inline-flex items-center text-sm font-semibold text-white/60 hover:text-white">

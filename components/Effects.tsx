@@ -126,6 +126,30 @@ export default function Effects() {
       });
     }
 
+    // Case-study section ruler: mark the section whose top has passed 40% of the viewport, and show the ruler only while
+    // the sections are on screen (it would vanish against the dark header otherwise).
+    const ruler = document.querySelector<HTMLElement>("[data-ruler]");
+    if (ruler) {
+      const ticks = [...ruler.querySelectorAll<HTMLAnchorElement>("a")];
+      const secs = ticks.map((t) => document.getElementById(decodeURIComponent(t.hash.slice(1))));
+      const onRuler = () => {
+        let cur = -1;
+        secs.forEach((s, k) => {
+          if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = k;
+        });
+        const last = secs[secs.length - 1]?.getBoundingClientRect();
+        ruler.classList.toggle("show", cur >= 0 && !!last && last.bottom > innerHeight * 0.3);
+        ticks.forEach((t, k) => {
+          t.classList.toggle("on", k === cur);
+          if (k === cur) t.setAttribute("aria-current", "true");
+          else t.removeAttribute("aria-current");
+        });
+      };
+      onRuler();
+      addEventListener("scroll", onRuler, { passive: true });
+      cleanups.push(() => removeEventListener("scroll", onRuler));
+    }
+
     // Project deck: as the next card slides over one, the covered card shrinks and dims a little.
     const deck = [...document.querySelectorAll<HTMLElement>("[data-stack] [data-stack-card]")];
     if (deck.length > 1 && !still) {
