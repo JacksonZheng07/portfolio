@@ -94,7 +94,7 @@ export default async function CaseStudy({ params }: Props) {
       <div className={wrap}>
         {p.shot && (
           <div data-intro style={d(320)} className="relative -mt-44 md:-mt-60">
-            <Screen src={p.shot} alt={`${p.name} screenshot`} h={p.slug === "pystruct" ? 1116 : 1000} className="mx-auto max-w-5xl" />
+            <Screen src={p.shot} alt={`${p.name} screenshot`} url={p.live} h={p.slug === "pystruct" ? 1116 : 1000} className="mx-auto max-w-5xl" />
           </div>
         )}
 

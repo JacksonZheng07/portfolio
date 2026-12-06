@@ -89,6 +89,7 @@ export function Screen({
   className = "",
   style,
   caption,
+  url,
 }: {
   src: string;
   alt: string;
@@ -97,6 +98,8 @@ export function Screen({
   style?: React.CSSProperties;
   /** Figure label shown in the window bar, e.g. "Fig 1.0 · Hermit". */
   caption?: string;
+  /** Live address shown in a centred bar, browser-style. */
+  url?: string;
 }) {
   return (
     <div
@@ -104,12 +107,18 @@ export function Screen({
       style={style}
     >
       <div
-        className="flex gap-1.5 border-b border-black/5 bg-[#f1f1ef] px-3 py-2"
+        className={`relative flex items-center gap-1.5 border-b border-black/5 bg-[#f1f1ef] px-3 ${url ? "h-9" : "py-2"}`}
         aria-hidden="true"
       >
         {[0, 1, 2].map((i) => (
           <span key={i} className="size-2 rounded-full bg-black/15" />
         ))}
+        {url && (
+          <span className="absolute left-1/2 flex w-[min(60%,22rem)] -translate-x-1/2 items-center justify-center gap-1.5 rounded-md bg-white px-3 py-0.5 font-mono text-[11px] text-body ring-1 ring-black/5">
+            <svg viewBox="0 0 12 12" className="size-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5.5" width="8" height="5.5" rx="1" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg>
+            <span className="truncate">{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+          </span>
+        )}
         {caption && <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-body">{caption}</span>}
       </div>
       <Image
