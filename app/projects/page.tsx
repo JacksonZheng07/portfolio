@@ -115,7 +115,7 @@ export default function Projects() {
                   className={`absolute left-1/2 top-1/2 whitespace-nowrap md:left-14 ${i === 0 ? "on" : ""}`}
                   style={{ transform: `translate(${22 * i * i}px, calc(-50% + ${i * 76}px))`, opacity: Math.max(0, 1 - i * 0.35) }}
                 >
-                  <Link href={`/projects/${p.slug}/`} data-arc-link className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
+                  <Link href={`/projects/${p.slug}/`} data-arc-link aria-current={i === 0 ? "true" : undefined} className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
                     {p.name}
                   </Link>
                 </li>

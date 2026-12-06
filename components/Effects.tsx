@@ -163,6 +163,7 @@ export default function Effects() {
       let pos = 0, target = 0, raf = 0;
       const step = () => (wide.matches ? 76 : 170);
       const render = () => {
+        list.scrollLeft = 0;
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
           const [x, y] = wide.matches ? [22 * k * k, k * 76] : [k * 170, 9 * k * k];
@@ -186,24 +187,31 @@ export default function Effects() {
         items.forEach((li, i) => li.classList.toggle("on", i === next));
         panes.forEach((pn, i) => {
           pn.classList.toggle("on", i === next);
-          pn.toggleAttribute("aria-hidden", i !== next);
+          if (i === next) pn.removeAttribute("aria-hidden");
+          else pn.setAttribute("aria-hidden", "true");
         });
         links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
         if (!raf) raf = requestAnimationFrame(glide);
       };
 
       // Wheel: one notch per title; at either end the page scrolls on as normal.
-      let acc = 0, lastStep = 0;
+      // A trackpad's momentum tail counts as part of the same gesture: one step per gesture, re-armed after a 160ms lull.
+      let acc = 0, lastEvent = 0, fired = false;
       const onWheel = (e: WheelEvent) => {
-        const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        let d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        d *= e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
         if ((d < 0 && target === 0) || (d > 0 && target === n - 1)) return;
         e.preventDefault();
-        acc += d;
         const now = performance.now();
-        if (Math.abs(acc) > 30 && now - lastStep > 160) {
-          go(target + Math.sign(acc));
+        if (now - lastEvent > 160) {
           acc = 0;
-          lastStep = now;
+          fired = false;
+        }
+        lastEvent = now;
+        acc += d;
+        if (!fired && Math.abs(acc) > 30) {
+          go(target + Math.sign(acc));
+          fired = true;
         }
       };
 
@@ -220,6 +228,7 @@ export default function Effects() {
         vel = 0;
       };
       const onMoveDrag = (e: PointerEvent) => {
+        if (dragging && !e.buttons) dragging = false;
         if (!dragging) return;
         const c = coord(e);
         if (!moved && Math.abs(c - start) < 6) return;
@@ -239,7 +248,10 @@ export default function Effects() {
       const onUp = () => {
         if (!dragging) return;
         dragging = false;
+        if (performance.now() - lastT > 80) vel = 0;
         if (moved) go(Math.round(pos + vel * 0.6 * 300));
+        // Cleared after the click that follows this release has been swallowed, so a later keyboard Enter isn't.
+        setTimeout(() => (moved = false));
       };
       // A drag must not end in a link click; a click on a title that isn't at the helm turns it there first.
       const onClick = (e: MouseEvent) => {
@@ -249,9 +261,11 @@ export default function Effects() {
           e.preventDefault();
           if (!moved) go(i);
         }
-        moved = false;
       };
+      // Only keyboard focus turns the wheel; a mouse press focuses the link too, and the click handler owns that case.
+      const kbd = (el: Element | null) => !!el?.matches(":focus-visible");
       const onFocus = (e: FocusEvent) => {
+        if (!kbd(e.target as Element)) return;
         const i = links.indexOf(e.target as HTMLAnchorElement);
         if (i >= 0 && i !== target) go(i);
       };
@@ -275,8 +289,8 @@ export default function Effects() {
       };
       const onEnter = () => pause("hover", true);
       const onLeave = () => pause("hover", false);
-      const onIn = () => pause("focus", true);
-      const onOut = () => pause("focus", arc.contains(document.activeElement));
+      const onIn = (e: FocusEvent) => pause("focus", kbd(e.target as Element));
+      const onOut = () => pause("focus", kbd(document.activeElement) && arc.contains(document.activeElement));
       const io = new IntersectionObserver(([en]) => pause("offscreen", !en.isIntersecting));
       io.observe(arc);
 

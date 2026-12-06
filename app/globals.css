@@ -348,7 +348,8 @@ body:has(dialog.palette[open]) {
 /* Projects arc: the active title fills orange left to right as the autoplay timer; inactive panes blur out. */
 @property --fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @keyframes arc-fill { to { --fill: 100%; } }
-.arc-title { color: var(--color-ink); transition: color 0.3s; }
+/* --fill set here too so browsers without @property still get a valid gradient. */
+.arc-title { --fill: 0%; color: var(--color-ink); transition: color 0.3s; }
 [data-arc-item].on .arc-title {
   color: transparent;
   background: linear-gradient(90deg, var(--color-accent) var(--fill), var(--color-ink) var(--fill));
