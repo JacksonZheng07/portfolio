@@ -39,15 +39,15 @@ export default function Projects() {
       */}
       <section data-voyage aria-label="Projects" className="voyage">
         <div className="voyage-stage flex flex-col justify-center">
-          <ol data-voyage-track className="voyage-track flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[max(1.5rem,calc((100vw-1152px)/2))] pb-4 pt-8 [scrollbar-width:none] md:gap-10">
+          <ol data-voyage-track role="list" className="voyage-track flex snap-x snap-mandatory items-start gap-6 overflow-x-auto px-[max(1.5rem,calc((100vw-1152px)/2))] pb-4 pt-8 [scrollbar-width:none] md:gap-10">
             {projects.map((p, i) => (
               <li key={p.slug} className="w-[85vw] shrink-0 snap-center md:w-[min(60vw,700px,calc((100svh-360px)*1.5))]">
                 <Link href={`/projects/${p.slug}/`} className="group block">
                   <div className="transition-transform duration-500 ease-out-quint group-hover:-translate-y-1.5 motion-reduce:transition-none">
                     {p.shot ? (
-                      <Screen src={p.shot} alt={`${p.name} screenshot`} url={p.live} h={h(p.slug)} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10.8]" />
+                      <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10.8]" />
                     ) : (
-                      <div className="lamp relative flex aspect-[16/10.8] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
+                      <div aria-hidden="true" className="lamp relative flex aspect-[16/10.8] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
                         {/* Sea-chart grid */}
                         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:40px_40px]" />
                         <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute right-8 top-8 size-14 text-white/30" fill="none" stroke="currentColor">

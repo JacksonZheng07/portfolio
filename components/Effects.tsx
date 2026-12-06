@@ -188,7 +188,7 @@ export default function Effects() {
           // Measured to the last port plus the row's side padding, since scrollWidth may leave out the trailing padding.
           const pad = parseFloat(getComputedStyle(track).paddingLeft);
           const end = ports[ports.length - 1].getBoundingClientRect().right - track.getBoundingClientRect().left;
-          dist = Math.max(0, end + pad - innerWidth);
+          dist = Math.max(0, end + pad - document.documentElement.clientWidth);
           voyage.style.setProperty("--len", `${dist + innerHeight}px`);
           onScroll();
         } else {
@@ -201,8 +201,7 @@ export default function Effects() {
         if (!pinned) return;
         const li = ports.find((el) => el.contains(e.target as Node));
         if (!li) return;
-        track.scrollLeft = 0;
-        const x = Math.min(dist, Math.max(0, li.offsetLeft - (innerWidth - li.offsetWidth) / 2));
+        const x = Math.min(dist, Math.max(0, li.offsetLeft - (document.documentElement.clientWidth - li.offsetWidth) / 2));
         scrollTo({ top: voyage.getBoundingClientRect().top + scrollY + x, behavior: "instant" });
       };
 

@@ -100,7 +100,7 @@ export function Screen({
   caption?: string;
   /** Live address shown in a centred bar, browser-style. */
   url?: string;
-  /** "lazy" for copies that may sit in a display:none container, so hidden ones never download. */
+  /** "lazy" for images that start off-screen. */
   loading?: "eager" | "lazy";
 }) {
   return (
