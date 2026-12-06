@@ -44,11 +44,16 @@ export default function Effects() {
     cleanups.push(() => (reveal.disconnect(), rearm.disconnect()));
 
     // Numbers like "16,500+" or "40×" count up from zero; anything else is left as written.
+    const frames = new Map<Element, number>();
     const counter = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
         const el = e.target as HTMLElement;
         if (!e.isIntersecting) {
-          if (e.boundingClientRect.top > 0) delete el.dataset.counted;
+          if (e.boundingClientRect.top > 0 && el.dataset.counted) {
+            delete el.dataset.counted;
+            cancelAnimationFrame(frames.get(el) ?? 0);
+            if (!still) el.textContent = (el.dataset.count ?? "").replace(/\d[\d,]*/, "0");
+          }
           return;
         }
         if (el.dataset.counted) return;
@@ -61,13 +66,13 @@ export default function Effects() {
         const step = (now: number) => {
           const k = Math.min(1, (now - t0) / 1600);
           el.textContent = Math.round(target * easeOut(k)).toLocaleString("en-US") + suffix;
-          if (k < 1) requestAnimationFrame(step);
+          if (k < 1) frames.set(el, requestAnimationFrame(step));
         };
-        requestAnimationFrame(step);
+        frames.set(el, requestAnimationFrame(step));
       }),
     );
     document.querySelectorAll("[data-count]").forEach((el) => counter.observe(el));
-    cleanups.push(() => counter.disconnect());
+    cleanups.push(() => (counter.disconnect(), frames.forEach((f) => cancelAnimationFrame(f))));
 
     const stage = document.querySelector<HTMLElement>("[data-tilt]");
     if (stage && !still && matchMedia("(pointer: fine)").matches) {

@@ -66,7 +66,7 @@ export default function Projects() {
                   </linearGradient>
                   <radialGradient
                     id="wood-knob"
-                    cx="-0.6"
+                    cx="57.6"
                     cy="-0.7"
                     r="2.6"
                     gradientUnits="userSpaceOnUse"
