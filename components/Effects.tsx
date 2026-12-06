@@ -150,22 +150,49 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Project ledger: the entry nearest mid-screen (or the one under the pointer) lights up, the ship sails to it and the
-    // chart beside it switches to that project.
+    // Project ledger: the entry nearest mid-screen (or the one under the pointer) lights up and the ship sails to it; with a
+    // mouse, that project's shot (the peek) follows the cursor.
     const ledger = document.querySelector<HTMLElement>("[data-ledger]");
     if (ledger) {
       const rows = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-row]")];
       const charts = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-chart]")];
       const ship = ledger.querySelector<HTMLElement>("[data-ledger-ship]");
+      const peek = ledger.querySelector<HTMLElement>("[data-ledger-peek]");
       let hovering = false;
+      // The peek eases toward the cursor and leans with its speed, like a sail catching the wind.
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      const tick = () => {
+        if (!peek) return;
+        const dx = tx - x;
+        x += still ? dx : dx * 0.18;
+        y += still ? ty - y : (ty - y) * 0.18;
+        const lean = still ? 0 : Math.max(-8, Math.min(8, dx * 0.08));
+        peek.style.transform = `translate(${x}px, ${y}px) rotate(${lean}deg)`;
+        raf = Math.abs(dx) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
+      };
+      const aim = (cx: number, cy: number, snap = false) => {
+        if (!peek) return;
+        const w = peek.offsetWidth, hgt = peek.offsetHeight;
+        // Sit to the right of the cursor, or flip left near the edge; keep inside the viewport vertically.
+        tx = cx + 32 + w > innerWidth ? cx - 32 - w : cx + 32;
+        ty = Math.max(80, Math.min(innerHeight - hgt - 16, cy - hgt / 2));
+        if (snap) { x = tx; y = ty; }
+        if (!raf) raf = requestAnimationFrame(tick);
+      };
+      const onMove = (e: PointerEvent) => aim(e.clientX, e.clientY);
       const set = (n: number) => {
+        peek?.classList.toggle("show", hovering);
         rows.forEach((r, i) => r.classList.toggle("on", i === n));
         charts.forEach((c, i) => c.classList.toggle("on", i === n));
         const li = rows[n].parentElement!;
         if (ship) ship.style.transform = `translateY(${li.offsetTop + li.offsetHeight / 2 - 16}px)`;
       };
       const onScroll = () => {
-        if (hovering) return;
+        if (hovering) {
+          // The list scrolls under a still cursor; hide the peek until the pointer moves onto a row again.
+          if (rows.some((r) => r.matches(":hover"))) return;
+          hovering = false;
+        }
         const mid = innerHeight / 2;
         let best = 0;
         rows.forEach((r, i) => {
@@ -174,17 +201,30 @@ export default function Effects() {
         });
         set(best);
       };
-      const enter = (e: Event) => { hovering = true; set(rows.indexOf(e.currentTarget as HTMLElement)); };
+      const enter = (e: Event) => {
+        hovering = true;
+        const row = e.currentTarget as HTMLElement;
+        // Keyboard focus has no cursor, so anchor the peek beside the focused entry's text.
+        // A fresh hover starts the peek at the cursor rather than gliding in from wherever it last was.
+        if (e instanceof PointerEvent && !peek?.classList.contains("show")) aim(e.clientX, e.clientY, true);
+        if (e.type === "focus" && !row.matches(":hover")) {
+          const r = row.getBoundingClientRect();
+          aim(r.left + Math.min(r.width * 0.55, 640), r.top + r.height / 2, true);
+        }
+        set(rows.indexOf(row));
+      };
       // Pointer and keyboard can both hold a row; when one lets go, fall back to whichever still does, else to scroll.
-      const leave = () => {
+      // Deferred a frame so moving straight onto the next row hands over without the peek blinking out.
+      const leave = () => requestAnimationFrame(() => {
         const held = rows.findIndex((r) => r.matches(":hover, :focus"));
         hovering = held >= 0;
         if (hovering) set(held);
         else onScroll();
-      };
+      });
       // Rows can change height after first paint (font swap, wrapping), so re-place the ship when the list resizes.
       const ro = new ResizeObserver(leave);
       ro.observe(ledger.querySelector("ol")!);
+      ledger.addEventListener("pointermove", onMove);
       rows.forEach((r) => {
         r.addEventListener("pointerenter", enter);
         r.addEventListener("focus", enter);
@@ -195,6 +235,8 @@ export default function Effects() {
       addEventListener("scroll", onScroll, { passive: true });
       cleanups.push(() => {
         ro.disconnect();
+        cancelAnimationFrame(raf);
+        ledger.removeEventListener("pointermove", onMove);
         removeEventListener("scroll", onScroll);
         rows.forEach((r) => {
           r.removeEventListener("pointerenter", enter);

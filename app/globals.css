@@ -344,3 +344,12 @@ body:has(dialog.palette[open]) {
   }
 }
 
+
+/* Projects peek: the cursor-following shot exists only where there is a real hover pointer; elsewhere shots sit inline. */
+.peek { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .peek { display: grid; opacity: 0; scale: 0.9; transition: opacity 0.25s, scale 0.35s var(--ease-out-quint); will-change: transform; }
+  .peek.show { opacity: 1; scale: 1; }
+  .inline-shot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .peek { transition: none; } }

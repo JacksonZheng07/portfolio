@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arrow, Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
+import { Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -31,9 +31,9 @@ export default function Projects() {
         </p>
       </header>
 
-      {/* The ledger: one entry per project. The ship sails to the entry you're reading and the chart on the right follows it. */}
-      <section data-ledger className={`${wrap} grid gap-12 pb-10 md:grid-cols-[1.1fr_1fr] md:gap-16`}>
-        <ol className="relative self-start border-t border-line md:mb-[20vh]">
+      {/* The ledger: one entry per project. The ship sails to the entry you're on; with a mouse, that project's shot follows the cursor. */}
+      <section data-ledger className={`${wrap} pb-24`}>
+        <ol className="relative border-t border-line">
           <span
             data-ledger-ship
             aria-hidden="true"
@@ -56,50 +56,38 @@ export default function Projects() {
                   <span aria-hidden="true" className="hidden h-px flex-1 translate-y-[-0.35em] border-t border-dashed border-ink/20 sm:block" />
                   <span className="ml-auto shrink-0 font-mono text-xs uppercase tracking-wider text-body sm:ml-0">{p.year}</span>
                 </div>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-body md:pl-[4.5rem]">{p.kind}</p>
-
-                {/* On phones the chart has no room, so each entry carries its own. */}
-                <div className="md:hidden">
-                  <p className="mt-4 leading-relaxed text-body">
+                <div className="md:pl-[4.5rem]">
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-body">{p.kind}</p>
+                  <p className="mt-3 max-w-2xl leading-relaxed text-body">
                     <Lead text={p.tagline} className="text-ink" />
                   </p>
-                  {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={h(p.slug)} loading="lazy" className="mt-5" />}
+                  {/* Touch screens have no cursor to follow, so the shot sits in the entry. */}
+                  {p.shot && <Screen src={p.shot} alt="" h={h(p.slug)} loading="lazy" className="inline-shot mt-5 max-w-xl" />}
                 </div>
               </Link>
             </li>
           ))}
         </ol>
 
-        {/* The chart: decorative here, since every entry is a link with its own text. */}
-        <div aria-hidden="true" className="hidden self-start md:sticky md:top-28 md:grid">
-          {projects.map((p, i) => (
-            <div
-              key={p.slug}
-              data-ledger-chart
-              className={`[grid-area:1/1] transition-[opacity,translate] duration-500 ease-out-quint motion-reduce:transition-none ${i === 0 ? "on" : ""} [&:not(.on)]:pointer-events-none [&:not(.on)]:translate-y-3 [&:not(.on)]:opacity-0`}
-            >
+        {/* The peek: follows the cursor over the list. Decorative, since every entry is a link with its own text. */}
+        <div data-ledger-peek aria-hidden="true" className="peek pointer-events-none fixed left-0 top-0 z-40 grid w-[min(420px,36vw)]">
+          {projects.map((p) => (
+            <div key={p.slug} data-ledger-chart className="[grid-area:1/1] [&:not(.on)]:invisible">
               {p.shot ? (
                 <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} loading="lazy" />
               ) : (
-                <div className="lamp relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
+                <div className="lamp relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-lg bg-ink p-6 text-white shadow-2xl">
                   {/* Sea-chart grid */}
-                  <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:40px_40px]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:32px_32px]" />
                   <p className="relative font-mono text-xs uppercase tracking-wider text-accent">Team project · {p.year}</p>
-                  <p className="relative mt-2 text-4xl font-extrabold tracking-[-0.04em]">{p.name}</p>
-                  <ul className="relative mt-5 flex flex-wrap gap-2">
+                  <p className="relative mt-1 text-3xl font-extrabold tracking-[-0.04em]">{p.name}</p>
+                  <ul className="relative mt-4 flex flex-wrap gap-2">
                     {p.skills.slice(0, 4).map((s) => (
-                      <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
+                      <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">{s}</li>
                     ))}
                   </ul>
                 </div>
               )}
-              <p className="mt-6 text-lg leading-relaxed text-body">
-                <Lead text={p.tagline} className="text-ink" />
-              </p>
-              <p className="mt-4 text-[15px] font-semibold text-accent">
-                Read the case study
-                <Arrow />
-              </p>
             </div>
           ))}
         </div>
