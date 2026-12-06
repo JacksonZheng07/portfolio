@@ -2,7 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /*
- * Empty for Vercel and for an apex domain; `/raccoon-portfolio` only for the
+ * Empty for Vercel and for an apex domain; `/portfolio` only for the
  * GitHub Pages project site, which serves under a subpath. The Pages workflow
  * sets it; nothing else does.
  */
