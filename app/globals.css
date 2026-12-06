@@ -333,7 +333,7 @@ body:has(dialog.palette[open]) {
 }
 
 
-/* Projects arc: the active title fills orange left to right as the autoplay timer; inactive panes blur out. */
+/* Projects arc: the active title fills orange left to right as the autoplay timer; inactive panes fade out. */
 @property --fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @keyframes arc-fill { to { --fill: 100%; } }
 /* --fill set here too so browsers without @property still get a valid gradient. */

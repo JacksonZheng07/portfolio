@@ -198,7 +198,10 @@ export default function Effects() {
           lastFrame = 0;
         }
       };
+      let settle = 0;
       const go = (to: number, wrap = false) => {
+        clearTimeout(settle);
+        settle = 0;
         const next = wrap ? (to + n) % n : Math.max(0, Math.min(n - 1, to));
         target = next;
         items.forEach((li, i) => li.classList.toggle("on", i === next));
@@ -211,9 +214,10 @@ export default function Effects() {
         links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
         if (!raf) raf = requestAnimationFrame(glide);
       };
-      // Follow a live gesture directly (no easing lag), clamped with a little give past either end.
+      // Follow a live gesture directly (no easing lag), clamped with a little give past either end. `target` stays the
+      // last whole title until the gesture settles.
       const follow = (p: number) => {
-        pos = target = Math.max(-0.4, Math.min(n - 0.6, p));
+        pos = Math.max(-0.4, Math.min(n - 0.6, p));
         cancelAnimationFrame(raf);
         raf = 0;
         lastFrame = 0;
@@ -222,11 +226,11 @@ export default function Effects() {
 
       // Sideways swipes (trackpad, or Shift+wheel) turn it with the fingers and settle on the nearest title after a lull.
       // Vertical scrolling is left to the page.
-      let settle = 0;
       const onWheel = (e: WheelEvent) => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         const d = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-        if ((d < 0 && pos <= 0) || (d > 0 && pos >= n - 1)) return;
+        // At either end a fresh swipe goes to the page; the momentum tail of one already turning the wheel stays here.
+        if (!settle && ((d < 0 && pos <= 0) || (d > 0 && pos >= n - 1))) return;
         e.preventDefault();
         follow(pos + d / stepPx());
         clearTimeout(settle);
@@ -237,6 +241,8 @@ export default function Effects() {
       let start = 0, from = 0, dragging = false, moved = false, lastT = 0, lastP = 0, vel = 0;
       const onDown = (e: PointerEvent) => {
         if (e.button !== 0) return;
+        clearTimeout(settle);
+        settle = 0;
         dragging = true;
         moved = false;
         start = lastP = e.clientX;
