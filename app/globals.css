@@ -347,6 +347,6 @@ body:has(dialog.palette[open]) {
 
 /* Projects voyage, pinned mode (set by Effects on wide screens without reduced motion). */
 .voyage.pinned { height: var(--len); }
-.voyage.pinned .voyage-stage { position: sticky; top: 0; height: 100svh; overflow: clip; padding-top: 68px; }
+.voyage.pinned .voyage-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; padding-top: 68px; }
 .voyage.pinned .voyage-track { overflow: visible; scroll-snap-type: none; will-change: transform; }
 .voyage-track::-webkit-scrollbar { display: none; }
