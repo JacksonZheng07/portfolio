@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
+import { Label, Lead, Ship, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
-
-const h = (slug: string) => (slug === "pystruct" ? 1116 : 1000);
 
 export default function Projects() {
   return (
@@ -32,63 +31,148 @@ export default function Projects() {
       </header>
 
       {/*
-        The wheel: project titles are the spokes of a ship's wheel whose hub sits behind that project's shot. Wheel, drag,
-        arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel turns on by itself until you
-        take the helm. Effects places the titles; the inline styles are the resting layout before it runs.
+        The wheel: the shot sits in a round porthole that is the hub of a ship's wheel, and the project titles are its
+        spokes. Wheel, drag, arrow keys or Tab turn it; the active title fills orange over 6s as a timer and the wheel
+        turns on by itself until you take the helm. Effects places the spokes around the hub.
       */}
-      <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-10`}>
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-16">
-          <div className="grid">
-            {projects.map((p, i) => (
-              <div key={p.slug} data-arc-pane aria-hidden={i !== 0 || undefined} className={`arc-pane [grid-area:1/1] ${i === 0 ? "on" : ""}`}>
-                {p.shot ? (
-                  <Screen src={p.shot} alt={`${p.name} screenshot`} url={p.live} h={h(p.slug)} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10.8]" />
-                ) : (
-                  <div className="lamp relative flex aspect-[16/10.8] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
-                    {/* Sea-chart grid */}
-                    <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:40px_40px]" />
-                    <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute right-8 top-8 size-14 text-white/30" fill="none" stroke="currentColor">
-                      <circle cx="24" cy="24" r="20" />
-                      <path d="M24 6l4 18-4 18-4-18z" fill="currentColor" stroke="none" />
-                      <path d="M24 4v4M24 40v4M4 24h4M40 24h4" />
-                    </svg>
-                    <p className="relative font-mono text-xs uppercase tracking-wider text-accent">Team project</p>
-                    <p className="relative mt-2 text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">{p.name}</p>
-                    <ul className="relative mt-5 flex flex-wrap gap-2">
-                      {p.skills.slice(0, 4).map((s) => (
-                        <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
-                      ))}
-                    </ul>
+      <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-6`}>
+        {/* Hub plus spokes is about 900px wide; centre the whole wheel rather than pinning it to the left edge. */}
+        <div className="md:mx-auto md:max-w-[920px]">
+          <div className="relative md:h-[680px]">
+            <div
+              data-arc-hub
+              className="relative mx-auto aspect-square w-[min(80vw,400px)] md:absolute md:left-0 md:top-1/2 md:mx-0 md:w-[min(500px,40vw)] md:-translate-y-1/2"
+            >
+              {/* Handles on the rim; they turn with the spokes. */}
+              <svg
+                data-arc-rim
+                aria-hidden="true"
+                viewBox="-60 -60 120 120"
+                className="absolute -inset-[9%] size-[118%] text-ink"
+              >
+                {Array.from({ length: 8 }, (_, k) => (
+                  <g key={k} transform={`rotate(${k * 45})`}>
+                    <line
+                      x1="50"
+                      y1="0"
+                      x2="57"
+                      y2="0"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="58" cy="0" r="1.9" fill="currentColor" />
+                  </g>
+                ))}
+              </svg>
+              <div className="absolute inset-0 overflow-hidden rounded-full bg-ink shadow-[0_30px_80px_-30px_rgb(0_0_0/0.5)]">
+                {projects.map((p, i) => (
+                  <div
+                    key={p.slug}
+                    data-arc-pane
+                    data-i={i}
+                    aria-hidden={i !== 0 || undefined}
+                    className={`arc-pane absolute inset-0 ${i === 0 ? "on" : ""}`}
+                  >
+                    {p.shot ? (
+                      <Image
+                        src={p.shot}
+                        alt={`${p.name} screenshot`}
+                        fill
+                        sizes="(min-width: 768px) 500px, 80vw"
+                        loading={i < 2 ? "eager" : "lazy"}
+                        className="object-cover object-[35%_center]"
+                      />
+                    ) : (
+                      <div className="absolute inset-0">
+                        {" "}
+                        {/* lamp sets position: relative, so it lives on an inner layer to keep this one absolute. */}{" "}
+                        <div className="lamp flex size-full flex-col items-center justify-center text-center text-white">
+                          {/* Sea-chart grid */}
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-[size:36px_36px]"
+                          />
+                          <p className="relative font-mono text-xs uppercase tracking-wider text-accent">
+                            Team project
+                          </p>
+                          <p className="relative mt-2 text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">
+                            {p.name}
+                          </p>
+                          <p className="relative mt-3 max-w-[70%] text-sm text-white/70">
+                            {p.skills.slice(0, 4).join(" · ")}
+                          </p>{" "}
+                        </div>{" "}
+                      </div>
+                    )}
                   </div>
-                )}
-                <p className="mt-6 font-mono text-xs uppercase tracking-wider text-accent">No. {String(i + 1).padStart(2, "0")} · {p.kind} · {p.year}</p>
+                ))}
+              </div>
+              {/* The porthole rim */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full border-[10px] border-ink"
+              >
+                <span className="absolute inset-1.5 rounded-full border border-dashed border-white/50" />
+              </div>
+            </div>
+
+            <div
+              data-arc-list
+              className="relative mt-10 h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:absolute md:inset-0 md:mt-0 md:h-auto md:touch-none md:overflow-visible"
+            >
+              {/* The ship marks the helm: the slot at three o'clock the active title turns into. */}
+              <span
+                data-arc-ship
+                aria-hidden="true"
+                className="absolute top-1/2 hidden size-8 -translate-y-1/2 md:block"
+              >
+                <Ship className="size-8" />
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden"
+              />
+              <ol>
+                {projects.map((p, i) => (
+                  <li
+                    key={p.slug}
+                    data-arc-item
+                    className={`absolute left-1/2 top-1/2 whitespace-nowrap ${i === 0 ? "on" : ""}`}
+                    style={{ opacity: i === 0 ? 1 : 0 }}
+                  >
+                    <Link
+                      href={`/projects/${p.slug}/`}
+                      data-arc-link
+                      aria-current={i === 0 ? "true" : undefined}
+                      className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl"
+                      draggable={false}
+                    >
+                      {p.name}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <div className="mt-6 grid text-center md:mt-0 md:w-[min(500px,40vw)] md:text-left">
+            {projects.map((p, i) => (
+              <div
+                key={p.slug}
+                data-arc-pane
+                data-i={i}
+                aria-hidden={i !== 0 || undefined}
+                className={`arc-pane [grid-area:1/1] ${i === 0 ? "on" : ""}`}
+              >
+                <p className="font-mono text-xs uppercase tracking-wider text-accent">
+                  No. {String(i + 1).padStart(2, "0")} · {p.kind} · {p.year}
+                </p>
                 <p className="mt-2 leading-relaxed text-body md:text-lg">
                   <Lead text={p.tagline} className="text-ink" />
                 </p>
               </div>
             ))}
-          </div>
-
-          <div data-arc-list className="relative h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:h-[540px] md:touch-none md:overflow-visible">
-            {/* The ship marks the helm: the slot the active title turns into. */}
-            <span aria-hidden="true" className="absolute left-0 top-1/2 hidden size-8 -translate-y-1/2 md:block">
-              <Ship className="size-8" />
-            </span>
-            <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden" />
-            <ol>
-              {projects.map((p, i) => (
-                <li
-                  key={p.slug}
-                  data-arc-item
-                  className={`absolute left-1/2 top-1/2 whitespace-nowrap md:left-14 ${i === 0 ? "on" : ""}`}
-                  style={{ transform: `translateY(-50%) translateX(-520px) rotate(${i * 0.17}rad) translateX(520px)`, transformOrigin: "left center", opacity: Math.max(0, 1 - i * 0.35) }}
-                >
-                  <Link href={`/projects/${p.slug}/`} data-arc-link aria-current={i === 0 ? "true" : undefined} className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
-                    {p.name}
-                  </Link>
-                </li>
-              ))}
-            </ol>
           </div>
         </div>
       </section>

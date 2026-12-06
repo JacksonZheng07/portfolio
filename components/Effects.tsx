@@ -150,7 +150,7 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Projects wheel: titles are spokes turning around a hub left of the helm slot; `pos` glides toward `target`. On
+    // Projects wheel: titles are spokes turning around the porthole that holds the shot; `pos` glides toward `target`. On
     // phones they run along a shallow horizontal arc under the shot instead.
     const arc = document.querySelector<HTMLElement>("[data-arc]");
     if (arc) {
@@ -162,18 +162,23 @@ export default function Effects() {
       const n = items.length;
       let pos = 0, target = 0, raf = 0;
       const step = () => (wide.matches ? 76 : 170);
-      // Wide screens: spokes of a wheel with its hub HUB px left of the helm, one title every TURN radians.
-      const HUB = 520, TURN = 0.17;
+      // Wide screens: spokes radiating from the porthole's centre, one title every TURN radians, starting GAP px past the rim.
+      const hubEl = arc.querySelector<HTMLElement>("[data-arc-hub]")!;
+      const rim = arc.querySelector<SVGElement>("[data-arc-rim]");
+      const ship = arc.querySelector<HTMLElement>("[data-arc-ship]");
+      const TURN = 0.3, GAP = 64;
+      let spoke = 0;
       const render = () => {
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
           const sc = Math.max(0.6, 1 - ak * 0.1);
           li.style.transform = wide.matches
-            ? `translateY(-50%) translateX(${-HUB}px) rotate(${k * TURN}rad) translateX(${HUB}px) scale(${sc})`
+            ? `translateY(-50%) rotate(${k * TURN}rad) translateX(${spoke}px) scale(${sc})`
             : `translate(calc(-50% + ${k * 170}px), calc(-50% + ${-9 * k * k}px)) scale(${sc})`;
-          li.style.opacity = String(Math.max(0, 1 - ak * 0.35));
-          li.style.visibility = ak > 3.5 ? "hidden" : "visible";
+          li.style.opacity = String(Math.max(0, 1 - ak * (wide.matches ? 0.4 : 0.35)));
+          li.style.visibility = ak > (wide.matches ? 2.5 : 3.5) ? "hidden" : "visible";
         });
+        if (rim) rim.style.rotate = `${-pos * TURN}rad`;
       };
       // Time-based easing (same feel at 60Hz and 120Hz): closes ~63% of the gap every TAU seconds, so a turn settles in ~1s.
       const TAU = 0.32;
@@ -194,9 +199,10 @@ export default function Effects() {
         const next = wrap ? (to + n) % n : Math.max(0, Math.min(n - 1, to));
         target = next;
         items.forEach((li, i) => li.classList.toggle("on", i === next));
-        panes.forEach((pn, i) => {
-          pn.classList.toggle("on", i === next);
-          if (i === next) pn.removeAttribute("aria-hidden");
+        panes.forEach((pn) => {
+          const on = Number(pn.dataset.i) === next;
+          pn.classList.toggle("on", on);
+          if (on) pn.removeAttribute("aria-hidden");
           else pn.setAttribute("aria-hidden", "true");
         });
         links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
@@ -318,11 +324,20 @@ export default function Effects() {
       arc.addEventListener("pointerleave", onLeave);
       arc.addEventListener("focusin", onIn);
       arc.addEventListener("focusout", onOut);
-      const origin = () => items.forEach((li) => (li.style.transformOrigin = wide.matches ? "left center" : "center"));
+      // Pin every spoke to the hub's centre (wide) or let the phone layout's centring classes apply.
       const relayout = () => {
-        origin();
+        const r = hubEl.offsetWidth / 2;
+        const hubX = hubEl.offsetLeft + r;
+        spoke = r + GAP;
+        items.forEach((li) => {
+          li.style.transformOrigin = wide.matches ? "left center" : "center";
+          li.style.left = wide.matches ? `${hubX}px` : "";
+        });
+        if (ship) ship.style.left = `${hubX + r + 18}px`;
         render();
       };
+      const ro2 = new ResizeObserver(relayout);
+      ro2.observe(hubEl);
       wide.addEventListener("change", relayout);
       relayout();
       cleanups.push(() => {
@@ -341,6 +356,7 @@ export default function Effects() {
         arc.removeEventListener("pointerleave", onLeave);
         arc.removeEventListener("focusin", onIn);
         arc.removeEventListener("focusout", onOut);
+        ro2.disconnect();
         wide.removeEventListener("change", relayout);
       });
     }
