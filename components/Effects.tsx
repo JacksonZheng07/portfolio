@@ -150,8 +150,8 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Projects arc: titles sit on a parabola (a near-circle at these sizes) bowed toward the shot around the helm slot; `pos` glides toward
-    // `target`. Vertical beside the shot on wide screens, a shallow horizontal arc under it on phones.
+    // Projects wheel: titles are spokes turning around a hub left of the helm slot; `pos` glides toward `target`. On
+    // phones they run along a shallow horizontal arc under the shot instead.
     const arc = document.querySelector<HTMLElement>("[data-arc]");
     if (arc) {
       const list = arc.querySelector<HTMLElement>("[data-arc-list]")!;
@@ -162,23 +162,16 @@ export default function Effects() {
       const n = items.length;
       let pos = 0, target = 0, raf = 0;
       const step = () => (wide.matches ? 76 : 170);
-      const helm = list.querySelector<HTMLElement>(":scope > span")!;
-      // How far out the helm sits: up to 198px (22 * 3², the far edge), less when the column can't fit the widest title.
-      let ARC = 198;
-      const fit = () => {
-        const widest = Math.max(...links.map((a) => a.offsetWidth));
-        ARC = Math.max(0, Math.min(198, list.clientWidth - widest - 56 - 8));
-        helm.style.left = `${ARC}px`;
-      };
+      // Wide screens: spokes of a wheel with its hub HUB px left of the helm, one title every TURN radians.
+      const HUB = 520, TURN = 0.17;
       const render = () => {
         list.scrollLeft = 0;
         items.forEach((li, i) => {
           const k = i - pos, ak = Math.abs(k);
-          // Bowed toward the shot: the helm title sits furthest out and the rest curve back in.
-          const [x, y] = wide.matches ? [ARC - (ARC / 9) * k * k, k * 76] : [k * 170, -9 * k * k];
+          const sc = Math.max(0.6, 1 - ak * 0.1);
           li.style.transform = wide.matches
-            ? `translate(${x}px, calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`
-            : `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`;
+            ? `translateY(-50%) translateX(${-HUB}px) rotate(${k * TURN}rad) translateX(${HUB}px) scale(${sc})`
+            : `translate(calc(-50% + ${k * 170}px), calc(-50% + ${-9 * k * k}px)) scale(${sc})`;
           li.style.transformOrigin = wide.matches ? "left center" : "center";
           li.style.opacity = String(Math.max(0, 1 - ak * 0.35));
           li.style.visibility = ak > 3.5 ? "hidden" : "visible";
@@ -316,14 +309,8 @@ export default function Effects() {
       arc.addEventListener("pointerleave", onLeave);
       arc.addEventListener("focusin", onIn);
       arc.addEventListener("focusout", onOut);
-      const relayout = () => {
-        fit();
-        render();
-      };
-      const ro2 = new ResizeObserver(relayout);
-      ro2.observe(list);
-      wide.addEventListener("change", relayout);
-      relayout();
+      wide.addEventListener("change", render);
+      render();
       cleanups.push(() => {
         cancelAnimationFrame(raf);
         io.disconnect();
@@ -340,97 +327,9 @@ export default function Effects() {
         arc.removeEventListener("pointerleave", onLeave);
         arc.removeEventListener("focusin", onIn);
         arc.removeEventListener("focusout", onOut);
-        ro2.disconnect();
-        wide.removeEventListener("change", relayout);
+        wide.removeEventListener("change", render);
       });
     }
-
-    // Projects porthole: over the pinned runway a soft-edged circle grows from a porthole to past the frame's corners,
-    // the shot settles from a slight zoom, the rim fades out and the caption surfaces near the end.
-    const hole = document.querySelector<HTMLElement>("[data-porthole]");
-    if (hole && !still) {
-      const frame = hole.querySelector<HTMLElement>("[data-porthole-frame]")!;
-      const img = hole.querySelector<HTMLElement>("[data-porthole-img]")!;
-      const rim = hole.querySelector<HTMLElement>("[data-porthole-rim]")!;
-      const cap = hole.querySelector<HTMLElement>("[data-porthole-caption]")!;
-      hole.classList.add("on");
-      const clamp = (v: number) => Math.min(1, Math.max(0, v));
-      const onHole = () => {
-        const r = hole.getBoundingClientRect();
-        const p = clamp(-r.top / (r.height - innerHeight));
-        const e = easeOut(clamp(p / 0.84));
-        const w = frame.offsetWidth, hh = frame.offsetHeight;
-        const start = Math.min(w, hh) * 0.22, end = Math.hypot(w, hh) / 2 + 40;
-        const rad = start + (end - start) * e;
-        frame.style.maskImage = `radial-gradient(circle ${rad}px at 50% 50%, #000 ${rad - 24}px, transparent ${rad}px)`;
-        img.style.scale = String(1.14 - 0.14 * e);
-        rim.style.width = rim.style.height = `${rad * 2 + 8}px`;
-        // The stage centres the frame below the 68px nav strip, so the rim sits 34px under the stage's middle.
-        rim.style.translate = "-50% calc(-50% + 34px)";
-        rim.style.opacity = String(clamp(1 - e * 1.6));
-        const o = clamp((p - 0.7) / 0.2);
-        cap.style.opacity = String(o);
-        cap.style.translate = `0 ${(1 - o) * 16}px`;
-        // Hidden (not just transparent) until it surfaces, so its link can't be tabbed to or clicked unseen.
-        cap.style.visibility = o > 0 ? "visible" : "hidden";
-      };
-      onHole();
-      addEventListener("scroll", onHole, { passive: true });
-      addEventListener("resize", onHole);
-      cleanups.push(() => {
-        removeEventListener("scroll", onHole);
-        removeEventListener("resize", onHole);
-      });
-    }
-
-    // Mono waves: a stack of thin lines rolling like a swell, white by default or ink with data-waves="ink". Drawn only while on screen; one still frame under
-    // reduced motion.
-    document.querySelectorAll<HTMLCanvasElement>("canvas[data-waves]").forEach((cv) => {
-      const ctx = cv.getContext("2d");
-      if (!ctx) return;
-      const LINES = 14;
-      const rgb = cv.dataset.waves === "ink" ? "17,17,17" : "255,255,255";
-      let raf = 0, visible = false, t = 0;
-      const draw = () => {
-        const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio);
-        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-          cv.width = Math.round(w * dpr);
-          cv.height = Math.round(h * dpr);
-        }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        ctx.lineWidth = 1;
-        for (let i = 0; i < LINES; i++) {
-          const base = (h / (LINES + 1)) * (i + 1);
-          const amp = 6 + 10 * Math.sin((i / LINES) * Math.PI);
-          ctx.strokeStyle = `rgba(${rgb},${0.05 + 0.09 * Math.sin((i / LINES) * Math.PI)})`;
-          ctx.beginPath();
-          for (let x = 0; x <= w; x += 8) {
-            const y = base + amp * Math.sin(x * 0.006 + t * 0.9 + i * 0.45) + amp * 0.5 * Math.sin(x * 0.013 - t * 0.6 + i * 0.9);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
-      };
-      const loop = () => {
-        t += 0.012;
-        draw();
-        raf = visible ? requestAnimationFrame(loop) : 0;
-      };
-      const io = new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting && !still;
-        if (visible && !raf) raf = requestAnimationFrame(loop);
-      });
-      io.observe(cv);
-      draw();
-      addEventListener("resize", draw);
-      cleanups.push(() => {
-        io.disconnect();
-        cancelAnimationFrame(raf);
-        removeEventListener("resize", draw);
-      });
-    });
 
     return () => cleanups.forEach((c) => c());
   }, [path]);

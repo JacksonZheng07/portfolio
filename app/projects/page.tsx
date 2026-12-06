@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
 
-const latest = projects[0];
 const h = (slug: string) => (slug === "pystruct" ? 1116 : 1000);
 
 export default function Projects() {
@@ -34,37 +32,7 @@ export default function Projects() {
       </header>
 
       {/*
-        The porthole: scrolling opens a porthole onto the latest project, then its caption surfaces. Effects pins it and
-        drives the opening; without JS or with reduced motion it simply shows open.
-      */}
-      <section data-porthole className="porthole">
-        <div className="porthole-stage relative flex items-center justify-center px-4">
-          <div data-porthole-frame className="relative aspect-[16/10] w-[min(1100px,100%,calc((100svh-120px)*1.6))] overflow-hidden rounded-[18px] bg-ink">
-            <Image
-              data-porthole-img
-              src={latest.shot!}
-              alt={`${latest.name} screenshot`}
-              fill
-              sizes="(min-width: 1100px) 1100px, 100vw"
-              className="object-cover object-top"
-            />
-            <div data-porthole-caption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-28 text-white md:p-10 md:pt-44">
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">Latest port · {latest.kind}</p>
-              <Link href={`/projects/${latest.slug}/`} className="group mt-2 inline-flex items-baseline gap-3">
-                <span className="text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">{latest.name}</span>
-                <span className="text-[15px] font-semibold text-accent transition-transform group-hover:translate-x-1">Read the case study →</span>
-              </Link>
-            </div>
-          </div>
-          {/* The rim, sized by Effects to the opening; it fades as the porthole clears the frame. */}
-          <div data-porthole-rim aria-hidden="true" className="porthole-rim pointer-events-none absolute left-1/2 top-1/2 rounded-full border-[10px] border-ink">
-            <span className="absolute inset-1 rounded-full border border-dashed border-white/40" />
-          </div>
-        </div>
-      </section>
-
-      {/*
-        The arc: project titles bend along a curve like the rim of a ship's wheel beside that project's shot. Wheel, drag,
+        The wheel: project titles are the spokes of a ship's wheel whose hub sits behind that project's shot. Wheel, drag,
         arrow keys or Tab turn it; the active title fills orange as a timer and the wheel turns on by itself until you
         take the helm. Effects places the titles; the inline styles are the resting layout before it runs.
       */}
@@ -103,7 +71,7 @@ export default function Projects() {
 
           <div data-arc-list className="relative h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:h-[540px] md:touch-none md:overflow-visible">
             {/* The ship marks the helm: the slot the active title turns into. */}
-            <span aria-hidden="true" className="absolute left-[198px] top-1/2 hidden size-8 -translate-y-1/2 md:block">
+            <span aria-hidden="true" className="absolute left-0 top-1/2 hidden size-8 -translate-y-1/2 md:block">
               <Ship className="size-8" />
             </span>
             <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden" />
@@ -113,7 +81,7 @@ export default function Projects() {
                   key={p.slug}
                   data-arc-item
                   className={`absolute left-1/2 top-1/2 whitespace-nowrap md:left-14 ${i === 0 ? "on" : ""}`}
-                  style={{ transform: `translate(${198 - 22 * i * i}px, calc(-50% + ${i * 76}px))`, opacity: Math.max(0, 1 - i * 0.35) }}
+                  style={{ transform: `translateY(-50%) translateX(-520px) rotate(${i * 0.17}rad) translateX(520px)`, transformOrigin: "left center", opacity: Math.max(0, 1 - i * 0.35) }}
                 >
                   <Link href={`/projects/${p.slug}/`} data-arc-link aria-current={i === 0 ? "true" : undefined} className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
                     {p.name}
