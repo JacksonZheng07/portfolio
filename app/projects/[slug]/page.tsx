@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FlowDiagram from "@/components/FlowDiagram";
-import { Arrow, Chevron, Label, Lead, Screen, d, outline, primary, wrap } from "@/components/ui";
+import { Arrow, Chevron, Label, Lead, Screen, Ship, d, outline, primary, wrap } from "@/components/ui";
 import { projectBySlug, projects } from "@/lib/projects";
 
 export const dynamicParams = false;
@@ -167,6 +167,22 @@ export default async function CaseStudy({ params }: Props) {
           </div>
           <span className="text-3xl text-accent transition-transform group-hover:translate-x-1">→</span>
         </Link>
+
+        <nav aria-label="Breadcrumb" className="mx-auto mt-10 max-w-5xl border-t border-line pt-5">
+          <ol className="flex items-center gap-2 text-sm text-body">
+            <li>
+              <Link href="/" aria-label="Home" className="block hover:text-ink">
+                <Ship className="size-5" />
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-line">›</li>
+            <li>
+              <Link href="/projects/" className="hover:text-ink">Projects</Link>
+            </li>
+            <li aria-hidden="true" className="text-line">›</li>
+            <li aria-current="page" className="text-ink">{p.name}</li>
+          </ol>
+        </nav>
       </div>
     </>
   );
