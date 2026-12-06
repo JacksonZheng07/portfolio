@@ -63,65 +63,65 @@ export default function Projects() {
         </div>
       </section>
 
-      {/* The ledger: one entry per project. The ship sails to the entry you're on; with a mouse, that project's shot follows the cursor. */}
-      <section data-ledger className={`${wrap} pb-24`}>
-        <ol className="relative border-t border-line">
-          <span
-            data-ledger-ship
-            aria-hidden="true"
-            className="absolute left-0 top-0 hidden size-8 transition-transform duration-500 ease-out-quint motion-reduce:transition-none md:block"
-          >
-            <Ship className="size-8" />
-          </span>
-          {projects.map((p, i) => (
-            <li key={p.slug} data-reveal style={d(i * 60)} className="border-b border-line">
-              <Link
-                href={`/projects/${p.slug}/`}
-                data-ledger-row
-                className="group block py-6 md:py-8 md:pl-14"
-              >
-                <div className="flex items-baseline gap-4">
-                  <span className="font-mono text-sm text-accent">No. {String(i + 1).padStart(2, "0")}</span>
-                  <h2 className="text-3xl font-extrabold tracking-[-0.04em] transition-[color,translate] duration-300 ease-out-quint group-hover:text-accent group-[.on]:translate-x-2 group-[.on]:text-accent motion-reduce:group-[.on]:translate-x-0 md:text-5xl">
-                    {p.name}
-                  </h2>
-                  <span aria-hidden="true" className="hidden h-px flex-1 translate-y-[-0.35em] border-t border-dashed border-ink/20 sm:block" />
-                  <span className="ml-auto shrink-0 font-mono text-xs uppercase tracking-wider text-body sm:ml-0">{p.year}</span>
-                </div>
-                <div className="md:pl-[4.5rem]">
-                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-body">{p.kind}</p>
-                  <p className="mt-3 max-w-2xl leading-relaxed text-body">
-                    <Lead text={p.tagline} className="text-ink" />
-                  </p>
-                  {/* Touch screens have no cursor to follow, so the shot sits in the entry. */}
-                  {p.shot && <Screen src={p.shot} alt="" h={h(p.slug)} loading="lazy" className="inline-shot mt-5 max-w-xl" />}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      {/*
+        The arc: project titles bend along a curve like the rim of a ship's wheel beside that project's shot. Wheel, drag,
+        arrow keys or Tab turn it; the active title fills orange as a timer and the wheel turns on by itself until you
+        take the helm. Effects places the titles; the inline styles are the resting layout before it runs.
+      */}
+      <section data-arc aria-label="Projects" className={`${wrap} pb-24 pt-10`}>
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-16">
+          <div className="grid">
+            {projects.map((p, i) => (
+              <div key={p.slug} data-arc-pane aria-hidden={i !== 0 || undefined} className={`arc-pane [grid-area:1/1] ${i === 0 ? "on" : ""}`}>
+                {p.shot ? (
+                  <Screen src={p.shot} alt={`${p.name} screenshot`} url={p.live} h={h(p.slug)} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10.8]" />
+                ) : (
+                  <div className="lamp relative flex aspect-[16/10.8] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
+                    {/* Sea-chart grid */}
+                    <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:40px_40px]" />
+                    <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute right-8 top-8 size-14 text-white/30" fill="none" stroke="currentColor">
+                      <circle cx="24" cy="24" r="20" />
+                      <path d="M24 6l4 18-4 18-4-18z" fill="currentColor" stroke="none" />
+                      <path d="M24 4v4M24 40v4M4 24h4M40 24h4" />
+                    </svg>
+                    <p className="relative font-mono text-xs uppercase tracking-wider text-accent">Team project</p>
+                    <p className="relative mt-2 text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">{p.name}</p>
+                    <ul className="relative mt-5 flex flex-wrap gap-2">
+                      {p.skills.slice(0, 4).map((s) => (
+                        <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <p className="mt-6 font-mono text-xs uppercase tracking-wider text-accent">No. {String(i + 1).padStart(2, "0")} · {p.kind} · {p.year}</p>
+                <p className="mt-2 leading-relaxed text-body md:text-lg">
+                  <Lead text={p.tagline} className="text-ink" />
+                </p>
+              </div>
+            ))}
+          </div>
 
-        {/* The peek: follows the cursor over the list. Decorative, since every entry is a link with its own text. */}
-        <div data-ledger-peek aria-hidden="true" className="peek pointer-events-none fixed left-0 top-0 z-40 grid w-[min(420px,36vw)]">
-          {projects.map((p) => (
-            <div key={p.slug} data-ledger-chart className="[grid-area:1/1] [&:not(.on)]:invisible">
-              {p.shot ? (
-                <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} loading="lazy" />
-              ) : (
-                <div className="lamp relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-lg bg-ink p-6 text-white shadow-2xl">
-                  {/* Sea-chart grid */}
-                  <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:32px_32px]" />
-                  <p className="relative font-mono text-xs uppercase tracking-wider text-accent">Team project · {p.year}</p>
-                  <p className="relative mt-1 text-3xl font-extrabold tracking-[-0.04em]">{p.name}</p>
-                  <ul className="relative mt-4 flex flex-wrap gap-2">
-                    {p.skills.slice(0, 4).map((s) => (
-                      <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          ))}
+          <div data-arc-list className="relative h-[110px] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing md:h-[540px] md:touch-none md:overflow-visible">
+            {/* The ship marks the helm: the slot the active title turns into. */}
+            <span aria-hidden="true" className="absolute left-0 top-1/2 hidden size-8 -translate-y-1/2 md:block">
+              <Ship className="size-8" />
+            </span>
+            <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-3 w-px bg-accent md:hidden" />
+            <ol>
+              {projects.map((p, i) => (
+                <li
+                  key={p.slug}
+                  data-arc-item
+                  className={`absolute left-1/2 top-1/2 whitespace-nowrap md:left-14 ${i === 0 ? "on" : ""}`}
+                  style={{ transform: `translate(${22 * i * i}px, calc(-50% + ${i * 76}px))`, opacity: Math.max(0, 1 - i * 0.35) }}
+                >
+                  <Link href={`/projects/${p.slug}/`} data-arc-link className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl" draggable={false}>
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
     </>

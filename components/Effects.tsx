@@ -150,100 +150,168 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Project ledger: the entry nearest mid-screen (or the one under the pointer) lights up and the ship sails to it; with a
-    // mouse, that project's shot (the peek) follows the cursor.
-    const ledger = document.querySelector<HTMLElement>("[data-ledger]");
-    if (ledger) {
-      const rows = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-row]")];
-      const charts = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-chart]")];
-      const ship = ledger.querySelector<HTMLElement>("[data-ledger-ship]");
-      const peek = ledger.querySelector<HTMLElement>("[data-ledger-peek]");
-      let hovering = false;
-      // The peek eases toward the cursor and leans with its speed, like a sail catching the wind.
-      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-      const tick = () => {
-        if (!peek) return;
-        const dx = tx - x;
-        x += still ? dx : dx * 0.18;
-        y += still ? ty - y : (ty - y) * 0.18;
-        const lean = still ? 0 : Math.max(-8, Math.min(8, dx * 0.08));
-        peek.style.transform = `translate(${x}px, ${y}px) rotate(${lean}deg)`;
-        raf = Math.abs(dx) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
-      };
-      const aim = (cx: number, cy: number, snap = false) => {
-        if (!peek) return;
-        const w = peek.offsetWidth, hgt = peek.offsetHeight;
-        // Sit to the right of the cursor, or flip left near the edge; keep inside the viewport vertically.
-        tx = cx + 32 + w > innerWidth ? cx - 32 - w : cx + 32;
-        ty = Math.max(80, Math.min(innerHeight - hgt - 16, cy - hgt / 2));
-        if (snap) { x = tx; y = ty; }
-        if (!raf) raf = requestAnimationFrame(tick);
-      };
-      const onMove = (e: PointerEvent) => aim(e.clientX, e.clientY);
-      const set = (n: number) => {
-        peek?.classList.toggle("show", hovering);
-        rows.forEach((r, i) => r.classList.toggle("on", i === n));
-        charts.forEach((c, i) => c.classList.toggle("on", i === n));
-        const li = rows[n].parentElement!;
-        if (ship) ship.style.transform = `translateY(${li.offsetTop + li.offsetHeight / 2 - 16}px)`;
-      };
-      const onScroll = () => {
-        if (hovering) {
-          // The list scrolls under a still cursor; hide the peek until the pointer moves onto a row again.
-          if (rows.some((r) => r.matches(":hover, :focus"))) return;
-          hovering = false;
-        }
-        const mid = innerHeight / 2;
-        let best = 0;
-        rows.forEach((r, i) => {
-          const a = r.getBoundingClientRect(), b = rows[best].getBoundingClientRect();
-          if (Math.abs(a.top + a.height / 2 - mid) < Math.abs(b.top + b.height / 2 - mid)) best = i;
+    // Projects arc: titles sit on a parabola (a near-circle at these sizes) around the helm slot; `pos` glides toward
+    // `target`. Vertical beside the shot on wide screens, a shallow horizontal arc under it on phones.
+    const arc = document.querySelector<HTMLElement>("[data-arc]");
+    if (arc) {
+      const list = arc.querySelector<HTMLElement>("[data-arc-list]")!;
+      const items = [...arc.querySelectorAll<HTMLElement>("[data-arc-item]")];
+      const links = items.map((li) => li.querySelector<HTMLAnchorElement>("[data-arc-link]")!);
+      const panes = [...arc.querySelectorAll<HTMLElement>("[data-arc-pane]")];
+      const wide = matchMedia("(min-width: 768px)");
+      const n = items.length;
+      let pos = 0, target = 0, raf = 0;
+      const step = () => (wide.matches ? 76 : 170);
+      const render = () => {
+        items.forEach((li, i) => {
+          const k = i - pos, ak = Math.abs(k);
+          const [x, y] = wide.matches ? [22 * k * k, k * 76] : [k * 170, 9 * k * k];
+          li.style.transform = wide.matches
+            ? `translate(${x}px, calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`
+            : `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${Math.max(0.6, 1 - ak * 0.1)})`;
+          li.style.transformOrigin = wide.matches ? "left center" : "center";
+          li.style.opacity = String(Math.max(0, 1 - ak * 0.35));
+          li.style.visibility = ak > 3.5 ? "hidden" : "visible";
         });
-        set(best);
       };
-      const enter = (e: Event) => {
-        hovering = true;
-        const row = e.currentTarget as HTMLElement;
-        // Keyboard focus has no cursor, so anchor the peek beside the focused entry's text.
-        // A fresh hover starts the peek at the cursor rather than gliding in from wherever it last was.
-        if (e instanceof PointerEvent && !peek?.classList.contains("show")) aim(e.clientX, e.clientY, true);
-        if (e.type === "focus" && !row.matches(":hover")) {
-          const r = row.getBoundingClientRect();
-          aim(r.left + Math.min(r.width * 0.55, 640), r.top + r.height / 2, true);
+      const glide = () => {
+        pos += still ? target - pos : (target - pos) * 0.16;
+        if (Math.abs(target - pos) < 0.001) pos = target;
+        render();
+        raf = pos !== target ? requestAnimationFrame(glide) : 0;
+      };
+      const go = (to: number, wrap = false) => {
+        const next = wrap ? (to + n) % n : Math.max(0, Math.min(n - 1, to));
+        target = next;
+        items.forEach((li, i) => li.classList.toggle("on", i === next));
+        panes.forEach((pn, i) => {
+          pn.classList.toggle("on", i === next);
+          pn.toggleAttribute("aria-hidden", i !== next);
+        });
+        links.forEach((a, i) => (i === next ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+        if (!raf) raf = requestAnimationFrame(glide);
+      };
+
+      // Wheel: one notch per title; at either end the page scrolls on as normal.
+      let acc = 0, lastStep = 0;
+      const onWheel = (e: WheelEvent) => {
+        const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if ((d < 0 && target === 0) || (d > 0 && target === n - 1)) return;
+        e.preventDefault();
+        acc += d;
+        const now = performance.now();
+        if (Math.abs(acc) > 30 && now - lastStep > 160) {
+          go(target + Math.sign(acc));
+          acc = 0;
+          lastStep = now;
         }
-        set(rows.indexOf(row));
       };
-      // Pointer and keyboard can both hold a row; when one lets go, fall back to whichever still does, else to scroll.
-      // Deferred a frame so moving straight onto the next row hands over without the peek blinking out.
-      const leave = () => requestAnimationFrame(() => {
-        const held = rows.findIndex((r) => r.matches(":hover, :focus"));
-        hovering = held >= 0;
-        if (hovering) set(held);
-        else onScroll();
-      });
-      // Rows can change height after first paint (font swap, wrapping), so re-place the ship when the list resizes.
-      const ro = new ResizeObserver(leave);
-      ro.observe(ledger.querySelector("ol")!);
-      ledger.addEventListener("pointermove", onMove);
-      rows.forEach((r) => {
-        r.addEventListener("pointerenter", enter);
-        r.addEventListener("focus", enter);
-        r.addEventListener("pointerleave", leave);
-        r.addEventListener("blur", leave);
-      });
-      onScroll();
-      addEventListener("scroll", onScroll, { passive: true });
-      cleanups.push(() => {
-        ro.disconnect();
+
+      // Drag: follows the pointer, then settles on the nearest title, carried a little by the flick.
+      let start = 0, from = 0, dragging = false, moved = false, lastT = 0, lastP = 0, vel = 0;
+      const coord = (e: PointerEvent) => (wide.matches ? e.clientY : e.clientX);
+      const onDown = (e: PointerEvent) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        start = lastP = coord(e);
+        lastT = performance.now();
+        from = pos;
+        vel = 0;
+      };
+      const onMoveDrag = (e: PointerEvent) => {
+        if (!dragging) return;
+        const c = coord(e);
+        if (!moved && Math.abs(c - start) < 6) return;
+        if (!moved) {
+          moved = true;
+          list.setPointerCapture(e.pointerId);
+        }
+        const now = performance.now();
+        vel = (lastP - c) / step() / Math.max(1, now - lastT);
+        lastP = c;
+        lastT = now;
+        pos = target = Math.max(-0.4, Math.min(n - 0.6, from + (start - c) / step()));
         cancelAnimationFrame(raf);
-        ledger.removeEventListener("pointermove", onMove);
-        removeEventListener("scroll", onScroll);
-        rows.forEach((r) => {
-          r.removeEventListener("pointerenter", enter);
-          r.removeEventListener("focus", enter);
-          r.removeEventListener("pointerleave", leave);
-          r.removeEventListener("blur", leave);
-        });
+        raf = 0;
+        render();
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) go(Math.round(pos + vel * 0.6 * 300));
+      };
+      // A drag must not end in a link click; a click on a title that isn't at the helm turns it there first.
+      const onClick = (e: MouseEvent) => {
+        const i = links.findIndex((a) => a.contains(e.target as Node));
+        if (i < 0) return;
+        if (moved || i !== target) {
+          e.preventDefault();
+          if (!moved) go(i);
+        }
+        moved = false;
+      };
+      const onFocus = (e: FocusEvent) => {
+        const i = links.indexOf(e.target as HTMLAnchorElement);
+        if (i >= 0 && i !== target) go(i);
+      };
+      const onKey = (e: KeyboardEvent) => {
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        go(target + d);
+        links[target].focus({ preventScroll: true });
+      };
+
+      // Autoplay: the active title's fill animation is the clock. Paused while you're at the helm or it's off screen.
+      const onFilled = (e: AnimationEvent) => {
+        if (e.animationName === "arc-fill" && links[target].contains(e.target as Node)) go(target + 1, true);
+      };
+      const hold = new Set<string>();
+      const pause = (why: string, on: boolean) => {
+        if (on) hold.add(why);
+        else hold.delete(why);
+        arc.classList.toggle("paused", hold.size > 0);
+      };
+      const onEnter = () => pause("hover", true);
+      const onLeave = () => pause("hover", false);
+      const onIn = () => pause("focus", true);
+      const onOut = () => pause("focus", arc.contains(document.activeElement));
+      const io = new IntersectionObserver(([en]) => pause("offscreen", !en.isIntersecting));
+      io.observe(arc);
+
+      list.addEventListener("wheel", onWheel, { passive: false });
+      list.addEventListener("pointerdown", onDown);
+      list.addEventListener("pointermove", onMoveDrag);
+      list.addEventListener("pointerup", onUp);
+      list.addEventListener("pointercancel", onUp);
+      list.addEventListener("click", onClick, true);
+      list.addEventListener("focusin", onFocus);
+      list.addEventListener("keydown", onKey);
+      arc.addEventListener("animationend", onFilled);
+      arc.addEventListener("pointerenter", onEnter);
+      arc.addEventListener("pointerleave", onLeave);
+      arc.addEventListener("focusin", onIn);
+      arc.addEventListener("focusout", onOut);
+      wide.addEventListener("change", render);
+      render();
+      cleanups.push(() => {
+        cancelAnimationFrame(raf);
+        io.disconnect();
+        list.removeEventListener("wheel", onWheel);
+        list.removeEventListener("pointerdown", onDown);
+        list.removeEventListener("pointermove", onMoveDrag);
+        list.removeEventListener("pointerup", onUp);
+        list.removeEventListener("pointercancel", onUp);
+        list.removeEventListener("click", onClick, true);
+        list.removeEventListener("focusin", onFocus);
+        list.removeEventListener("keydown", onKey);
+        arc.removeEventListener("animationend", onFilled);
+        arc.removeEventListener("pointerenter", onEnter);
+        arc.removeEventListener("pointerleave", onLeave);
+        arc.removeEventListener("focusin", onIn);
+        arc.removeEventListener("focusout", onOut);
+        wide.removeEventListener("change", render);
       });
     }
 
