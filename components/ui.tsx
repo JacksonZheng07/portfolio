@@ -8,9 +8,9 @@ export const wrap = "mx-auto max-w-[1200px] px-6";
 export const shadow =
   "shadow-[0_40px_80px_-24px_rgb(0_0_0/0.28),0_16px_32px_-16px_rgb(0_0_0/0.18)]";
 export const primary =
-  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#e64a12]";
+  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#e64a12] transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const outline =
-  "group inline-flex items-center rounded-full px-6 py-3 text-[15px] font-semibold ring-1 transition-colors";
+  "group inline-flex items-center rounded-full px-6 py-3 text-[15px] font-semibold ring-1 transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export function Chevron() {
@@ -214,7 +214,7 @@ export function Nav() {
           </Link>
           <a
             href="#contact"
-            className="group hidden items-center rounded-full px-4 py-2 font-semibold ring-1 ring-ink/80 transition-colors hover:bg-ink hover:text-white sm:inline-flex"
+            className="group hidden items-center rounded-full px-4 py-2 font-semibold ring-1 ring-ink/80 hover:bg-ink hover:text-white sm:inline-flex transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
           >
             Get in touch
             <Arrow />

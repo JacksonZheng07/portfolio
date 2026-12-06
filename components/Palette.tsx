@@ -74,7 +74,7 @@ export default function Palette({ items }: { items: PaletteItem[] }) {
         type="button"
         onClick={() => ref.current?.showModal()}
         aria-label="Open command menu"
-        className="hidden items-center gap-1 rounded-md px-2 py-1 font-mono text-xs text-body ring-1 ring-line transition-colors hover:text-ink hover:ring-ink/40 md:inline-flex"
+        className="hidden items-center gap-1 rounded-md px-2 py-1 font-mono text-xs text-body ring-1 ring-line hover:text-ink hover:ring-ink/40 md:inline-flex transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
       >
         <kbd>{mod}</kbd>
         <kbd>K</kbd>
