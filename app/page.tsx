@@ -49,13 +49,6 @@ export default function Home() {
                 Email me
               </a>
             </div>
-            <Link href="/projects/hermit/" data-intro style={d(280)} className="group mt-7 inline-flex items-center gap-2 text-sm text-body">
-              <span className="font-semibold text-ink">New:</span>
-              <span className="transition-colors group-hover:text-ink">
-                Hermit, built at HackPrinceton 2026
-                <Arrow />
-              </span>
-            </Link>
           </div>
 
           {/* The helm of the USCG barque Eagle under sail. */}
@@ -70,9 +63,6 @@ export default function Home() {
                 className="object-cover object-[49%_62%]"
               />
             </div>
-            <figcaption className="mt-3 text-right font-mono text-[11px] text-body/70">
-              USCG Eagle · photo by PO2 Walter Shinn, U.S. Coast Guard (public domain)
-            </figcaption>
           </figure>
         </div>
         <Sea />
@@ -126,7 +116,7 @@ export default function Home() {
                 Read the case study
                 <Arrow />
               </span>
-              {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} caption={`Fig 2.${i + 1}`} h={p.slug === "pystruct" ? 1116 : 1000} className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0" />}
+              {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={p.slug === "pystruct" ? 1116 : 1000} className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0" />}
             </Link>
           ))}
         </div>

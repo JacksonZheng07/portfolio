@@ -173,7 +173,7 @@ export default function Effects() {
       const wrapI = (i: number) => ((Math.round(i) % n) + n) % n;
       // The arc is a circle of radius R whose centre sits below the list; titles are THETA radians apart on it.
       const R = () => (wide.matches ? 1100 : 600);
-      const THETA = () => (wide.matches ? 0.24 : 0.26);
+      const THETA = () => (wide.matches ? 0.21 : 0.26);
       const stepPx = () => R() * THETA();
       const shown: string[] = [];
       const render = () => {

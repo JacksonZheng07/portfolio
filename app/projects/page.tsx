@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Label, Lead, d, wrap } from "@/components/ui";
+import { wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -9,26 +9,7 @@ export const metadata: Metadata = { title: "Projects" };
 export default function Projects() {
   return (
     <>
-      <header className={`${wrap} pb-10 pt-16 md:pb-14 md:pt-24`}>
-        <div data-intro>
-          <Label>Projects</Label>
-        </div>
-        <h1
-          data-intro
-          style={d(80)}
-          className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]"
-        >
-          The <span className="text-accent">logbook</span>.
-        </h1>
-        <p
-          data-intro
-          style={d(160)}
-          className="mt-6 max-w-xl text-lg leading-relaxed text-body md:text-xl"
-        >
-          Things I&apos;ve built, each with what I did, how it works, and how it
-          came together.
-        </p>
-      </header>
+      <h1 className="sr-only">Projects</h1>
 
       {/*
         The wheel: the shot sits in a round porthole with a ship's wheel rim, and the project titles ride an arc under it.
@@ -38,7 +19,7 @@ export default function Projects() {
       <section
         data-arc
         aria-label="Projects"
-        className={`${wrap} flex min-h-[calc(100svh-6rem)] flex-col justify-center pb-16 pt-6`}
+        className={`${wrap} flex min-h-[100svh] flex-col justify-center pb-10 pt-24`}
       >
         <div>
           <div>
@@ -166,21 +147,21 @@ export default function Projects() {
 
             <div
               data-arc-list
-              className="relative mt-4 h-[130px] cursor-grab touch-pan-y select-none overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)] active:cursor-grabbing md:h-[210px]"
+              className="relative mt-6 h-[150px] cursor-grab touch-pan-y select-none overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_18%,#000_82%,transparent)] active:cursor-grabbing md:h-[190px]"
             >
               <ol>
                 {projects.map((p, i) => (
                   <li
                     key={p.slug}
                     data-arc-item
-                    className={`absolute left-1/2 top-[44px] whitespace-nowrap md:top-[56px] ${i === 0 ? "on" : ""}`}
+                    className={`absolute left-1/2 top-[24px] whitespace-nowrap md:top-[28px] ${i === 0 ? "on" : ""}`}
                     style={{ opacity: i === 0 ? 1 : 0 }}
                   >
                     <Link
                       href={`/projects/${p.slug}/`}
                       data-arc-link
                       aria-current={i === 0 ? "true" : undefined}
-                      className="arc-title block text-3xl font-extrabold tracking-[-0.04em] md:text-5xl"
+                      className="arc-title block text-[26px] font-semibold tracking-[-0.03em] md:text-[34px]"
                       draggable={false}
                     >
                       {p.name}
@@ -188,26 +169,21 @@ export default function Projects() {
                   </li>
                 ))}
               </ol>
-            </div>
-          </div>
-
-          <div className="mx-auto grid max-w-xl text-center">
-            {projects.map((p, i) => (
-              <div
-                key={p.slug}
-                data-arc-pane
-                data-i={i}
-                aria-hidden={i !== 0 || undefined}
-                className={`arc-pane [grid-area:1/1] ${i === 0 ? "on" : ""}`}
-              >
-                <p className="font-mono text-xs uppercase tracking-wider text-accent">
-                  No. {String(i + 1).padStart(2, "0")} · {p.kind} · {p.year}
-                </p>
-                <p className="mt-2 leading-relaxed text-body md:text-lg">
-                  <Lead text={p.tagline} className="text-ink" />
-                </p>
+              {/* Subtitle under the active title */}
+              <div className="pointer-events-none absolute inset-x-0 top-[62px] grid justify-items-center text-center md:top-[74px]">
+                {projects.map((p, i) => (
+                  <p
+                    key={p.slug}
+                    data-arc-pane
+                    data-i={i}
+                    aria-hidden={i !== 0 || undefined}
+                    className={`arc-pane text-[15px] text-body [grid-area:1/1] md:text-base ${i === 0 ? "on" : ""}`}
+                  >
+                    {p.kind} · {p.year}
+                  </p>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>

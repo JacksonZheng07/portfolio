@@ -80,11 +80,8 @@ export default function Experience() {
           <h1 data-intro style={d(80)} className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]">
             Ports of <span className="text-accent">call</span>.
           </h1>
-          <p data-intro style={d(160)} className="mt-5 max-w-xl text-lg leading-relaxed text-body">
-            The voyage so far: where I&apos;ve worked, what I&apos;ve built, and where I&apos;m sailing next.
-          </p>
           {/* Education, as the home port the route starts from */}
-          <div data-intro style={d(240)} className="mt-8 inline-flex items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-line">
+          <div data-intro style={d(160)} className="mt-8 inline-flex items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-line">
             <Anchor className="size-9 shrink-0 text-accent" />
             <div className="text-[15px]">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-body">Home port</p>
