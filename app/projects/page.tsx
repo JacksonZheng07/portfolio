@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arrow, Label, Lead, Screen, d, wrap } from "@/components/ui";
+import { Arrow, Label, Lead, Screen, Ship, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
 
-const shipped = projects.filter((p) => p.shot);
-const team = projects.filter((p) => !p.shot);
+const h = (slug: string) => (slug === "pystruct" ? 1116 : 1000);
 
 export default function Projects() {
   return (
     <>
-      <header className={`${wrap} pb-14 pt-16 md:pt-24`}>
+      <header className={`${wrap} pb-10 pt-16 md:pb-14 md:pt-24`}>
         <div data-intro>
           <Label>Projects</Label>
         </div>
@@ -32,108 +31,76 @@ export default function Projects() {
         </p>
       </header>
 
-      {/* The deck: each card pins below the nav and the next slides over it, leaving its log strip showing; covered cards heel and dim. */}
-      <section
-        data-stack
-        className={`${wrap} grid gap-6 md:gap-10 md:pb-[10vh]`}
-      >
-        {shipped.map((p, i) => (
-          <div
-            key={p.slug}
-            className="md:sticky"
-            style={{ top: `${96 + i * 44}px` }}
+      {/* The ledger: one entry per project. The ship sails to the entry you're reading and the chart on the right follows it. */}
+      <section data-ledger className={`${wrap} grid gap-12 pb-10 md:grid-cols-[1.1fr_1fr] md:gap-16`}>
+        <ol className="relative self-start border-t border-line md:mb-[20vh]">
+          <span
+            data-ledger-ship
+            aria-hidden="true"
+            className="absolute left-0 top-0 hidden size-8 transition-transform duration-500 ease-out-quint motion-reduce:transition-none md:block"
           >
-            <Link
-              href={`/projects/${p.slug}/`}
-              data-reveal
-              data-stack-card
-              className={`group grid origin-top grid-rows-[auto_1fr] items-center gap-x-10 gap-y-8 overflow-hidden rounded-3xl p-8 pt-0 shadow-[0_-20px_60px_-30px_rgb(0_0_0/0.35)] md:min-h-[520px] md:grid-cols-2 md:p-12 md:pt-0 ${i % 2 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
-            >
-              {/* Log strip: the part of the card that stays visible once the next one covers it. */}
-              <div aria-hidden="true" className={`col-span-full -mx-8 flex h-11 items-center gap-3 border-b px-8 font-mono text-xs uppercase tracking-wider md:-mx-12 md:px-12 ${i % 2 ? "border-white/10 text-white/60" : "border-line text-body"}`}>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="pennant size-4 shrink-0 text-accent">
-                  <path d="M3 1v14" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M3.5 2h10l-3 3.5 3 3.5h-10z" fill="currentColor" />
-                </svg>
-                <span className="text-accent">No. 0{i + 1}</span>
-                <span className={i % 2 ? "text-white" : "text-ink"}>{p.name}</span>
-                <span aria-hidden="true" className={`h-px flex-1 border-t border-dashed ${i % 2 ? "border-white/20" : "border-ink/20"}`} />
-                <span>{p.year}</span>
-              </div>
-              <div className={i % 2 ? "md:order-2" : ""}>
-                <p
-                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${i % 2 ? "text-white/60" : "text-body"}`}
-                >
-                  {p.kind} · {p.year}
-                </p>
-                <h2 className="mt-2 text-4xl font-extrabold tracking-[-0.04em] md:text-5xl">
-                  {p.name}
-                </h2>
-                <p
-                  className={`mt-4 max-w-md text-lg leading-relaxed ${i % 2 ? "text-white/70" : "text-body"}`}
-                >
-                  <Lead text={p.tagline} className={i % 2 ? "text-white" : "text-ink"} />
-                </p>
-                <ul className="mt-6 flex flex-wrap gap-2">
-                  {p.tags.slice(0, 2).map((t) => (
-                    <li
-                      key={t.label}
-                      className={`rounded-full px-3 py-1 text-[13px] ${i % 2 ? "bg-white/10 text-white/80" : "bg-paper text-body"}`}
-                    >
-                      <span
-                        className={`font-bold ${i % 2 ? "text-white" : "text-ink"}`}
-                      >
-                        {t.value}
-                      </span>{" "}
-                      {t.label}
-                    </li>
-                  ))}
-                </ul>
-                <span className="mt-7 inline-block text-[15px] font-semibold text-accent">
-                  Read the case study
-                  <Arrow />
-                </span>
-              </div>
-              <Screen
-                src={p.shot!}
-                alt={`${p.name} screenshot`}
-                caption={`Fig ${i + 1}.0 · ${p.name}`}
-                h={p.slug === "pystruct" ? 1116 : 1000}
-                className="transition-transform duration-700 ease-out-quint group-hover:scale-[1.02]"
-              />
-            </Link>
-          </div>
-        ))}
-      </section>
+            <Ship className="size-8" />
+          </span>
+          {projects.map((p, i) => (
+            <li key={p.slug} data-reveal style={d(i * 60)} className="border-b border-line">
+              <Link
+                href={`/projects/${p.slug}/`}
+                data-ledger-row
+                className="group block py-6 md:py-8 md:pl-14"
+              >
+                <div className="flex items-baseline gap-4">
+                  <span className="font-mono text-sm text-accent">No. {String(i + 1).padStart(2, "0")}</span>
+                  <h2 className="text-3xl font-extrabold tracking-[-0.04em] transition-[color,translate] duration-300 ease-out-quint group-hover:text-accent group-[.on]:translate-x-2 group-[.on]:text-accent motion-reduce:group-[.on]:translate-x-0 md:text-5xl">
+                    {p.name}
+                  </h2>
+                  <span aria-hidden="true" className="hidden h-px flex-1 translate-y-[-0.35em] border-t border-dashed border-ink/20 sm:block" />
+                  <span className="ml-auto shrink-0 font-mono text-xs uppercase tracking-wider text-body sm:ml-0">{p.year}</span>
+                </div>
+                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-body md:pl-[4.5rem]">{p.kind}</p>
 
-      <section className={`${wrap} pt-20`}>
-        <h2
-          data-reveal
-          className="text-2xl font-extrabold uppercase tracking-[-0.03em]"
-        >
-          Team projects
-        </h2>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {team.map((p, i) => (
-            <Link
+                {/* On phones the chart has no room, so each entry carries its own. */}
+                <div className="md:hidden">
+                  <p className="mt-4 leading-relaxed text-body">
+                    <Lead text={p.tagline} className="text-ink" />
+                  </p>
+                  {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={h(p.slug)} className="mt-5" />}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+
+        {/* The chart: decorative here, since every entry is a link with its own text. */}
+        <div aria-hidden="true" className="hidden self-start md:sticky md:top-28 md:grid">
+          {projects.map((p, i) => (
+            <div
               key={p.slug}
-              href={`/projects/${p.slug}/`}
-              data-reveal
-              style={d(i * 80)}
-              className="group rounded-3xl bg-white p-8 ring-1 ring-line transition-all duration-300 hover:-translate-y-1 hover:ring-ink"
+              data-ledger-chart
+              className={`[grid-area:1/1] transition-[opacity,translate] duration-500 ease-out-quint motion-reduce:transition-none ${i === 0 ? "on" : ""} [&:not(.on)]:pointer-events-none [&:not(.on)]:translate-y-3 [&:not(.on)]:opacity-0`}
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-body">
-                {p.year} · {p.skills.slice(0, 3).join(" · ")}
+              {p.shot ? (
+                <Screen src={p.shot} alt="" url={p.live} h={h(p.slug)} />
+              ) : (
+                <div className="lamp relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-lg bg-ink p-8 text-white">
+                  {/* Sea-chart grid */}
+                  <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] bg-[size:40px_40px]" />
+                  <p className="relative font-mono text-xs uppercase tracking-wider text-accent">Team project · {p.year}</p>
+                  <p className="relative mt-2 text-4xl font-extrabold tracking-[-0.04em]">{p.name}</p>
+                  <ul className="relative mt-5 flex flex-wrap gap-2">
+                    {p.skills.slice(0, 4).map((s) => (
+                      <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="mt-6 text-lg leading-relaxed text-body">
+                <Lead text={p.tagline} className="text-ink" />
               </p>
-              <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.03em]">
-                {p.name}
-              </h3>
-              <p className="mt-3 leading-relaxed text-body"><Lead text={p.tagline} className="text-ink" /></p>
-              <span className="mt-5 inline-block text-[15px] font-semibold text-accent">
-                Read more
+              <p className="mt-4 text-[15px] font-semibold text-accent">
+                Read the case study
                 <Arrow />
-              </span>
-            </Link>
+              </p>
+            </div>
           ))}
         </div>
       </section>

@@ -150,27 +150,50 @@ export default function Effects() {
       cleanups.push(() => removeEventListener("scroll", onRuler));
     }
 
-    // Project deck: as the next card slides over one, the covered card shrinks, dims and heels to alternating sides, like boats at anchor.
-    const deck = [...document.querySelectorAll<HTMLElement>("[data-stack] [data-stack-card]")];
-    if (deck.length > 1 && !still) {
-      const onDeck = () => {
-        deck.forEach((card, i) => {
-          const next = deck[i + 1];
-          if (!next) return;
-          // Measure the unscaled wrappers so a card's own shrink doesn't feed back into the next frame.
-          const a = card.parentElement!.getBoundingClientRect();
-          const b = next.parentElement!.getBoundingClientRect();
-          const p = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
-          card.style.transform = `rotate(${(i % 2 ? 1 : -1) * p * 0.8}deg) scale(${1 - p * 0.06})`;
-          card.style.filter = `brightness(${1 - p * 0.3})`;
-        });
+    // Project ledger: the entry nearest mid-screen (or the one under the pointer) lights up, the ship sails to it and the
+    // chart beside it switches to that project.
+    const ledger = document.querySelector<HTMLElement>("[data-ledger]");
+    if (ledger) {
+      const rows = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-row]")];
+      const charts = [...ledger.querySelectorAll<HTMLElement>("[data-ledger-chart]")];
+      const ship = ledger.querySelector<HTMLElement>("[data-ledger-ship]");
+      let hovering = false;
+      const set = (n: number) => {
+        rows.forEach((r, i) => r.classList.toggle("on", i === n));
+        charts.forEach((c, i) => c.classList.toggle("on", i === n));
+        const li = rows[n].parentElement!;
+        if (ship) ship.style.transform = `translateY(${li.offsetTop + li.offsetHeight / 2 - 16}px)`;
       };
-      onDeck();
-      addEventListener("scroll", onDeck, { passive: true });
-      addEventListener("resize", onDeck);
+      const onScroll = () => {
+        if (hovering) return;
+        const mid = innerHeight / 2;
+        let best = 0;
+        rows.forEach((r, i) => {
+          const a = r.getBoundingClientRect(), b = rows[best].getBoundingClientRect();
+          if (Math.abs(a.top + a.height / 2 - mid) < Math.abs(b.top + b.height / 2 - mid)) best = i;
+        });
+        set(best);
+      };
+      const enter = (e: Event) => { hovering = true; set(rows.indexOf(e.currentTarget as HTMLElement)); };
+      const leave = () => { hovering = false; onScroll(); };
+      rows.forEach((r) => {
+        r.addEventListener("pointerenter", enter);
+        r.addEventListener("focus", enter);
+        r.addEventListener("pointerleave", leave);
+        r.addEventListener("blur", leave);
+      });
+      onScroll();
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
       cleanups.push(() => {
-        removeEventListener("scroll", onDeck);
-        removeEventListener("resize", onDeck);
+        removeEventListener("scroll", onScroll);
+        removeEventListener("resize", onScroll);
+        rows.forEach((r) => {
+          r.removeEventListener("pointerenter", enter);
+          r.removeEventListener("focus", enter);
+          r.removeEventListener("pointerleave", leave);
+          r.removeEventListener("blur", leave);
+        });
       });
     }
 
