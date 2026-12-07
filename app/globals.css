@@ -390,3 +390,25 @@ body:has(dialog.palette[open]) {
   70% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* Scroll-scrubbed scenes (Effects sets --p from scroll). With no JS or reduced motion, --p stays at the resting value. */
+[data-scrub] { --p: 1; }
+[data-scrub="leave"], [data-scrub="pin"] { --p: 0; }
+.sc-lift { translate: 0 calc(var(--p) * -140px); opacity: calc(1 - var(--p) * 1.6); }
+.sc-swell { scale: calc(1 + var(--p) * 0.14); translate: 0 calc(var(--p) * 90px); }
+.sc-from-left { translate: calc((1 - var(--p)) * -22vw) 0; opacity: var(--p); }
+.sc-from-right { translate: calc((1 - var(--p)) * 22vw) 0; opacity: var(--p); }
+.sc-card {
+  translate: 0 calc((1 - var(--p)) * (160px + var(--o) * 70px));
+  rotate: calc((1 - var(--p)) * (var(--o) - 1) * 7deg);
+  opacity: calc(var(--p) * 1.6 - 0.2);
+}
+.sc-grow { scale: calc(0.82 + var(--p) * 0.18); opacity: calc(var(--p) * 1.5); }
+.sc-track { translate: calc(var(--p) * var(--dist, 0px) * -1) 0; will-change: translate; }
+.sc-frame { rotate: calc((var(--o) - 2.5) * 1.5deg - var(--p) * (var(--o) - 2.5) * 3deg); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-pin { height: auto; }
+  .sc-stage { position: static; height: auto; padding-block: 6rem; }
+  .sc-track { width: auto; overflow-x: auto; }
+}
+

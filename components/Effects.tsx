@@ -150,6 +150,54 @@ export default function Effects() {
     document.querySelectorAll("[data-count]").forEach((el) => counter.observe(el));
     cleanups.push(() => (counter.disconnect(), frames.forEach((f) => cancelAnimationFrame(f))));
 
+    // Scroll-scrubbed scenes: each [data-scrub] gets --p from 0 to 1 by its scroll position, and CSS turns that into motion,
+    // so every scene plays forwards on the way down and backwards on the way up.
+    //   (default) enter: 0 as its top meets the bottom of the screen, 1 once it is 40% of the way up (eased)
+    //   leave: 0 at rest, 1 once it has scrolled fully off the top
+    //   pin: progress through a tall section whose stage is sticky; its [data-track] slides sideways by --dist
+    const scrubs = [...document.querySelectorAll<HTMLElement>("[data-scrub]")];
+    if (scrubs.length && !still) {
+      const clamp = (x: number) => Math.min(1, Math.max(0, x));
+      const half = new WeakMap<HTMLElement, boolean>();
+      let queued = 0;
+      const tick = () => {
+        queued = 0;
+        const vh = innerHeight;
+        scrubs.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < -vh || r.top > vh * 2) return;
+          const mode = el.dataset.scrub;
+          let p: number;
+          if (mode === "leave") p = clamp(-r.top / r.height);
+          else if (mode === "pin") p = clamp(-r.top / (r.height - vh));
+          else {
+            p = easeOut(clamp((vh - r.top) / (vh * 0.6)));
+            // The crew builds each scene as it comes most of the way in, again on every pass.
+            const past = p > 0.5;
+            if (past && !half.get(el)) crew?.build(el, 0);
+            half.set(el, past);
+          }
+          el.style.setProperty("--p", p.toFixed(4));
+        });
+      };
+      const queue = () => (queued ||= requestAnimationFrame(tick));
+      const measure = () => {
+        scrubs.forEach((el) => {
+          const track = el.querySelector<HTMLElement>("[data-track]");
+          if (track) el.style.setProperty("--dist", `${Math.max(0, track.scrollWidth - innerWidth)}px`);
+        });
+        tick();
+      };
+      measure();
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", measure);
+      cleanups.push(() => {
+        cancelAnimationFrame(queued);
+        removeEventListener("scroll", queue);
+        removeEventListener("resize", measure);
+      });
+    }
+
     // Plain timelines (a case study's build log): the accent line grows with scroll.
     document.querySelectorAll<HTMLElement>("[data-timeline]:not(:has([data-route]))").forEach((tl) => {
       const grow = tl.querySelector<HTMLElement>("[data-fill]");

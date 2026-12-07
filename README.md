@@ -20,6 +20,17 @@ experience page and the sea under the hero.
 - `public/shots/helm.webp`: the hero photo, the helm of the USCG barque Eagle by PO2 Walter Shinn, U.S. Coast Guard
   (public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coast_Guard_Cutter_Eagle_130703-G-RT555-644.jpg))
 
+## Adding photos
+
+The home page's "Photos of the world" strip lists `content/photos.json`. Put each photo (yours, ideally a ~1200px-wide
+`.webp`) in `public/photos/` and add an entry:
+
+```json
+[{ "src": "/photos/lisbon.webp", "place": "Lisbon, Portugal", "year": "2025", "alt": "Yellow tram climbing a hill at dusk" }]
+```
+
+Until the list has an entry, the strip shows empty frames in `npm run dev` and is left out of the built site.
+
 ## Commands
 
 ```bash
