@@ -5,13 +5,88 @@ import { useEffect } from "react";
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
-/** Scroll reveals, count-ups and the timeline fill, wired to data attributes. */
+// The crew: agent cursors that "build" each block as it scrolls in, taking turns like agents splitting up the work.
+const CREW = [
+  ["bosun", "layout", "#ff5a1f"],
+  ["first mate", "copy", "#111111"],
+  ["deckhand", "styles", "#7d7a73"],
+] as const;
+
+function makeCrew() {
+  const layer = document.createElement("div");
+  layer.className = "crew";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  const agents = CREW.map(([name, job, color]) => {
+    const el = document.createElement("div");
+    el.className = "crew-agent";
+    el.style.setProperty("--c", color);
+    el.innerHTML = `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · ${job}</span>`;
+    layer.appendChild(el);
+    return { el, color, name, y: -9999, idle: 0 };
+  });
+  const timers = new Set<number>();
+  const later = (fn: () => void, ms: number) => {
+    const t = window.setTimeout(() => (timers.delete(t), fn()), ms);
+    timers.add(t);
+    return t;
+  };
+  // Where a block rests in the document, ignoring the slide-in transform it may be mid-way through.
+  const rest = (el: HTMLElement) => {
+    let x = 0, y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  };
+  let turn = 0;
+  // Fly the next agent to `target` so it lands as the block starts building `delay` ms from now.
+  const build = (target: HTMLElement, delay: number) => {
+    const a = agents[turn++ % agents.length];
+    later(() => {
+      const r = rest(target);
+      if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return;
+      layer.style.height = `${document.documentElement.scrollHeight}px`;
+      const x = Math.min(r.x + r.w * (0.2 + Math.random() * 0.5), innerWidth - 190);
+      const y = r.y + Math.min(r.h * 0.35, 90);
+      // Coming from far away, enter from just off the side of the screen instead of streaking across the page.
+      if (Math.abs(y - a.y) > innerHeight) {
+        a.el.style.transition = "none";
+        a.el.style.transform = `translate(${x < innerWidth / 2 ? -60 : innerWidth + 20}px, ${y + 120}px)`;
+        void a.el.offsetWidth;
+        a.el.style.transition = "";
+      }
+      a.y = y;
+      a.el.style.transform = `translate(${x}px, ${y}px)`;
+      a.el.classList.add("on");
+      later(() => {
+        const box = document.createElement("div");
+        box.className = "crew-box";
+        box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`;
+        layer.appendChild(box);
+        later(() => box.remove(), 1100);
+      }, 380);
+      clearTimeout(a.idle);
+      a.idle = later(() => a.el.classList.remove("on"), 2400);
+    }, Math.max(0, delay - 320));
+  };
+  const destroy = () => {
+    timers.forEach(clearTimeout);
+    layer.remove();
+  };
+  return { build, destroy };
+}
+
+/** Scroll reveals, count-ups, the timeline fill and the building crew, wired to data attributes. */
 export default function Effects() {
   // Re-run on every client-side navigation so the new page's elements get wired too.
   const path = usePathname();
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
+    const crew = !still && matchMedia("(min-width: 768px) and (pointer: fine)").matches ? makeCrew() : null;
+    if (crew) cleanups.push(crew.destroy);
 
     // Elements that come into view together are staggered so they don't all land at once; an authored d() delay is kept as
     // the element's own offset. Anything already scrolled past shows at once, so a jump or restored scroll never waits on it.
@@ -27,6 +102,7 @@ export default function Effects() {
           el.style.setProperty("--d", `${delay}ms`);
           el.style.transitionDelay = "";
           el.classList.add("in");
+          if (e.isIntersecting) crew?.build(el, delay);
         });
       },
       { rootMargin: "0px 0px -8% 0px" },
@@ -123,7 +199,11 @@ export default function Effects() {
         fill.style.strokeDashoffset = `${total * (1 - p)}`;
         const at = fill.getPointAtLength(total * p);
         if (ship) ship.style.transform = `translate(${at.x - 16}px, ${at.y - 16}px)`;
-        ports.forEach((port, k) => port.classList.toggle("reached", still || stops[k] <= at.y + 8));
+        ports.forEach((port, k) => {
+          const was = port.classList.contains("reached");
+          port.classList.toggle("reached", still || stops[k] <= at.y + 8);
+          if (!was && port.classList.contains("reached")) crew?.build(port.querySelector<HTMLElement>(".port-card") ?? port, 75);
+        });
       };
       const ro = new ResizeObserver(build);
       ro.observe(line);
