@@ -302,7 +302,7 @@ export default function Effects() {
     const wraps = [...document.querySelectorAll<HTMLElement>("[data-assemble]")];
     const loose = crew ? [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => !el.closest("[data-assemble]")) : [];
     if (!still && (wraps.length || loose.length)) {
-      const PX = 85;
+      const PX = 40;
       const NAV = 68; // header height; the landing stage pins just under it
       type Pin = { wrap: HTMLElement; stage: HTMLElement; landing: HTMLElement | null; root?: Root; L: number; B: number; top: number };
       let pins: Pin[] = [];
@@ -314,7 +314,7 @@ export default function Effects() {
       const glide = (to: number) => {
         gliding = true;
         hold(true);
-        lenis!.scrollTo(to, { duration: 1.8, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
+        lenis!.scrollTo(to, { duration: 1.3, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
       };
       const tick = () => {
         queued = 0;
