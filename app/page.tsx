@@ -51,75 +51,114 @@ const next = [
 export default function Home() {
   return (
     <>
-      {/* Hero */}
-      {/* Scrolling away, the words lift and fade while the photo drifts and swells, and both come back on the way up. */}
-      <section data-scrub="leave" className="relative overflow-hidden">
-        {/* Mono waves: thin ink swell lines drawn by Effects, rising out of the sea below. */}
-        <canvas
-          data-waves="ink"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent_15%,#000_75%)]"
-        />
-        <div
-          className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
-        >
-          <div className="sc-lift">
-            <div data-intro>
-              <Label>Software engineer · Boston</Label>
-            </div>
-            <h1
-              data-intro
-              style={d(80)}
-              className="mt-6 text-[clamp(3.5rem,8.5vw,7.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]"
-            >
-              Ahoy, <br />
-              <span className="text-accent">mate</span>.
-            </h1>
-            <p
-              data-intro
-              style={d(160)}
-              className="mt-7 max-w-[30rem] text-lg leading-relaxed text-body md:text-xl"
-            >
-              <span className="text-ink">
-                I&apos;m Jackson, a software engineer building backends that
-                hold under load.
-              </span>{" "}
-              Currently at Dealwire.
-            </p>
-            <div
-              data-intro
-              style={d(240)}
-              className="mt-9 flex flex-wrap items-center gap-3"
-            >
-              <Link href="/projects/" className={primary}>
-                See my work
-                <Arrow />
-              </Link>
-              <a
-                href={`mailto:${site.email}`}
-                className={`${outline} ring-ink/20 hover:ring-ink`}
-              >
-                Email me
-              </a>
-            </div>
-          </div>
-
-          {/* The helm of the USCG barque Eagle under sail. */}
-          <figure data-intro style={d(300)} className="relative">
-            <div className="sc-swell relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
+      {/* Landing: a full-screen photo that closes inwards like an iris as you scroll, then the crew assembles the hero while
+          the page holds still. Effects sets the scroll length; without JS or with reduced motion the landing never shows. */}
+      <div data-assemble="landing">
+        <div data-stage className="sticky top-0">
+          <div
+            data-landing
+            aria-hidden="true"
+            className="absolute inset-x-0 -top-[68px] z-20 h-svh overflow-hidden bg-paper"
+          >
+            {/* Scroll mask: the photo opens outwards through a soft-edged circle and settles from a slight zoom. */}
+            <div className="landing-mask absolute inset-3 overflow-hidden rounded-[18px] bg-ink">
               <Image
                 src="/shots/helm.webp"
-                alt="The wooden ship's wheel of the Coast Guard Cutter Eagle, under full sail against a blue sky"
+                alt=""
                 fill
                 priority
-                sizes="(min-width: 768px) 55vw, 100vw"
-                className="object-cover object-[49%_62%]"
+                sizes="100vw"
+                className="landing-img object-cover object-[49%_62%]"
               />
+              <div className="landing-scrim absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
             </div>
-          </figure>
+            {/* The name sits over everything and turns from ink to white as the photo opens behind it. */}
+            <div className="landing-name relative grid h-full place-items-center text-center">
+              <p className="text-[clamp(3.5rem,12vw,11rem)] font-extrabold uppercase leading-[0.85] tracking-[-0.05em]">
+                Jackson
+                <br />
+                <span className="text-accent">Zheng</span>.
+              </p>
+            </div>
+            <p className="landing-hint absolute inset-x-0 bottom-10 flex flex-col items-center gap-3 text-sm font-semibold text-body">
+              Scroll to set sail
+              <span className="landing-cue h-8 w-px bg-ink/50" />
+            </p>
+            <p className="landing-caption absolute inset-x-0 bottom-12 text-center font-mono text-xs uppercase tracking-[0.2em] text-white">
+              Software engineer · Boston
+            </p>
+          </div>
+          {/* Hero */}
+          {/* Scrolling away, the words lift and fade while the photo drifts and swells, and both come back on the way up. */}
+          <section data-scrub="leave" className="relative overflow-hidden">
+            {/* Mono waves: thin ink swell lines drawn by Effects, rising out of the sea below. */}
+            <canvas
+              data-waves="ink"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent_15%,#000_75%)]"
+            />
+            <div
+              className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
+            >
+              <div className="sc-lift">
+                <div data-intro>
+                  <Label>Software engineer · Boston</Label>
+                </div>
+                <h1
+                  data-intro
+                  style={d(80)}
+                  className="mt-6 text-[clamp(3.5rem,8.5vw,7.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]"
+                >
+                  Ahoy, <br />
+                  <span className="text-accent">mate</span>.
+                </h1>
+                <p
+                  data-intro
+                  style={d(160)}
+                  className="mt-7 max-w-[30rem] text-lg leading-relaxed text-body md:text-xl"
+                >
+                  <span className="text-ink">
+                    I&apos;m Jackson, a software engineer building backends that
+                    hold under load.
+                  </span>{" "}
+                  Currently at Dealwire.
+                </p>
+                <div
+                  data-intro
+                  style={d(240)}
+                  className="mt-9 flex flex-wrap items-center gap-3"
+                >
+                  <Link href="/projects/" className={primary}>
+                    See my work
+                    <Arrow />
+                  </Link>
+                  <a
+                    href={`mailto:${site.email}`}
+                    className={`${outline} ring-ink/20 hover:ring-ink`}
+                  >
+                    Email me
+                  </a>
+                </div>
+              </div>
+
+              {/* The helm of the USCG barque Eagle under sail. */}
+              <figure data-intro style={d(300)} className="relative">
+                <div className="sc-swell relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
+                  <Image
+                    src="/shots/helm.webp"
+                    alt="The wooden ship's wheel of the Coast Guard Cutter Eagle, under full sail against a blue sky"
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 55vw, 100vw"
+                    className="object-cover object-[49%_62%]"
+                  />
+                </div>
+              </figure>
+            </div>
+            <Sea />
+          </section>
         </div>
-        <Sea />
-      </section>
+      </div>
 
       {/* Tools, on the dark water the waves roll into */}
       <section
@@ -156,115 +195,122 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured work */}
-      <section className={`${wrap} overflow-x-clip py-20 md:py-28`}>
-        <div
-          data-scrub
-          className="flex flex-wrap items-end justify-between gap-6"
+      {/* Featured work: pinned while the crew assembles it. */}
+      <div data-assemble>
+        <section
+          data-stage
+          className={`${wrap} overflow-x-clip py-20 md:py-28`}
         >
-          <div>
-            <Label n="02">Selected projects</Label>
-            <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl">
-              <span className="sc-from-left inline-block">Shipped and</span>{" "}
-              <span className="sc-from-right inline-block">
-                <span className="text-accent">live</span>.
-              </span>
-            </h2>
-          </div>
-          <Link
-            href="/projects/"
-            className="group text-[15px] font-semibold hover:text-accent"
+          <div
+            data-scrub
+            className="flex flex-wrap items-end justify-between gap-6"
           >
-            All projects
-            <Arrow />
-          </Link>
-        </div>
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {featured.map((p, i) => (
-            <div
-              key={p.slug}
-              data-scrub
-              className="sc-card"
-              style={{ "--o": i } as CSSProperties}
-            >
-              <Link
-                href={`/projects/${p.slug}/`}
-                className={`group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl p-8 transition-transform duration-500 ease-out-quint hover:-translate-y-1.5 ${i === 1 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
-              >
-                <p
-                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${i === 1 ? "text-white/60" : "text-body"}`}
-                >
-                  {p.kind} · {p.year}
-                </p>
-                <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">
-                  {p.name}
-                </h3>
-                <p
-                  className={`mt-3 line-clamp-3 leading-relaxed ${i === 1 ? "text-white/70" : "text-body"}`}
-                >
-                  <Lead
-                    text={p.tagline}
-                    className={i === 1 ? "text-white" : "text-ink"}
-                  />
-                </p>
-                <span className="mt-5 text-[15px] font-semibold text-accent">
-                  Read the case study
-                  <Arrow />
-                </span>
-                {p.shot && (
-                  <Screen
-                    src={p.shot}
-                    alt={`${p.name} screenshot`}
-                    h={p.slug === "pystruct" ? 1116 : 1000}
-                    className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0"
-                  />
-                )}
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* What's next */}
-      <section className={`${wrap}`}>
-        <div
-          data-scrub
-          className="sc-grow relative overflow-hidden rounded-3xl bg-accent px-8 py-14 text-white md:px-14 md:py-16"
-        >
-          <div className="relative grid gap-10 md:grid-cols-[1fr_1.4fr] md:items-center">
             <div>
-              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
-                <span className="font-mono tracking-normal text-white">
-                  03
+              <Label n="02">Selected projects</Label>
+              <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl">
+                <span className="sc-from-left inline-block">Shipped and</span>{" "}
+                <span className="sc-from-right inline-block">
+                  <span className="text-accent">live</span>.
                 </span>
-                <span className="h-0.5 w-7 bg-white" />
-                Charting the course
-              </p>
-              <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-5xl">
-                Where I&apos;m headed.
               </h2>
             </div>
-            <ul className="grid gap-3">
-              {next.map((n) => (
-                <li
-                  key={n.org}
-                  className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-6 py-5 ring-1 ring-white/25 backdrop-blur-sm"
-                >
-                  <div>
-                    <p className="text-xl font-extrabold tracking-[-0.02em]">
-                      {n.org}
-                    </p>
-                    <p className="text-[15px] text-white/85">{n.role}</p>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent">
-                    {n.when}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Link
+              href="/projects/"
+              className="group text-[15px] font-semibold hover:text-accent"
+            >
+              All projects
+              <Arrow />
+            </Link>
           </div>
-        </div>
-      </section>
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {featured.map((p, i) => (
+              <div
+                key={p.slug}
+                data-scrub
+                className="sc-card"
+                style={{ "--o": i } as CSSProperties}
+              >
+                <Link
+                  href={`/projects/${p.slug}/`}
+                  className={`group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-3xl p-8 transition-transform duration-500 ease-out-quint hover:-translate-y-1.5 ${i === 1 ? "lamp bg-ink text-white" : "bg-white ring-1 ring-line"}`}
+                >
+                  <p
+                    className={`text-xs font-semibold uppercase tracking-[0.14em] ${i === 1 ? "text-white/60" : "text-body"}`}
+                  >
+                    {p.kind} · {p.year}
+                  </p>
+                  <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">
+                    {p.name}
+                  </h3>
+                  <p
+                    className={`mt-3 line-clamp-3 leading-relaxed ${i === 1 ? "text-white/70" : "text-body"}`}
+                  >
+                    <Lead
+                      text={p.tagline}
+                      className={i === 1 ? "text-white" : "text-ink"}
+                    />
+                  </p>
+                  <span className="mt-5 text-[15px] font-semibold text-accent">
+                    Read the case study
+                    <Arrow />
+                  </span>
+                  {p.shot && (
+                    <Screen
+                      src={p.shot}
+                      alt={`${p.name} screenshot`}
+                      h={p.slug === "pystruct" ? 1116 : 1000}
+                      className="-mb-24 mt-auto translate-y-6 transition-transform duration-700 ease-out-quint group-hover:translate-y-0"
+                    />
+                  )}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* What's next */}
+      <div data-assemble>
+        <section data-stage className={`${wrap}`}>
+          <div
+            data-scrub
+            className="sc-grow relative overflow-hidden rounded-3xl bg-accent px-8 py-14 text-white md:px-14 md:py-16"
+          >
+            <div className="relative grid gap-10 md:grid-cols-[1fr_1.4fr] md:items-center">
+              <div>
+                <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
+                  <span className="font-mono tracking-normal text-white">
+                    03
+                  </span>
+                  <span className="h-0.5 w-7 bg-white" />
+                  Charting the course
+                </p>
+                <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-5xl">
+                  Where I&apos;m headed.
+                </h2>
+              </div>
+              <ul className="grid gap-3">
+                {next.map((n) => (
+                  <li
+                    key={n.org}
+                    className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-6 py-5 ring-1 ring-white/25 backdrop-blur-sm"
+                  >
+                    <div>
+                      <p className="text-xl font-extrabold tracking-[-0.02em]">
+                        {n.org}
+                      </p>
+                      <p className="text-[15px] text-white/85">{n.role}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent">
+                      {n.when}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

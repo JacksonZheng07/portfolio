@@ -76,6 +76,7 @@
 .wave-slow {
   animation: marquee 16s linear infinite reverse;
 }
+.duck-bob { animation: bob 3.2s ease-in-out -1.3s infinite; }
 .bob {
   animation: bob 4s ease-in-out infinite;
   transform-origin: 50% 80%;
@@ -317,7 +318,8 @@ body:has(dialog.palette[open]) {
   .marquee,
   .wave,
   .wave-slow,
-  .bob {
+  .bob,
+  .duck-bob {
     animation: none;
   }
   .flow-dot {
@@ -364,23 +366,37 @@ body:has(dialog.palette[open]) {
   display: flex;
   align-items: flex-start;
   opacity: 0;
-  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+  transition: transform 0.16s ease-out, opacity 0.3s;
   will-change: transform;
 }
 .crew-agent.on { opacity: 1; }
 .crew-agent.grab svg { scale: 0.86; }
 .crew-agent em { font-style: normal; opacity: 0.75; }
-/* Pieces wait unseen until their agent drags or types them in; the crew replaces the plain reveals and intro. */
-.crew-hold { opacity: 0 !important; }
-.crew-hold:focus-within { opacity: 1 !important; }
+/* The crew replaces the plain reveals and intro; pieces wait unseen until their agent drags or types them in. */
 .crew-on [data-reveal] { opacity: 1; translate: none; transition: none; }
-.crew-on [data-intro] { animation: crew-failsafe 0s 2.5s both; }
-.crew-on [data-intro].crew-ready { animation: none; }
-@keyframes crew-failsafe { from { visibility: hidden; } to { visibility: visible; } }
+.crew-on [data-intro] { animation: none; }
+.crew-on :is([data-stage], [data-reveal]) :focus-within { opacity: 1 !important; transform: none !important; }
 .crew-caret { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--c); opacity: 0; pointer-events: none; }
-.crew-caret.on { opacity: 1; animation: crew-blink 1s steps(1) infinite; }
-.crew-caret.on.typing { animation: none; }
-@keyframes crew-blink { 50% { opacity: 0; } }
+.crew-caret.on { opacity: 1; }
+.crew-box, .crew-guide { opacity: 0; transition: opacity 0.2s; }
+.crew-box.on, .crew-guide.on { opacity: 1; }
+.crew-agent.duck span { background: #f7c83a; color: #111; }
+.crew-agent.duck svg { margin: -4px 0 0 -6px; }
+
+/* Landing, a scroll mask: Effects sets --o (iris open 0-1), --c (caption in 0-1) and --f (whole landing fading out 0-1). */
+[data-landing] { display: none; }
+.js [data-landing] { display: block; opacity: calc(1 - var(--f, 0)); }
+.landing-mask {
+  --r: calc(var(--o, 0) * 85vmax);
+  mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--r) * 0.86), transparent var(--r));
+}
+.landing-img { scale: calc(1.14 - var(--o, 0) * 0.14); }
+.landing-name { color: color-mix(in srgb, var(--color-ink) calc((1 - var(--o, 0)) * 100%), #fff); text-shadow: 0 2px 30px rgb(0 0 0 / calc(var(--o, 0) * 0.35)); }
+.landing-hint { opacity: calc(1 - var(--o, 0) * 4); }
+.landing-caption { opacity: var(--c, 0); translate: 0 calc((1 - var(--c, 0)) * 16px); }
+.landing-cue { transform-origin: top; animation: cue 1.8s var(--ease-out-quint) infinite; }
+@keyframes cue { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .js [data-landing] { display: none; } }
 .crew-wait .crew-ch:not(.t) { opacity: 0; }
 .crew-agent span {
   margin: 14px 0 0 -2px;
@@ -397,10 +413,9 @@ body:has(dialog.palette[open]) {
   border: 1.5px solid var(--c);
   border-radius: 20px;
   background: rgb(160 158 152 / 0.18);
-  animation: crew-box-in 0.25s ease-out;
-  transition: background-color 0.4s;
 }
 .crew-box.set { background: transparent; }
+.crew-box i:empty { display: none; }
 .crew-box i {
   position: absolute;
   left: 50%;
@@ -419,7 +434,6 @@ body:has(dialog.palette[open]) {
   left: 0;
   width: 100%;
   border-top: 1px dashed rgb(255 90 31 / 0.35);
-  animation: crew-box-in 0.25s ease-out;
 }
 .crew-mite { position: absolute; left: 0; top: 0; opacity: 0; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s; }
 .crew-mite.on { opacity: 1; }
@@ -447,7 +461,6 @@ body:has(dialog.palette[open]) {
 .crew-hud b i { width: 12px; height: 12px; border-radius: 50%; margin-left: -3px; box-shadow: 0 0 0 1.5px #111; }
 .crew-hud b i:first-child { margin-left: 0; }
 .crew-hud em { font-style: normal; padding: 3px 7px; border-radius: 999px; background: var(--color-accent); color: #fff; }
-@keyframes crew-box-in { from { opacity: 0; } }
 
 /* Scroll-scrubbed scenes (Effects sets --p from scroll). With no JS or reduced motion, --p stays at the resting value. */
 [data-scrub] { --p: 1; }

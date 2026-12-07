@@ -7,19 +7,82 @@ import "lenis/dist/lenis.css";
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
-// The crew: agent cursors that "build" each block as it scrolls in, taking turns like agents splitting up the work.
+// The crew: agent cursors that assemble the page as you scroll. Scroll drives the build, so it runs as fast as you scroll
+// and comes apart again on the way back up. The rubber duck debugs.
 const CREW = [
   ["bosun", "layout", "#ff5a1f"],
   ["first mate", "copy", "#111111"],
   ["deckhand", "styles", "#7d7a73"],
+  ["rubber duck", "debugging", "#f2b705"],
 ] as const;
+const ARROW = (c: string) =>
+  `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${c}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const DUCK = `<svg viewBox="0 0 26 22" width="26" height="22"><path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#f7c83a" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#ff5a1f" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><circle cx="17" cy="5.8" r="1.1" fill="#111"/><path d="M8 13.5c1.6 1.4 4 1.6 6 .4" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 
-// What the crew builds inside a block: shells (cards, pictures, buttons, pills) get dragged into place, text gets typed.
-const SHELL = "figure, a.rounded-full, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-[']";
+// What gets assembled: shells (cards, pictures, buttons, pills) are dragged into place, text is typed in.
+const SHELL = "figure, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-[']";
 const TEXT = "h1, h2, h3, h4, p";
 
-type Agent = { el: HTMLElement; caret: HTMLElement; job: HTMLElement; color: string; y: number; free: number; idle: number };
-type Step = { root: HTMLElement; el: HTMLElement; flush: () => void; run: (a: Agent, speed: number) => number };
+type Box = { x: number; y: number; w: number; h: number };
+type Piece = {
+  el: HTMLElement;
+  text: boolean;
+  start: number;
+  len: number;
+  agent: number;
+  r: Box;
+  dx: number;
+  dy: number;
+  bits: HTMLElement[];
+  k: number;
+};
+type Root = { el: HTMLElement; pieces: Piece[]; T: number; p: number; base: number; oy: number };
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+// Where an element rests in the document, ignoring any transform on it.
+const rest = (el: HTMLElement): Box => {
+  let x = 0, y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+    x += n.offsetLeft;
+    y += n.offsetTop;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+};
+
+// Text is split once into spans, letters for short lines and words for long ones, so it types in without reflowing.
+// Each run gets one aria-hidden wrapper (a single flex item) next to a plain screen-reader copy.
+const split = (t: HTMLElement) => {
+  if (!t.dataset.typed) {
+    t.dataset.typed = "1";
+    const words = (t.textContent?.length ?? 0) > 80;
+    const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+    const texts: Text[] = [];
+    while (walk.nextNode()) texts.push(walk.currentNode as Text);
+    texts.forEach((node) => {
+      if (!node.data.trim()) return;
+      const wrapEl = document.createElement("span");
+      wrapEl.setAttribute("aria-hidden", "true");
+      const copy = document.createElement("span");
+      copy.className = "sr-only";
+      copy.textContent = node.data;
+      node.before(copy);
+      for (const bit of node.data.split(words ? /(\s+)/ : /(\s)|/)) {
+        if (!bit) continue;
+        if (/^\s+$/.test(bit)) wrapEl.append(bit);
+        else {
+          const s = document.createElement("span");
+          s.className = "crew-ch";
+          s.textContent = bit;
+          wrapEl.append(s);
+        }
+      }
+      node.replaceWith(wrapEl);
+    });
+  }
+  return [...t.querySelectorAll<HTMLElement>(".crew-ch")];
+};
 
 function makeCrew() {
   const layer = document.createElement("div");
@@ -39,265 +102,133 @@ function makeCrew() {
     layer.appendChild(el);
     return el;
   };
-  const agents: Agent[] = CREW.map(([name, job, color]) => {
-    const el = add("crew-agent", `--c:${color}`, `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · <em>${job}</em></span>`);
-    return { el, caret: add("crew-caret", `--c:${color}`), job: el.querySelector("em")!, color, y: -9999, free: 0, idle: 0 };
+  const agents = CREW.map(([name, job, color]) => {
+    const el = add(`crew-agent${name === "rubber duck" ? " duck" : ""}`, `--c:${color}`, `${name === "rubber duck" ? DUCK : ARROW(color)}<span>${name} · <em>${job}</em></span>`);
+    return {
+      el,
+      job: el.querySelector("em")!,
+      jobText: job as string,
+      caret: add("crew-caret", `--c:${color}`),
+      box: add("crew-box", `--c:${color}`, "<i></i>"),
+      guides: [add("crew-guide"), add("crew-guide")],
+    };
   });
-  const timers = new Set<number>();
-  const later = (fn: () => void, ms: number) => {
-    const t = window.setTimeout(() => (timers.delete(t), fn()), ms);
-    timers.add(t);
-    return t;
-  };
-  const stop = (t: number) => (clearTimeout(t), timers.delete(t));
-  // Where an element rests in the document, ignoring any transform it is mid-way through.
-  const rest = (el: HTMLElement) => {
-    let x = 0, y = 0;
-    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
-      x += n.offsetLeft;
-      y += n.offsetTop;
-    }
-    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-  };
-  const place = (a: Agent, x: number, y: number, move = "") => {
-    a.el.style.transition = move;
-    a.el.style.transform = `translate(${x}px, ${y}px)`;
-    a.el.classList.add("on");
-    stop(a.idle);
-    a.idle = later(() => (a.el.classList.remove("on"), a.caret.classList.remove("on")), 1600);
-  };
-  // Coming from far away, an agent enters from just off the side of the screen instead of streaking across the page.
-  const arrive = (a: Agent, x: number, y: number) => {
-    if (Math.abs(y - a.y) > innerHeight) {
-      place(a, x < innerWidth / 2 ? -60 : innerWidth + 20, y + 140, "none");
-      void a.el.offsetWidth;
-    }
-    a.y = y;
-  };
 
-  // The HUD counts helpers on deck and pieces built, out of every piece on the page.
-  const built = new Set<HTMLElement>();
-  let mites = 0, hudIdle = 0, pieces = 0;
-  const tally = (el: HTMLElement) => {
-    built.add(el);
-    pieces ||= document.querySelectorAll(`main :is(${SHELL}, ${TEXT})`).length;
-    hud.querySelector("span")!.textContent = `${CREW.length + mites} agents · ${built.size} / ${Math.max(pieces, built.size)} layers`;
-    hud.classList.add("on");
-    stop(hudIdle);
-    hudIdle = later(() => hud.classList.remove("on"), 3000);
-  };
-  const swarm = (r: { x: number; y: number; w: number; h: number }) => {
-    for (let i = 0; i < 3; i++) {
-      const at = () => `translate(${r.x + Math.random() * r.w}px, ${r.y + Math.random() * r.h}px)`;
-      const m = add("crew-mite", `transform:${at()}`, `<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${CREW[(i + 1) % 3][2]}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`);
-      mites++;
-      later(() => m.classList.add("on"), 20 + i * 80);
-      later(() => (m.style.transform = at()), 380 + i * 80);
-      later(() => m.classList.remove("on"), 950 + i * 80);
-      later(() => (m.remove(), mites--), 1300 + i * 80);
-    }
-  };
-
-  // Text is split once into spans, letters for short lines and words for long ones, so it types in without reflowing.
-  const pieces_of = (t: HTMLElement) => {
-    if (!t.dataset.typed) {
-      t.dataset.typed = "1";
-      const words = (t.textContent?.length ?? 0) > 80;
-      const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
-      const texts: Text[] = [];
-      while (walk.nextNode()) texts.push(walk.currentNode as Text);
-      texts.forEach((node) => {
-        if (!node.data.trim()) return;
-        // One wrapper per text run, so a flex or grid parent still sees a single item; screen readers get a plain copy.
-        const frag = document.createElement("span");
-        frag.setAttribute("aria-hidden", "true");
-        const copy = document.createElement("span");
-        copy.className = "sr-only";
-        copy.textContent = node.data;
-        node.before(copy);
-        for (const bit of node.data.split(words ? /(\s+)/ : /(\s)|/)) {
-          if (!bit) continue;
-          if (/^\s+$/.test(bit)) frag.append(bit);
-          else {
-            const s = document.createElement("span");
-            s.className = "crew-ch";
-            s.textContent = bit;
-            frag.append(s);
-          }
-        }
-        node.replaceWith(frag);
-      });
-    }
-    return [...t.querySelectorAll<HTMLElement>(".crew-ch")];
-  };
-
-  const ease = "cubic-bezier(0.55, 0, 0.25, 1)";
-  const shellStep = (root: HTMLElement, el: HTMLElement): Step => {
-    el.classList.add("crew-hold");
-    let anim: Animation | undefined;
-    const flush = () => (anim?.cancel(), el.classList.remove("crew-hold"));
-    return {
-      root,
-      el,
-      flush,
-      run: (a, speed) => {
-        const r = rest(el);
-        const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
-        const dx = side * Math.min(160, 40 + r.w * 0.25), dy = Math.min(120, 30 + r.h * 0.2);
-        const FLY = 380 / speed, DRAG = 850 / speed;
-        const gx = Math.min(r.x + Math.min(r.w * 0.35, 200), innerWidth - 190), gy = r.y + Math.min(r.h * 0.4, 40);
-        arrive(a, gx + dx, gy + dy);
-        a.job.textContent = "moving";
-        a.caret.classList.remove("on");
-        place(a, gx + dx, gy + dy, `transform ${FLY}ms ${ease}, opacity 0.3s`);
-        // Picked up off to the side, dragged in under its selection box, then it snaps and shows its size.
-        el.classList.remove("crew-hold");
-        anim = el.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0.55 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.9, offset: FLY / (FLY + DRAG), easing: ease }, { transform: "none", opacity: 1 }], FLY + DRAG);
-        const box = add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`);
-        const boxAnim = box.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx}px, ${dy}px)`, offset: FLY / (FLY + DRAG), easing: ease }, { transform: "none" }], FLY + DRAG);
-        later(() => {
-          a.el.classList.add("grab");
-          place(a, gx, gy, `transform ${DRAG}ms ${ease}, opacity 0.3s`);
-        }, FLY);
-        later(() => {
-          a.el.classList.remove("grab");
-          boxAnim.cancel();
-          box.classList.add("set");
-          box.innerHTML = `<i>${r.w} × ${r.h}</i>`;
-          const g1 = add("crew-guide", `top:${r.y}px`), g2 = add("crew-guide", `top:${r.y + r.h}px`);
-          if (r.w > 240) swarm(r);
-          tally(el);
-          later(() => (box.remove(), g1.remove(), g2.remove()), 650);
-        }, FLY + DRAG);
-        return FLY + DRAG + 200 / speed;
-      },
-    };
-  };
-  const textStep = (root: HTMLElement, el: HTMLElement): Step | null => {
-    const bits = pieces_of(el);
-    if (!bits.length) return null;
-    el.classList.add("crew-wait");
-    bits.forEach((b) => b.classList.remove("t"));
-    const flush = () => el.classList.remove("crew-wait");
-    return {
-      root,
-      el,
-      flush,
-      run: (a, speed) => {
-        const words = bits.length < (el.textContent?.length ?? 0) / 2.5;
-        const per = Math.min(words ? 70 : 48, (words ? 1700 : 1500) / bits.length) / speed;
-        const first = bits[0].getBoundingClientRect();
-        const sx = first.left + scrollX, sy = first.top + scrollY;
-        arrive(a, sx, sy);
-        a.job.textContent = "typing";
-        place(a, sx + 4, sy + first.height * 0.9, `transform ${300 / speed}ms ${ease}, opacity 0.3s`);
-        const caret = (b: DOMRect) => {
-          a.caret.style.cssText = `--c:${a.color};left:${b.right + scrollX + 1}px;top:${b.top + scrollY + b.height * 0.08}px;height:${b.height * 0.84}px`;
-          a.caret.classList.add("on", "typing");
-        };
-        caret(new DOMRect(first.left - 2, first.top, 0, first.height));
-        const lead = 320 / speed;
-        bits.forEach((b, i) =>
-          later(() => {
-            b.classList.add("t");
-            const r = b.getBoundingClientRect();
-            caret(r);
-            place(a, r.right + scrollX + 6, r.top + scrollY + r.height * 0.9, "transform 0.09s linear, opacity 0.3s");
-          }, lead + i * per),
-        );
-        const done = lead + bits.length * per;
-        later(() => {
-          el.classList.remove("crew-wait");
-          a.caret.classList.remove("typing");
-          tally(el);
-        }, done);
-        return done + 120 / speed;
-      },
-    };
-  };
-
-  // One queue for the whole page, so everything is built in reading order; agents take turns and overlap a little.
-  const queue: Step[] = [];
-  const live = new Set<HTMLElement>();
-  let nextAt = 0, pumpT = 0;
-  const offscreen = (el: HTMLElement) => {
-    const b = el.getBoundingClientRect();
-    return b.bottom < 0 || b.top > innerHeight;
-  };
-  const settle = (root: HTMLElement) => {
-    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].root === root) queue.splice(i, 1)[0].flush();
-    live.delete(root);
-  };
-  const pump = () => {
-    pumpT = 0;
-    while (queue.length) {
-      const s = queue[0];
-      // A block scrolled away before its turn just appears, so nothing is left half-built off screen.
-      if (!s.el.isConnected || offscreen(s.root)) {
-        settle(s.root);
-        continue;
-      }
-      const a = agents.reduce((m, x) => (x.free < m.free ? x : m));
-      const now = performance.now();
-      const wait = Math.max(nextAt, a.free) - now;
-      if (wait > 4) return void (pumpT = later(pump, wait));
-      queue.shift();
-      layer.style.height = `${document.documentElement.scrollHeight}px`;
-      const speed = Math.min(3, 1 + queue.length / 10);
-      const dur = s.run(a, speed);
-      a.free = now + dur;
-      nextAt = now + dur * 0.45;
-      if (!queue.some((q) => q.root === s.root)) later(() => live.delete(s.root), dur);
-    }
-  };
-  // Blocks are held (pieces hidden) while still below the screen, so nothing shows before its agent gets to it.
-  const pending = new Map<HTMLElement, Step[]>();
-  const prep = (root: HTMLElement) => {
-    if (pending.has(root) || live.has(root)) return;
-    const els = [root, ...root.querySelectorAll<HTMLElement>("*")].filter((el) => {
-      if (!el.offsetWidth || el.closest("[data-count], .crew-skip")) return false;
-      if (el.matches(TEXT)) return !el.parentElement?.closest(TEXT) && !el.querySelector("[data-count]");
-      if (!el.matches(SHELL)) return false;
+  const roots: Root[] = [];
+  // Lays out a block's build: pieces in reading order, each starting a little before the last one ends.
+  const plan = (el: HTMLElement): Root => {
+    const els = [el, ...el.querySelectorAll<HTMLElement>("*")].filter((n) => {
+      if (!n.offsetWidth || n.closest("[data-count], [data-landing], .crew-skip")) return false;
+      if (n.matches(TEXT)) return !n.parentElement?.closest(TEXT) && !n.querySelector("[data-count]");
+      if (!n.matches(SHELL)) return false;
       // A shell exactly filling another shell (a picture's frame) moves with it.
-      const up = el.parentElement?.closest<HTMLElement>(SHELL);
-      return !(up && root.contains(up) && Math.abs(up.offsetWidth - el.offsetWidth) < 12 && Math.abs(up.offsetHeight - el.offsetHeight) < 12);
+      const up = n.parentElement?.closest<HTMLElement>(SHELL);
+      return !(up && el.contains(up) && Math.abs(up.offsetWidth - n.offsetWidth) < 12 && Math.abs(up.offsetHeight - n.offsetHeight) < 12);
     });
-    pending.set(root, els.map((el) => (el.matches(TEXT) ? textStep(root, el) : shellStep(root, el))).filter((s): s is Step => !!s));
-    root.classList.add("crew-ready");
+    let t = 0, i = 0;
+    const pieces = els.map((n): Piece => {
+      const text = n.matches(TEXT);
+      const bits = text ? split(n) : [];
+      const r = rest(n);
+      const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
+      const len = text ? Math.min(2.2, 0.5 + bits.length * (bits.length > 30 ? 0.02 : 0.05)) : 1.2;
+      const piece = { el: n, text, start: t, len, agent: i++ % CREW.length, r, dx: side * Math.min(160, 40 + r.w * 0.25), dy: Math.min(120, 30 + r.h * 0.2), bits, k: -1 };
+      t += len * 0.6;
+      return piece;
+    });
+    const T = pieces.length ? Math.max(...pieces.map((q) => q.start + q.len)) : 0;
+    return { el, pieces, T, p: -1, base: rest(el).y, oy: 0 };
   };
-  const unhold = (root: HTMLElement) => {
-    pending.get(root)?.forEach((s) => s.flush());
-    pending.delete(root);
+
+  // Draws a block at build progress p (0 to 1), touching only pieces whose state changed.
+  const render = (root: Root, p: number) => {
+    root.p = p;
+    const t = p * root.T;
+    root.pieces.forEach((q) => {
+      const k = clamp01((t - q.start) / q.len);
+      if (k === q.k) return;
+      q.k = k;
+      if (q.text) {
+        const n = Math.round(k * q.bits.length);
+        q.bits.forEach((b, j) => b.classList.toggle("t", j < n));
+        q.el.classList.toggle("crew-wait", n < q.bits.length);
+      } else if (k >= 1) {
+        q.el.style.opacity = q.el.style.transform = "";
+      } else {
+        const e = easeInOut(clamp01((k - 0.25) / 0.75));
+        q.el.style.opacity = k <= 0 ? "0" : String(0.55 + 0.45 * e);
+        q.el.style.transform = `translate(${q.dx * (1 - e)}px, ${q.dy * (1 - e)}px)`;
+      }
+    });
   };
-  const build = (root: HTMLElement) => {
-    if (live.has(root) || offscreen(root)) return;
-    prep(root);
-    const steps = pending.get(root)!;
-    pending.delete(root);
-    if (!steps.length) return;
-    live.add(root);
-    queue.push(...steps);
-    if (!pumpT) pump();
+
+  // Each agent shows on whichever piece it is working on right now; idle agents fade out.
+  const drawAgents = () => {
+    layer.style.height = `${document.documentElement.scrollHeight}px`;
+    let built = 0, total = 0, busy = false;
+    const work: (Piece | undefined)[] = [];
+    const shift: number[] = [];
+    roots.forEach((root) => {
+      root.pieces.forEach((q) => {
+        total++;
+        if (q.k >= 1) built++;
+        if (q.k > 0 && q.k < 1) {
+          work[q.agent] = q;
+          shift[q.agent] = root.oy;
+        }
+      });
+      if (root.p > 0 && root.p < 1) busy = true;
+    });
+    agents.forEach((a, j) => {
+      const q = work[j];
+      a.el.classList.toggle("on", !!q);
+      a.caret.classList.toggle("on", !!q?.text);
+      a.box.classList.toggle("on", !!q && !q.text);
+      a.guides.forEach((g) => g.classList.toggle("on", !!q && !q.text && q.k > 0.8));
+      if (!q) return;
+      let x: number, y: number;
+      if (q.text) {
+        const n = q.bits.filter((b) => b.classList.contains("t")).length;
+        const b = (q.bits[Math.max(0, n - 1)] ?? q.el).getBoundingClientRect();
+        const right = n ? b.right : b.left - 2;
+        a.caret.style.cssText = `--c:${CREW[j][2]};left:${right + scrollX + 1}px;top:${b.top + scrollY + b.height * 0.08}px;height:${b.height * 0.84}px`;
+        x = right + scrollX + 6;
+        y = b.top + scrollY + b.height * 0.9;
+        a.job.textContent = "typing";
+      } else {
+        const e = easeInOut(clamp01((q.k - 0.25) / 0.75));
+        const ox = q.dx * (1 - e), oy = q.dy * (1 - e);
+        // A pinned stage sits shifted from where it rests in the document by however far it has been held.
+        const ry = q.r.y + shift[j];
+        x = Math.min(q.r.x + Math.min(q.r.w * 0.35, 200), innerWidth - 200) + ox;
+        y = ry + Math.min(q.r.h * 0.4, 40) + oy;
+        a.box.style.cssText = `--c:${CREW[j][2]};left:${q.r.x}px;top:${ry}px;width:${q.r.w}px;height:${q.r.h}px;transform:translate(${ox}px,${oy}px)`;
+        a.box.firstElementChild!.textContent = q.k > 0.8 ? `${q.r.w} × ${q.r.h}` : "";
+        a.guides[0].style.top = `${ry}px`;
+        a.guides[1].style.top = `${ry + q.r.h}px`;
+        a.el.classList.toggle("grab", q.k > 0.25);
+        a.job.textContent = q.k < 0.25 ? "picking up" : "moving";
+      }
+      if (CREW[j][0] === "rubber duck") a.job.textContent = "debugging";
+      a.el.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    hud.querySelector("span")!.textContent = `${work.filter(Boolean).length || CREW.length} agents · ${built} / ${total} layers`;
+    hud.classList.toggle("on", busy);
   };
-  // Below the screen: hold it for the next pass. Scrolled past above without being built: just show it.
-  const io = new IntersectionObserver((entries) =>
-    entries.forEach((e) => {
-      if (e.isIntersecting) return;
-      const root = e.target as HTMLElement;
-      if (e.boundingClientRect.top > 0) prep(root);
-      else unhold(root);
-    }),
-  );
-  const watch = (root: HTMLElement) => io.observe(root);
+
+  const add_root = (el: HTMLElement) => {
+    const root = plan(el);
+    roots.push(root);
+    render(root, 0);
+    return root;
+  };
   const destroy = () => {
-    timers.forEach(clearTimeout);
-    io.disconnect();
-    queue.splice(0).forEach((s) => s.flush());
-    document.querySelectorAll(".crew-hold, .crew-wait").forEach((el) => el.classList.remove("crew-hold", "crew-wait"));
+    roots.forEach((root) => render(root, 1));
+    document.querySelectorAll(".crew-wait").forEach((el) => el.classList.remove("crew-wait"));
     layer.remove();
     hud.remove();
   };
-  return { build, watch, destroy };
+  return { add: add_root, render, draw: drawAgents, roots, destroy };
 }
 
 /** Scroll reveals, count-ups, the timeline fill and the building crew, wired to data attributes. */
@@ -314,12 +245,77 @@ export default function Effects() {
     }
     // The layout's head script turns the crew on for wide screens with a mouse and no reduced-motion preference.
     const crew = document.documentElement.classList.contains("crew-on") ? makeCrew() : null;
-    if (crew) {
-      cleanups.push(crew.destroy);
-      document
-        .querySelectorAll<HTMLElement>("[data-reveal], [data-scrub]:not([data-scrub='leave'], [data-scrub='pin']), .port-card")
-        .forEach(crew.watch);
-      document.querySelectorAll<HTMLElement>("[data-intro]").forEach((el) => crew.build(el));
+    if (crew) cleanups.push(crew.destroy);
+
+    // Assembly: each [data-assemble] holds its [data-stage] pinned while scroll builds it, so the page waits until it is put
+    // together and scrolling faster builds faster. The landing stage first closes its photo inwards like an iris. Loose
+    // reveal blocks elsewhere build as they rise through the screen. Without the crew only the iris runs.
+    const wraps = [...document.querySelectorAll<HTMLElement>("[data-assemble]")];
+    const loose = crew ? [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => !el.closest("[data-assemble]")) : [];
+    if (!still && (wraps.length || loose.length)) {
+      const PX = 150;
+      type Pin = { wrap: HTMLElement; stage: HTMLElement; landing: HTMLElement | null; root?: Root; L: number; B: number; top: number };
+      let pins: Pin[] = [];
+      let looseRoots: Root[] = [];
+      let queued = 0;
+      const tick = () => {
+        queued = 0;
+        pins.forEach((pin) => {
+          const held = Math.max(0, pin.top - pin.wrap.getBoundingClientRect().top);
+          if (pin.landing) {
+            // The iris is fully open 70% of the way down the runway, the caption follows, then the landing fades away.
+            const l = clamp01(held / pin.L);
+            const st = pin.landing.style;
+            st.setProperty("--o", easeInOut(clamp01(l / 0.7)).toFixed(4));
+            st.setProperty("--c", clamp01((l - 0.6) / 0.15).toFixed(4));
+            st.setProperty("--f", clamp01((l - 0.82) / 0.18).toFixed(4));
+            st.visibility = l >= 1 ? "hidden" : "";
+          }
+          if (pin.root && crew) {
+            crew.render(pin.root, pin.B ? clamp01((held - pin.L) / pin.B) : 1);
+            pin.root.oy = pin.stage.getBoundingClientRect().top + scrollY - pin.root.base;
+          }
+        });
+        looseRoots.forEach((root) => crew?.render(root, clamp01((innerHeight * 0.92 - root.el.getBoundingClientRect().top) / (innerHeight * 0.5))));
+        crew?.draw();
+      };
+      const queue = () => (queued ||= requestAnimationFrame(tick));
+      const setup = () => {
+        if (crew) {
+          crew.roots.forEach((root) => crew.render(root, 1));
+          crew.roots.length = 0;
+        }
+        pins = wraps.map((wrap) => {
+          const stage = wrap.querySelector<HTMLElement>("[data-stage]")!;
+          const landing = wrap.querySelector<HTMLElement>("[data-landing]");
+          wrap.style.height = "";
+          const root = crew?.add(stage);
+          const L = landing ? innerHeight * 1.7 : 0;
+          const B = root ? root.T * PX : 0;
+          const top = landing ? 0 : Math.max(0, (innerHeight - stage.offsetHeight) / 2);
+          if (crew) {
+            stage.style.position = "sticky";
+            stage.style.top = `${top}px`;
+          }
+          // A sticky stage only travels inside its parent's content box, so the wrapper grows by height, not padding.
+          if (L + B) wrap.style.height = `${stage.offsetHeight + L + B}px`;
+          return { wrap, stage, landing, root, L, B, top };
+        });
+        looseRoots = crew ? loose.map((el) => crew.add(el)) : [];
+        tick();
+      };
+      setup();
+      let resizeT = 0;
+      const onResize = () => (clearTimeout(resizeT), (resizeT = window.setTimeout(setup, 150)));
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", onResize);
+      cleanups.push(() => {
+        cancelAnimationFrame(queued);
+        clearTimeout(resizeT);
+        removeEventListener("scroll", queue);
+        removeEventListener("resize", onResize);
+        wraps.forEach((w) => (w.style.height = ""));
+      });
     }
 
     // Elements that come into view together are staggered so they don't all land at once; an authored d() delay is kept as
@@ -336,7 +332,6 @@ export default function Effects() {
           el.style.setProperty("--d", `${delay}ms`);
           el.style.transitionDelay = "";
           el.classList.add("in");
-          if (e.isIntersecting) crew?.build(el);
         });
       },
       { rootMargin: "0px 0px -8% 0px" },
@@ -392,7 +387,6 @@ export default function Effects() {
     const scrubs = [...document.querySelectorAll<HTMLElement>("[data-scrub]")];
     if (scrubs.length && !still) {
       const clamp = (x: number) => Math.min(1, Math.max(0, x));
-      const half = new WeakMap<HTMLElement, boolean>();
       let queued = 0;
       const tick = () => {
         queued = 0;
@@ -406,10 +400,6 @@ export default function Effects() {
           else if (mode === "pin") p = clamp(-r.top / (r.height - vh));
           else {
             p = easeOut(clamp((vh - r.top) / (vh * 0.6)));
-            // The crew builds each scene as it comes most of the way in, again on every pass.
-            const past = p > 0.5;
-            if (past && !half.get(el)) crew?.build(el);
-            half.set(el, past);
             // With the crew on, it builds the scene instead, so the scroll motion would only fight it.
             if (crew) p = 1;
           }
@@ -483,11 +473,7 @@ export default function Effects() {
         fill.style.strokeDashoffset = `${total * (1 - p)}`;
         const at = fill.getPointAtLength(total * p);
         if (ship) ship.style.transform = `translate(${at.x - 16}px, ${at.y - 16}px)`;
-        ports.forEach((port, k) => {
-          const was = port.classList.contains("reached");
-          port.classList.toggle("reached", still || stops[k] <= at.y + 8);
-          if (!was && port.classList.contains("reached")) crew?.build(port.querySelector<HTMLElement>(".port-card") ?? port);
-        });
+        ports.forEach((port, k) => port.classList.toggle("reached", still || stops[k] <= at.y + 8));
       };
       const ro = new ResizeObserver(build);
       ro.observe(line);
