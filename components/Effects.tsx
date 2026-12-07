@@ -268,28 +268,29 @@ export default function Effects() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
     // Smooth, slightly slower wheel scrolling; touch and keyboard stay native.
+    let lenis: Lenis | null = null;
     if (!still) {
-      const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true, allowNestedScroll: true });
-      cleanups.push(() => lenis.destroy());
+      lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true, allowNestedScroll: true });
+      cleanups.push(() => lenis?.destroy());
     }
+    // Holds the page still (wheel, touch and scroll keys) while the landing plays something through.
+    const keys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+    const block = (e: Event) => {
+      if (e instanceof KeyboardEvent && !keys.has(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const opts = { capture: true, passive: false };
+    const hold = (on: boolean) =>
+      ["wheel", "touchmove", "keydown"].forEach((t) => (on ? addEventListener : removeEventListener)(t, block, opts));
+    cleanups.push(() => hold(false));
     // The landing holds the page still until its greeting has finished fading in.
     const intro = document.querySelector<HTMLElement>(".landing-in");
     if (intro && !still && scrollY < 10) {
-      const keys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
-      const block = (e: Event) => {
-        if (e instanceof KeyboardEvent && !keys.has(e.key)) return;
-        e.preventDefault();
-        e.stopPropagation();
-      };
-      const opts = { capture: true, passive: false };
-      const free = () => {
-        ["wheel", "touchmove", "keydown"].forEach((t) => removeEventListener(t, block, opts));
-        clearTimeout(t);
-      };
-      ["wheel", "touchmove", "keydown"].forEach((t) => addEventListener(t, block, opts));
-      intro.addEventListener("animationend", free, { once: true });
-      const t = window.setTimeout(free, 1600);
-      cleanups.push(free);
+      hold(true);
+      const t = window.setTimeout(() => hold(false), 1600);
+      intro.addEventListener("animationend", () => (clearTimeout(t), hold(false)), { once: true });
+      cleanups.push(() => clearTimeout(t));
     }
     // The layout's head script turns the crew on for wide screens with a mouse and no reduced-motion preference.
     const crew = document.documentElement.classList.contains("crew-on") ? makeCrew() : null;
@@ -307,10 +308,22 @@ export default function Effects() {
       let pins: Pin[] = [];
       let looseRoots: Root[] = [];
       let queued = 0;
+      let lastY = scrollY;
+      let gliding = false;
+      // Once you nudge into the landing, the photo plays all the way open (or shut, going up) with the page held still.
+      const glide = (to: number) => {
+        gliding = true;
+        hold(true);
+        lenis!.scrollTo(to, { duration: 1.8, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
+      };
       const tick = () => {
         queued = 0;
+        const dir = scrollY - lastY;
+        lastY = scrollY;
         pins.forEach((pin) => {
           const held = Math.max(0, pin.top - pin.wrap.getBoundingClientRect().top);
+          if (pin.landing && lenis && !gliding && held > 1 && held < pin.L - 1 && dir)
+            glide(scrollY + (dir > 0 ? pin.L - held : -held));
           if (pin.landing) {
             // The iris is fully open 70% of the way down the runway, the caption follows, then the landing fades away.
             const l = clamp01(held / pin.L);

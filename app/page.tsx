@@ -102,7 +102,7 @@ export default function Home() {
           </div>
           {/* Hero */}
           {/* Scrolling away, the words lift and fade while the photo drifts and swells, and both come back on the way up. */}
-          <section data-scrub="leave" className="relative overflow-hidden">
+          <section data-scrub="leave" className="relative flex min-h-[calc(100svh-68px)] flex-col overflow-hidden">
             {/* Mono waves: thin ink swell lines drawn by Effects, rising out of the sea below. */}
             <canvas
               data-waves="ink"
@@ -110,7 +110,7 @@ export default function Home() {
               className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent_15%,#000_75%)]"
             />
             <div
-              className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
+              className={`${wrap} relative grid flex-1 content-center items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
             >
               <div data-lane className="sc-lift">
                 <div data-intro>
