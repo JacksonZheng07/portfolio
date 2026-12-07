@@ -372,6 +372,7 @@ body:has(dialog.palette[open]) {
 .crew-agent em { font-style: normal; opacity: 0.75; }
 /* Pieces wait unseen until their agent drags or types them in; the crew replaces the plain reveals and intro. */
 .crew-hold { opacity: 0 !important; }
+.crew-hold:focus-within { opacity: 1 !important; }
 .crew-on [data-reveal] { opacity: 1; translate: none; transition: none; }
 .crew-on [data-intro] { animation: crew-failsafe 0s 2.5s both; }
 .crew-on [data-intro].crew-ready { animation: none; }

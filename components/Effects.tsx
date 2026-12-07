@@ -102,22 +102,25 @@ function makeCrew() {
   const pieces_of = (t: HTMLElement) => {
     if (!t.dataset.typed) {
       t.dataset.typed = "1";
-      if (!t.hasAttribute("aria-hidden")) t.setAttribute("aria-label", t.textContent?.replace(/\s+/g, " ").trim() ?? "");
       const words = (t.textContent?.length ?? 0) > 80;
       const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
       const texts: Text[] = [];
       while (walk.nextNode()) texts.push(walk.currentNode as Text);
       texts.forEach((node) => {
         if (!node.data.trim()) return;
-        // One wrapper per text run, so a flex or grid parent still sees a single item.
+        // One wrapper per text run, so a flex or grid parent still sees a single item; screen readers get a plain copy.
         const frag = document.createElement("span");
+        frag.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("span");
+        copy.className = "sr-only";
+        copy.textContent = node.data;
+        node.before(copy);
         for (const bit of node.data.split(words ? /(\s+)/ : /(\s)|/)) {
           if (!bit) continue;
           if (/^\s+$/.test(bit)) frag.append(bit);
           else {
             const s = document.createElement("span");
             s.className = "crew-ch";
-            s.setAttribute("aria-hidden", "true");
             s.textContent = bit;
             frag.append(s);
           }
@@ -239,6 +242,7 @@ function makeCrew() {
       const wait = Math.max(nextAt, a.free) - now;
       if (wait > 4) return void (pumpT = later(pump, wait));
       queue.shift();
+      layer.style.height = `${document.documentElement.scrollHeight}px`;
       const speed = Math.min(3, 1 + queue.length / 10);
       const dur = s.run(a, speed);
       a.free = now + dur;
@@ -305,7 +309,7 @@ export default function Effects() {
     const cleanups: (() => void)[] = [];
     // Smooth, slightly slower wheel scrolling; touch and keyboard stay native.
     if (!still) {
-      const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true });
+      const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true, allowNestedScroll: true });
       cleanups.push(() => lenis.destroy());
     }
     // The layout's head script turns the crew on for wide screens with a mouse and no reduced-motion preference.
