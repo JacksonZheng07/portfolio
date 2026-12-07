@@ -272,6 +272,25 @@ export default function Effects() {
       const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true, allowNestedScroll: true });
       cleanups.push(() => lenis.destroy());
     }
+    // The landing holds the page still until its greeting has finished fading in.
+    const intro = document.querySelector<HTMLElement>(".landing-in");
+    if (intro && !still && scrollY < 10) {
+      const keys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+      const block = (e: Event) => {
+        if (e instanceof KeyboardEvent && !keys.has(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      const opts = { capture: true, passive: false };
+      const free = () => {
+        ["wheel", "touchmove", "keydown"].forEach((t) => removeEventListener(t, block, opts));
+        clearTimeout(t);
+      };
+      ["wheel", "touchmove", "keydown"].forEach((t) => addEventListener(t, block, opts));
+      intro.addEventListener("animationend", free, { once: true });
+      const t = window.setTimeout(free, 1600);
+      cleanups.push(free);
+    }
     // The layout's head script turns the crew on for wide screens with a mouse and no reduced-motion preference.
     const crew = document.documentElement.classList.contains("crew-on") ? makeCrew() : null;
     if (crew) cleanups.push(crew.destroy);
@@ -297,8 +316,11 @@ export default function Effects() {
             const st = pin.landing.style;
             st.setProperty("--o", easeInOut(clamp01(l / 0.7)).toFixed(4));
             st.setProperty("--c", clamp01((l - 0.6) / 0.15).toFixed(4));
-            st.setProperty("--f", clamp01((l - 0.82) / 0.18).toFixed(4));
+            st.setProperty("--f", clamp01((l - 0.8) / 0.12).toFixed(4));
             st.visibility = l >= 1 ? "hidden" : "";
+            // What sits under the landing waits until it has faded away, so the two never show through each other.
+            const under = clamp01((l - 0.9) / 0.1);
+            for (const c of pin.stage.children) if (c !== pin.landing) (c as HTMLElement).style.opacity = under < 1 ? String(under) : "";
           }
           if (pin.root && crew) {
             crew.render(pin.root, pin.B ? clamp01((held - pin.L) / pin.B) : 1);
