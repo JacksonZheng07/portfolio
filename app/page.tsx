@@ -170,40 +170,44 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Tools, on the dark water the waves roll into */}
-      <section
-        aria-label="Tools I ship with"
-        className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white"
-      >
-        <div className="flex justify-center">
-          <Label light n="01">
-            Tools I ship with
-          </Label>
-        </div>
-        <div className="mt-8 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-          <ul className="marquee flex w-max gap-4">
-            {[...stack, ...stack].map(([slug, name], i) => (
-              <li
-                key={i}
-                aria-hidden={i >= stack.length || undefined}
-                className="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-5 py-3.5 ring-1 ring-white/10"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/logos/${slug}.svg`}
-                  alt=""
-                  width={28}
-                  height={28}
-                  className={`size-7 ${black.has(slug) ? "invert" : ""}`}
-                />
-                <span className="whitespace-nowrap text-[15px] font-semibold">
-                  {name}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Tools, on the dark water the waves roll into; every logo is dropped in at once, the crew splitting the row. */}
+      <div data-assemble>
+        <section
+          data-stage
+          aria-label="Tools I ship with"
+          className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white"
+        >
+          <div className="flex justify-center">
+            <Label light n="01">
+              Tools I ship with
+            </Label>
+          </div>
+          <div className="mt-8 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+            <ul className="marquee flex w-max gap-4">
+              {[...stack, ...stack].map(([slug, name], i) => (
+                <li
+                  key={i}
+                  aria-hidden={i >= stack.length || undefined}
+                  data-lane
+                  className="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-5 py-3.5 ring-1 ring-white/10"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/logos/${slug}.svg`}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className={`size-7 ${black.has(slug) ? "invert" : ""}`}
+                  />
+                  <span className="whitespace-nowrap text-[15px] font-semibold">
+                    {name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
 
       {/* Featured work: pinned while the crew assembles it. */}
       <div data-assemble>

@@ -48,7 +48,9 @@ export function Arrow() {
 
 /** Two-tone statement: the lead clause (first sentence, else up to the first colon or comma) takes `className`; the rest stays muted. */
 export function Lead({ text, className }: { text: string; className: string }) {
-  const k = [". ", ": ", " where ", ", "].map((m) => text.indexOf(m)).find((i) => i >= 0);
+  const k = [". ", ": ", " where ", ", "]
+    .map((m) => text.indexOf(m))
+    .find((i) => i >= 0);
   if (k === undefined) return <>{text}</>;
   return (
     <>
@@ -117,11 +119,26 @@ export function Screen({
         ))}
         {url && (
           <span className="absolute left-1/2 flex w-[min(60%,22rem)] -translate-x-1/2 items-center justify-center gap-1.5 rounded-md bg-white px-3 py-0.5 font-mono text-[11px] text-body ring-1 ring-black/5">
-            <svg viewBox="0 0 12 12" className="size-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5.5" width="8" height="5.5" rx="1" /><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" /></svg>
-            <span className="truncate">{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+            <svg
+              viewBox="0 0 12 12"
+              className="size-2.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <rect x="2" y="5.5" width="8" height="5.5" rx="1" />
+              <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
+            </svg>
+            <span className="truncate">
+              {url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </span>
           </span>
         )}
-        {caption && <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-body">{caption}</span>}
+        {caption && (
+          <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-body">
+            {caption}
+          </span>
+        )}
       </div>
       <Image
         src={src}
@@ -172,16 +189,34 @@ export function Sea({
         <path d={wavePath} />
       </svg>
       <div
+        data-build
         className={`absolute bottom-9 size-14 ${sail ? "sail" : "left-[14%]"}`}
       >
         <Ship className="bob size-full" />
       </div>
       {/* A rubber duck rides the swell, its bottom tucked behind the front wave so it sits in the water. */}
-      <svg viewBox="0 0 26 22" className={`duck-bob absolute bottom-[22px] h-7 w-8 ${sail ? "right-[18%]" : "left-[24%]"}`}>
-        <path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#ff7a1a" stroke="#111" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#f7c83a" stroke="#111" strokeWidth="1.1" strokeLinejoin="round" />
-        <circle cx="17" cy="5.8" r="1.1" fill="#111" />
-      </svg>
+      <div
+        data-build
+        className={`absolute bottom-[22px] h-7 w-8 ${sail ? "right-[18%]" : "left-[24%]"}`}
+      >
+        <svg viewBox="0 0 26 22" className="duck-bob size-full">
+          <path
+            d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z"
+            fill="#ff7a1a"
+            stroke="#111"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M20.6 6.3l3.6.9-3.5 1.5z"
+            fill="#f7c83a"
+            stroke="#111"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          <circle cx="17" cy="5.8" r="1.1" fill="#111" />
+        </svg>
+      </div>
       <svg
         viewBox="0 0 2880 120"
         preserveAspectRatio="none"
@@ -198,7 +233,11 @@ const paletteItems: PaletteItem[] = [
   { label: "Projects", hint: "Page", href: "/projects/" },
   { label: "My voyage", hint: "Page", href: "/experience/" },
   { label: "Photos of the world", hint: "Page", href: "/photos/" },
-  ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
+  ...projects.map((p) => ({
+    label: p.name,
+    hint: p.kind,
+    href: `/projects/${p.slug}/`,
+  })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },
   { label: "LinkedIn", hint: "linkedin.com", href: site.linkedin },
@@ -207,7 +246,10 @@ const paletteItems: PaletteItem[] = [
 export function Nav() {
   return (
     // A detached pill that floats over the page as it scrolls underneath.
-    <header data-crew-nav className="pointer-events-none sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3">
+    <header
+      data-crew-nav
+      className="pointer-events-none sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3"
+    >
       <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/80 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
         <Link
           href="/"
@@ -314,7 +356,12 @@ export function Footer() {
                   className={`group ${link}`}
                 >
                   GitHub
-                  <span aria-hidden="true" className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  >
+                    ↗
+                  </span>
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
@@ -326,7 +373,12 @@ export function Footer() {
                   className={`group ${link}`}
                 >
                   LinkedIn
-                  <span aria-hidden="true" className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 inline-block text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  >
+                    ↗
+                  </span>
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
@@ -339,9 +391,13 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-white/10">
-          <div className={`${wrap} flex items-center justify-between gap-6 py-6 text-sm text-white/50`}>
+          <div
+            className={`${wrap} flex items-center justify-between gap-6 py-6 text-sm text-white/50`}
+          >
             <p>© 2026 {site.name}</p>
-            <p className="font-serif text-base italic text-white/70">Fair winds.</p>
+            <p className="font-serif text-base italic text-white/70">
+              Fair winds.
+            </p>
           </div>
         </div>
       </footer>
