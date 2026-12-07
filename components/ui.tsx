@@ -191,6 +191,7 @@ const paletteItems: PaletteItem[] = [
   { label: "Home", hint: "Page", href: "/" },
   { label: "Projects", hint: "Page", href: "/projects/" },
   { label: "My voyage", hint: "Page", href: "/experience/" },
+  { label: "Photos of the world", hint: "Page", href: "/photos/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },
@@ -207,7 +208,7 @@ export function Nav() {
           className="flex items-center gap-2 whitespace-nowrap text-base font-extrabold tracking-tight sm:text-lg"
         >
           <Ship className="size-7 -translate-y-0.5" />
-          <span className="max-[359px]:sr-only">
+          <span className="max-[419px]:sr-only">
             {site.name}
             <span className="text-accent">.</span>
           </span>
@@ -222,6 +223,9 @@ export function Nav() {
           </Link>
           <Link href="/experience/" className="hover:text-accent">
             Voyage
+          </Link>
+          <Link href="/photos/" className="hover:text-accent">
+            Photos
           </Link>
           <a
             href="#contact"
@@ -281,6 +285,11 @@ export function Footer() {
               <li>
                 <Link href="/experience/" className={link}>
                   Voyage
+                </Link>
+              </li>
+              <li>
+                <Link href="/photos/" className={link}>
+                  Photos
                 </Link>
               </li>
             </ul>

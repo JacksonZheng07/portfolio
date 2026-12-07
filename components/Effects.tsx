@@ -16,7 +16,14 @@ function makeCrew() {
   const layer = document.createElement("div");
   layer.className = "crew";
   layer.setAttribute("aria-hidden", "true");
+  // The column's edges, drawn like the margin guides of a design file.
+  layer.innerHTML = `<i class="crew-rail"></i><i class="crew-rail r"></i>`;
   document.body.appendChild(layer);
+  const hud = document.createElement("div");
+  hud.className = "crew-hud";
+  hud.setAttribute("aria-hidden", "true");
+  hud.innerHTML = `<b>${CREW.map((c) => `<i style="background:${c[2]}"></i>`).join("")}</b><span></span><em>Building</em>`;
+  document.body.appendChild(hud);
   const agents = CREW.map(([name, job, color]) => {
     const el = document.createElement("div");
     el.className = "crew-agent";
@@ -31,6 +38,14 @@ function makeCrew() {
     timers.add(t);
     return t;
   };
+  const add = (cls: string, css: string, html = "") => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.style.cssText = css;
+    el.innerHTML = html;
+    layer.appendChild(el);
+    return el;
+  };
   // Where a block rests in the document, ignoring the slide-in transform it may be mid-way through.
   const rest = (el: HTMLElement) => {
     let x = 0, y = 0;
@@ -39,6 +54,32 @@ function makeCrew() {
       y += n.offsetTop;
     }
     return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  };
+  // The HUD counts helpers on deck and layers built: every element inside the blocks built so far, out of the whole page.
+  const built = new Map<HTMLElement, number>();
+  const layers = () => [...built.values()].reduce((a, b) => a + b, 0);
+  const total = () => Math.max(document.querySelectorAll("main *").length, layers());
+  let mites = 0, hudIdle = 0;
+  const tally = () => {
+    hud.querySelector("span")!.textContent = `${CREW.length + mites} agents · ${layers()} / ${total()} layers`;
+    hud.classList.add("on");
+    clearTimeout(hudIdle);
+    timers.delete(hudIdle);
+    hudIdle = later(() => hud.classList.remove("on"), 3500);
+  };
+  // Small unnamed cursors that swarm over a block while it builds, then leave.
+  const swarm = (r: { x: number; y: number; w: number; h: number }) => {
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const c = CREW[(i + 1) % CREW.length][2];
+      const at = () => `translate(${r.x + Math.random() * r.w}px, ${r.y + Math.random() * r.h}px)`;
+      const m = add("crew-mite", `transform:${at()}`, `<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`);
+      mites++;
+      later(() => m.classList.add("on"), 20 + i * 90);
+      later(() => (m.style.transform = at()), 420 + i * 90);
+      later(() => m.classList.remove("on"), 1100 + i * 90);
+      later(() => (m.remove(), mites--), 1500 + i * 90);
+    }
   };
   let turn = 0;
   // Fly the next agent to `target` so it lands as the block starts building `delay` ms from now.
@@ -61,19 +102,26 @@ function makeCrew() {
       a.el.style.transform = `translate(${x}px, ${y}px)`;
       a.el.classList.add("on");
       later(() => {
-        const box = document.createElement("div");
-        box.className = "crew-box";
-        box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`;
-        layer.appendChild(box);
-        later(() => box.remove(), 1100);
+        // Selection box with its size tag, guides out to the page edges, and a grey wireframe wash that clears.
+        const parts = [
+          add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`, `<i>${r.w} × ${r.h}</i>`),
+          add("crew-guide", `top:${r.y}px`),
+          add("crew-guide", `top:${r.y + r.h}px`),
+        ];
+        swarm(r);
+        built.set(target, target.getElementsByTagName("*").length + 1);
+        tally();
+        later(() => parts.forEach((p) => p.remove()), 1300);
       }, 380);
       clearTimeout(a.idle);
+      timers.delete(a.idle);
       a.idle = later(() => a.el.classList.remove("on"), 2400);
     }, Math.max(0, delay - 320));
   };
   const destroy = () => {
     timers.forEach(clearTimeout);
     layer.remove();
+    hud.remove();
   };
   return { build, destroy };
 }

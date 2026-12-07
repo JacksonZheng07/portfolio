@@ -14,13 +14,6 @@ import {
 } from "@/components/ui";
 import { projectBySlug } from "@/lib/projects";
 import { site } from "@/lib/site";
-import photos from "@/content/photos.json";
-
-// Photos I've taken, filed in public/photos and listed in content/photos.json. Until there are some, the section shows
-// empty frames in dev and is left out of the built site.
-type Photo = { src: string; place: string; year: string; alt: string };
-const shots = photos as Photo[];
-const showPhotos = shots.length > 0 || process.env.NODE_ENV === "development";
 
 const featured = ["hermit", "pystruct", "l3"].map((s) => projectBySlug(s)!);
 
@@ -232,59 +225,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Photos of the world: the strip pins while you scroll and slides sideways through the frames. */}
-      {showPhotos && (
-        <section
-          data-scrub="pin"
-          aria-label="Photos I've taken"
-          className="sc-pin relative h-[320vh]"
-        >
-          <div className="sc-stage sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
-            <div className={`${wrap} w-full`}>
-              <Label n="03">Shore leave</Label>
-              <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl">
-                Photos of the <span className="text-accent">world</span>.
-              </h2>
-            </div>
-            <ul
-              data-track
-              className="sc-track mt-10 flex w-max gap-6 px-[max(1.5rem,calc((100vw-75rem)/2))]"
-            >
-              {(shots.length
-                ? shots
-                : Array.from({ length: 6 }, () => null)
-              ).map((ph, i) => (
-                <li
-                  key={i}
-                  className="sc-frame w-[min(72vw,380px)] shrink-0"
-                  style={{ "--o": i } as CSSProperties}
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-soft ring-1 ring-line">
-                    {ph ? (
-                      <Image
-                        src={ph.src}
-                        alt={ph.alt}
-                        fill
-                        sizes="380px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="grid size-full place-items-center border-2 border-dashed border-line text-center font-mono text-xs text-body">
-                        public/photos
-                        <br />+ content/photos.json
-                      </div>
-                    )}
-                  </div>
-                  <p className="mt-3 font-mono text-xs uppercase tracking-wider text-body">
-                    {ph ? `${ph.place} · ${ph.year}` : "Your photo here"}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       {/* What's next */}
       <section className={`${wrap}`}>
         <div
@@ -295,7 +235,7 @@ export default function Home() {
             <div>
               <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
                 <span className="font-mono tracking-normal text-white">
-                  {showPhotos ? "04" : "03"}
+                  03
                 </span>
                 <span className="h-0.5 w-7 bg-white" />
                 Charting the course
