@@ -352,13 +352,21 @@ export default function Effects() {
         }
         pins = wraps.map((wrap) => {
           const stage = wrap.querySelector<HTMLElement>("[data-stage]")!;
+          stage.style.minHeight = "";
           const landing = wrap.querySelector<HTMLElement>("[data-landing]");
           wrap.style.height = "";
           const nav = document.querySelector<HTMLElement>("[data-crew-nav] > div");
           const root = crew?.add(stage, landing && nav ? [nav] : []);
           const L = landing ? innerHeight * 1.3 : 0;
           const B = root ? root.T * PX : 0;
-          const top = landing ? NAV : Math.max(0, (innerHeight - stage.offsetHeight) / 2);
+          // Each stage fills the screen under the nav while it is held, so its runway never shows as a blank band;
+          // one taller than that pins with its bottom on the screen's bottom edge.
+          if (crew && !landing) {
+            stage.style.minHeight = `${innerHeight - NAV}px`;
+            stage.style.display = "grid";
+            stage.style.alignContent = "center";
+          }
+          const top = Math.min(NAV, innerHeight - stage.offsetHeight);
           if (crew) {
             stage.style.position = "sticky";
             stage.style.top = `${top}px`;

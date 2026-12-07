@@ -13,6 +13,8 @@ import {
   primary,
   wrap,
 } from "@/components/ui";
+import Magnet from "@/components/reactbits/Magnet";
+import ShinyText from "@/components/reactbits/ShinyText";
 import { projectBySlug } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -90,19 +92,36 @@ export default function Home() {
             </div>
             {/* Scroll cue: an anchor dropping on its line. */}
             <p className="landing-hint absolute inset-x-0 bottom-8 flex flex-col items-center text-sm font-semibold text-body">
-              Drop anchor
+              <ShinyText
+                color="var(--color-body)"
+                shineColor="var(--color-accent)"
+                speed={2}
+                delay={0.6}
+              >
+                Drop anchor
+              </ShinyText>
               <span className="relative mt-3 h-20 w-6">
                 <span className="landing-rope absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-ink/40" />
                 <Anchor className="landing-anchor absolute left-0 top-0 size-6 text-accent" />
               </span>
             </p>
             <p className="landing-caption absolute inset-x-0 bottom-12 text-center font-mono text-xs uppercase tracking-[0.2em] text-white">
-              Software engineer · Boston
+              <ShinyText
+                color="rgb(255 255 255 / 0.65)"
+                shineColor="#ffffff"
+                speed={2.4}
+                delay={1.2}
+              >
+                Software engineer · Boston
+              </ShinyText>
             </p>
           </div>
           {/* Hero */}
           {/* Scrolling away, the words lift and fade while the photo drifts and swells, and both come back on the way up. */}
-          <section data-scrub="leave" className="relative flex min-h-[calc(100svh-68px)] flex-col overflow-hidden">
+          <section
+            data-scrub="leave"
+            className="relative flex min-h-[calc(100svh-68px)] flex-col overflow-hidden"
+          >
             {/* Mono waves: thin ink swell lines drawn by Effects, rising out of the sea below. */}
             <canvas
               data-waves="ink"
@@ -140,16 +159,21 @@ export default function Home() {
                   style={d(240)}
                   className="mt-9 flex flex-wrap items-center gap-3"
                 >
-                  <Link href="/projects/" className={primary}>
-                    See my work
-                    <Arrow />
-                  </Link>
-                  <a
-                    href={`mailto:${site.email}`}
-                    className={`${outline} ring-ink/20 hover:ring-ink`}
-                  >
-                    Email me
-                  </a>
+                  {/* React Bits Magnet: the buttons lean a little towards the pointer. */}
+                  <Magnet padding={60} magnetStrength={5}>
+                    <Link href="/projects/" className={primary}>
+                      See my work
+                      <Arrow />
+                    </Link>
+                  </Magnet>
+                  <Magnet padding={60} magnetStrength={5}>
+                    <a
+                      href={`mailto:${site.email}`}
+                      className={`${outline} ring-ink/20 hover:ring-ink`}
+                    >
+                      Email me
+                    </a>
+                  </Magnet>
                 </div>
               </div>
 
@@ -175,7 +199,7 @@ export default function Home() {
 
       {/* Tools, on the dark water the waves roll into; every logo is dropped in at once, the crew splitting the row. */}
       <div data-assemble>
-        <div data-stage>
+        <div data-stage className="bg-ink">
           <section
             aria-label="Tools I ship with"
             className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white"

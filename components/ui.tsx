@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Magnet from "@/components/reactbits/Magnet";
 import Palette, { type PaletteItem } from "@/components/Palette";
 import { projects } from "@/lib/projects";
 import { site } from "@/lib/site";
@@ -298,13 +299,19 @@ export function Nav() {
           <Link href="/photos/" data-type className="hover:text-accent">
             Photos
           </Link>
-          <a
-            href="#contact"
-            className="group hidden items-center rounded-full px-4 py-2 font-semibold ring-1 ring-ink/80 hover:bg-ink hover:text-white sm:inline-flex transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+          <Magnet
+            padding={50}
+            magnetStrength={6}
+            wrapperClassName="max-sm:hidden!"
           >
-            Get in touch
-            <Arrow />
-          </a>
+            <a
+              href="#contact"
+              className="group inline-flex items-center rounded-full px-4 py-2 font-semibold ring-1 ring-ink/80 hover:bg-ink hover:text-white transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+            >
+              Get in touch
+              <Arrow />
+            </a>
+          </Magnet>
         </nav>
       </div>
     </header>
