@@ -370,7 +370,16 @@ body:has(dialog.palette[open]) {
 .crew-agent.on { opacity: 1; }
 .crew-agent.grab svg { scale: 0.86; }
 .crew-agent em { font-style: normal; opacity: 0.75; }
-/* Letters wait unseen until their agent types them. */
+/* Pieces wait unseen until their agent drags or types them in; the crew replaces the plain reveals and intro. */
+.crew-hold { opacity: 0 !important; }
+.crew-on [data-reveal] { opacity: 1; translate: none; transition: none; }
+.crew-on [data-intro] { animation: crew-failsafe 0s 2.5s both; }
+.crew-on [data-intro].crew-ready { animation: none; }
+@keyframes crew-failsafe { from { visibility: hidden; } to { visibility: visible; } }
+.crew-caret { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--c); opacity: 0; pointer-events: none; }
+.crew-caret.on { opacity: 1; animation: crew-blink 1s steps(1) infinite; }
+.crew-caret.on.typing { animation: none; }
+@keyframes crew-blink { 50% { opacity: 0; } }
 .crew-wait .crew-ch:not(.t) { opacity: 0; }
 .crew-agent span {
   margin: 14px 0 0 -2px;

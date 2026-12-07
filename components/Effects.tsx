@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
@@ -11,6 +13,13 @@ const CREW = [
   ["first mate", "copy", "#111111"],
   ["deckhand", "styles", "#7d7a73"],
 ] as const;
+
+// What the crew builds inside a block: shells (cards, pictures, buttons, pills) get dragged into place, text gets typed.
+const SHELL = "figure, a.rounded-full, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-[']";
+const TEXT = "h1, h2, h3, h4, p";
+
+type Agent = { el: HTMLElement; caret: HTMLElement; job: HTMLElement; color: string; y: number; free: number; idle: number };
+type Step = { root: HTMLElement; el: HTMLElement; flush: () => void; run: (a: Agent, speed: number) => number };
 
 function makeCrew() {
   const layer = document.createElement("div");
@@ -22,21 +31,7 @@ function makeCrew() {
   hud.setAttribute("aria-hidden", "true");
   hud.innerHTML = `<b>${CREW.map((c) => `<i style="background:${c[2]}"></i>`).join("")}</b><span></span><em>Building</em>`;
   document.body.appendChild(hud);
-  const agents = CREW.map(([name, job, color]) => {
-    const el = document.createElement("div");
-    el.className = "crew-agent";
-    el.style.setProperty("--c", color);
-    el.innerHTML = `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · <em>${job}</em></span>`;
-    layer.appendChild(el);
-    return { el, color, job: el.querySelector("em")!, y: -9999, idle: 0, free: 0 };
-  });
-  const timers = new Set<number>();
-  const later = (fn: () => void, ms: number) => {
-    const t = window.setTimeout(() => (timers.delete(t), fn()), ms);
-    timers.add(t);
-    return t;
-  };
-  const add = (cls: string, css: string, html = "") => {
+  const add = (cls: string, css = "", html = "") => {
     const el = document.createElement("div");
     el.className = cls;
     el.style.cssText = css;
@@ -44,7 +39,18 @@ function makeCrew() {
     layer.appendChild(el);
     return el;
   };
-  // Where a block rests in the document, ignoring the slide-in transform it may be mid-way through.
+  const agents: Agent[] = CREW.map(([name, job, color]) => {
+    const el = add("crew-agent", `--c:${color}`, `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · <em>${job}</em></span>`);
+    return { el, caret: add("crew-caret", `--c:${color}`), job: el.querySelector("em")!, color, y: -9999, free: 0, idle: 0 };
+  });
+  const timers = new Set<number>();
+  const later = (fn: () => void, ms: number) => {
+    const t = window.setTimeout(() => (timers.delete(t), fn()), ms);
+    timers.add(t);
+    return t;
+  };
+  const stop = (t: number) => (clearTimeout(t), timers.delete(t));
+  // Where an element rests in the document, ignoring any transform it is mid-way through.
   const rest = (el: HTMLElement) => {
     let x = 0, y = 0;
     for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
@@ -53,155 +59,241 @@ function makeCrew() {
     }
     return { x, y, w: el.offsetWidth, h: el.offsetHeight };
   };
-  // The HUD counts helpers on deck and layers built: every element inside the blocks built so far, out of the whole page.
-  const built = new Map<HTMLElement, number>();
-  const layers = () => [...built.values()].reduce((a, b) => a + b, 0);
-  const total = () => Math.max(document.querySelectorAll("main *").length, layers());
-  let mites = 0, hudIdle = 0;
-  const tally = () => {
-    hud.querySelector("span")!.textContent = `${CREW.length + mites} agents · ${layers()} / ${total()} layers`;
-    hud.classList.add("on");
-    clearTimeout(hudIdle);
-    timers.delete(hudIdle);
-    hudIdle = later(() => hud.classList.remove("on"), 3500);
-  };
-  // Small unnamed cursors that swarm over a block while it builds, then leave.
-  const swarm = (r: { x: number; y: number; w: number; h: number }) => {
-    const n = 2 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n; i++) {
-      const c = CREW[(i + 1) % CREW.length][2];
-      const at = () => `translate(${r.x + Math.random() * r.w}px, ${r.y + Math.random() * r.h}px)`;
-      const m = add("crew-mite", `transform:${at()}`, `<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`);
-      mites++;
-      later(() => m.classList.add("on"), 20 + i * 90);
-      later(() => (m.style.transform = at()), 420 + i * 90);
-      later(() => m.classList.remove("on"), 1100 + i * 90);
-      later(() => (m.remove(), mites--), 1500 + i * 90);
-    }
-  };
-  // A block's headings are split into one span per letter (once), so they can be typed in without the text reflowing.
-  const letters = (block: HTMLElement) =>
-    [...(block.matches("h2, h3") ? [block] : []), ...block.querySelectorAll<HTMLElement>("h2, h3")].flatMap((h) => {
-      if (!h.dataset.typed) {
-        h.dataset.typed = "1";
-        if (!h.hasAttribute("aria-hidden")) h.setAttribute("aria-label", h.textContent?.trim() ?? "");
-        const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-        const texts: Text[] = [];
-        while (walk.nextNode()) texts.push(walk.currentNode as Text);
-        texts.forEach((t) => {
-          const frag = document.createDocumentFragment();
-          for (const ch of t.data) {
-            if (/\s/.test(ch)) frag.append(ch);
-            else {
-              const s = document.createElement("span");
-              s.className = "crew-ch";
-              s.setAttribute("aria-hidden", "true");
-              s.textContent = ch;
-              frag.append(s);
-            }
-          }
-          t.replaceWith(frag);
-        });
-      }
-      return [...h.querySelectorAll<HTMLElement>(".crew-ch")];
-    });
-  const live = new Map<HTMLElement, () => void>();
-  const place = (a: (typeof agents)[number], x: number, y: number, move: string) => {
+  const place = (a: Agent, x: number, y: number, move = "") => {
     a.el.style.transition = move;
     a.el.style.transform = `translate(${x}px, ${y}px)`;
+    a.el.classList.add("on");
+    stop(a.idle);
+    a.idle = later(() => (a.el.classList.remove("on"), a.caret.classList.remove("on")), 1600);
   };
-  // An agent picks the block up off to one side, drags it into place, then types its headings in letter by letter.
-  const build = (target: HTMLElement, delay: number) => {
-    if (live.has(target)) return;
-    const r = rest(target);
-    if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return;
-    const a = agents.reduce((m, x) => (x.free < m.free ? x : m));
-    const now = performance.now();
-    const go = Math.max(delay, a.free + 150 - now, 520);
-    const chars = letters(target);
-    const drag = !target.querySelector(".sc-from-left, .sc-from-right");
-    // Held outwards from the middle of the page, so it gets pulled in towards its place.
-    const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
-    const dx = drag ? side * (r.w > innerWidth * 0.6 ? 70 : 150) : 0;
-    const dy = drag ? 110 : 0;
-    const DRAG = drag ? 1100 : 0;
-    const TYPE = Math.min(42, 2000 / Math.max(1, chars.length));
-    const ease = "cubic-bezier(0.55, 0, 0.25, 1)";
-    const typed = go + DRAG + 200;
-    const end = typed + chars.length * TYPE + 350;
-    a.free = now + end;
-    target.classList.add("crew-wait");
-    const anims = drag
-      ? [target.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: DRAG, delay: go, easing: ease, fill: "backwards" })]
-      : [];
-    const parts: HTMLElement[] = [];
-    const finish = () => {
-      anims.forEach((x) => x.cancel());
-      target.classList.remove("crew-wait");
-      chars.forEach((c) => c.classList.remove("t"));
-      parts.forEach((p) => p.remove());
-      live.delete(target);
+  // Coming from far away, an agent enters from just off the side of the screen instead of streaking across the page.
+  const arrive = (a: Agent, x: number, y: number) => {
+    if (Math.abs(y - a.y) > innerHeight) {
+      place(a, x < innerWidth / 2 ? -60 : innerWidth + 20, y + 140, "none");
+      void a.el.offsetWidth;
+    }
+    a.y = y;
+  };
+
+  // The HUD counts helpers on deck and pieces built, out of every piece on the page.
+  const built = new Set<HTMLElement>();
+  let mites = 0, hudIdle = 0, pieces = 0;
+  const tally = (el: HTMLElement) => {
+    built.add(el);
+    pieces ||= document.querySelectorAll(`main :is(${SHELL}, ${TEXT})`).length;
+    hud.querySelector("span")!.textContent = `${CREW.length + mites} agents · ${built.size} / ${Math.max(pieces, built.size)} layers`;
+    hud.classList.add("on");
+    stop(hudIdle);
+    hudIdle = later(() => hud.classList.remove("on"), 3000);
+  };
+  const swarm = (r: { x: number; y: number; w: number; h: number }) => {
+    for (let i = 0; i < 3; i++) {
+      const at = () => `translate(${r.x + Math.random() * r.w}px, ${r.y + Math.random() * r.h}px)`;
+      const m = add("crew-mite", `transform:${at()}`, `<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${CREW[(i + 1) % 3][2]}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`);
+      mites++;
+      later(() => m.classList.add("on"), 20 + i * 80);
+      later(() => (m.style.transform = at()), 380 + i * 80);
+      later(() => m.classList.remove("on"), 950 + i * 80);
+      later(() => (m.remove(), mites--), 1300 + i * 80);
+    }
+  };
+
+  // Text is split once into spans, letters for short lines and words for long ones, so it types in without reflowing.
+  const pieces_of = (t: HTMLElement) => {
+    if (!t.dataset.typed) {
+      t.dataset.typed = "1";
+      if (!t.hasAttribute("aria-hidden")) t.setAttribute("aria-label", t.textContent?.replace(/\s+/g, " ").trim() ?? "");
+      const words = (t.textContent?.length ?? 0) > 80;
+      const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walk.nextNode()) texts.push(walk.currentNode as Text);
+      texts.forEach((node) => {
+        if (!node.data.trim()) return;
+        // One wrapper per text run, so a flex or grid parent still sees a single item.
+        const frag = document.createElement("span");
+        for (const bit of node.data.split(words ? /(\s+)/ : /(\s)|/)) {
+          if (!bit) continue;
+          if (/^\s+$/.test(bit)) frag.append(bit);
+          else {
+            const s = document.createElement("span");
+            s.className = "crew-ch";
+            s.setAttribute("aria-hidden", "true");
+            s.textContent = bit;
+            frag.append(s);
+          }
+        }
+        node.replaceWith(frag);
+      });
+    }
+    return [...t.querySelectorAll<HTMLElement>(".crew-ch")];
+  };
+
+  const ease = "cubic-bezier(0.55, 0, 0.25, 1)";
+  const shellStep = (root: HTMLElement, el: HTMLElement): Step => {
+    el.classList.add("crew-hold");
+    let anim: Animation | undefined;
+    const flush = () => (anim?.cancel(), el.classList.remove("crew-hold"));
+    return {
+      root,
+      el,
+      flush,
+      run: (a, speed) => {
+        const r = rest(el);
+        const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
+        const dx = side * Math.min(160, 40 + r.w * 0.25), dy = Math.min(120, 30 + r.h * 0.2);
+        const FLY = 380 / speed, DRAG = 850 / speed;
+        const gx = Math.min(r.x + Math.min(r.w * 0.35, 200), innerWidth - 190), gy = r.y + Math.min(r.h * 0.4, 40);
+        arrive(a, gx + dx, gy + dy);
+        a.job.textContent = "moving";
+        a.caret.classList.remove("on");
+        place(a, gx + dx, gy + dy, `transform ${FLY}ms ${ease}, opacity 0.3s`);
+        // Picked up off to the side, dragged in under its selection box, then it snaps and shows its size.
+        el.classList.remove("crew-hold");
+        anim = el.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0.55 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.9, offset: FLY / (FLY + DRAG), easing: ease }, { transform: "none", opacity: 1 }], FLY + DRAG);
+        const box = add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`);
+        const boxAnim = box.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx}px, ${dy}px)`, offset: FLY / (FLY + DRAG), easing: ease }, { transform: "none" }], FLY + DRAG);
+        later(() => {
+          a.el.classList.add("grab");
+          place(a, gx, gy, `transform ${DRAG}ms ${ease}, opacity 0.3s`);
+        }, FLY);
+        later(() => {
+          a.el.classList.remove("grab");
+          boxAnim.cancel();
+          box.classList.add("set");
+          box.innerHTML = `<i>${r.w} × ${r.h}</i>`;
+          const g1 = add("crew-guide", `top:${r.y}px`), g2 = add("crew-guide", `top:${r.y + r.h}px`);
+          if (r.w > 240) swarm(r);
+          tally(el);
+          later(() => (box.remove(), g1.remove(), g2.remove()), 650);
+        }, FLY + DRAG);
+        return FLY + DRAG + 200 / speed;
+      },
     };
-    live.set(target, finish);
-    const gx = Math.min(r.x + Math.min(r.w * 0.3, 220), innerWidth - 190);
-    const gy = r.y + Math.min(r.h * 0.3, 60);
-    later(() => {
-      if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return finish();
-      layer.style.height = `${document.documentElement.scrollHeight}px`;
-      // Coming from far away, enter from just off the side of the screen instead of streaking across the page.
-      if (Math.abs(gy - a.y) > innerHeight) {
-        place(a, side < 0 ? -60 : innerWidth + 20, gy + dy + 140, "none");
-        void a.el.offsetWidth;
-      }
-      a.y = gy;
-      a.job.textContent = drag ? "moving" : "typing";
-      place(a, gx + dx, gy + dy, "");
-      a.el.classList.add("on");
-      clearTimeout(a.idle);
-      timers.delete(a.idle);
-    }, go - 500);
-    later(() => {
-      if (!live.has(target)) return;
-      const box = add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`);
-      parts.push(box);
-      if (drag) {
-        a.el.classList.add("grab");
-        anims.push(box.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: DRAG, easing: ease, fill: "backwards" }));
-        place(a, gx, gy, `transform ${DRAG}ms ${ease}, opacity 0.3s`);
-      }
-    }, go);
-    // Dropped: it snaps to the guides and shows its size, and the helpers swarm over it.
-    later(() => {
-      if (!live.has(target)) return;
-      a.el.classList.remove("grab");
-      parts[0]?.classList.add("set");
-      parts[0]?.insertAdjacentHTML("beforeend", `<i>${r.w} × ${r.h}</i>`);
-      parts.push(add("crew-guide", `top:${r.y}px`), add("crew-guide", `top:${r.y + r.h}px`));
-      swarm(r);
-      built.set(target, target.getElementsByTagName("*").length + 1);
-      tally();
-      if (chars.length) a.job.textContent = "typing";
-    }, go + DRAG);
-    chars.forEach((c, i) =>
-      later(() => {
-        if (!live.has(target)) return;
-        c.classList.add("t");
-        const b = c.getBoundingClientRect();
-        place(a, b.right + scrollX, b.top + scrollY + b.height * 0.55, "transform 0.12s linear, opacity 0.3s");
-      }, typed + i * TYPE),
-    );
-    later(() => {
-      finish();
-      a.idle = later(() => a.el.classList.remove("on"), 1800);
-    }, end);
   };
+  const textStep = (root: HTMLElement, el: HTMLElement): Step | null => {
+    const bits = pieces_of(el);
+    if (!bits.length) return null;
+    el.classList.add("crew-wait");
+    bits.forEach((b) => b.classList.remove("t"));
+    const flush = () => el.classList.remove("crew-wait");
+    return {
+      root,
+      el,
+      flush,
+      run: (a, speed) => {
+        const words = bits.length < (el.textContent?.length ?? 0) / 2.5;
+        const per = Math.min(words ? 70 : 48, (words ? 1700 : 1500) / bits.length) / speed;
+        const first = bits[0].getBoundingClientRect();
+        const sx = first.left + scrollX, sy = first.top + scrollY;
+        arrive(a, sx, sy);
+        a.job.textContent = "typing";
+        place(a, sx + 4, sy + first.height * 0.9, `transform ${300 / speed}ms ${ease}, opacity 0.3s`);
+        const caret = (b: DOMRect) => {
+          a.caret.style.cssText = `--c:${a.color};left:${b.right + scrollX + 1}px;top:${b.top + scrollY + b.height * 0.08}px;height:${b.height * 0.84}px`;
+          a.caret.classList.add("on", "typing");
+        };
+        caret(new DOMRect(first.left - 2, first.top, 0, first.height));
+        const lead = 320 / speed;
+        bits.forEach((b, i) =>
+          later(() => {
+            b.classList.add("t");
+            const r = b.getBoundingClientRect();
+            caret(r);
+            place(a, r.right + scrollX + 6, r.top + scrollY + r.height * 0.9, "transform 0.09s linear, opacity 0.3s");
+          }, lead + i * per),
+        );
+        const done = lead + bits.length * per;
+        later(() => {
+          el.classList.remove("crew-wait");
+          a.caret.classList.remove("typing");
+          tally(el);
+        }, done);
+        return done + 120 / speed;
+      },
+    };
+  };
+
+  // One queue for the whole page, so everything is built in reading order; agents take turns and overlap a little.
+  const queue: Step[] = [];
+  const live = new Set<HTMLElement>();
+  let nextAt = 0, pumpT = 0;
+  const offscreen = (el: HTMLElement) => {
+    const b = el.getBoundingClientRect();
+    return b.bottom < 0 || b.top > innerHeight;
+  };
+  const settle = (root: HTMLElement) => {
+    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].root === root) queue.splice(i, 1)[0].flush();
+    live.delete(root);
+  };
+  const pump = () => {
+    pumpT = 0;
+    while (queue.length) {
+      const s = queue[0];
+      // A block scrolled away before its turn just appears, so nothing is left half-built off screen.
+      if (!s.el.isConnected || offscreen(s.root)) {
+        settle(s.root);
+        continue;
+      }
+      const a = agents.reduce((m, x) => (x.free < m.free ? x : m));
+      const now = performance.now();
+      const wait = Math.max(nextAt, a.free) - now;
+      if (wait > 4) return void (pumpT = later(pump, wait));
+      queue.shift();
+      const speed = Math.min(3, 1 + queue.length / 10);
+      const dur = s.run(a, speed);
+      a.free = now + dur;
+      nextAt = now + dur * 0.45;
+      if (!queue.some((q) => q.root === s.root)) later(() => live.delete(s.root), dur);
+    }
+  };
+  // Blocks are held (pieces hidden) while still below the screen, so nothing shows before its agent gets to it.
+  const pending = new Map<HTMLElement, Step[]>();
+  const prep = (root: HTMLElement) => {
+    if (pending.has(root) || live.has(root)) return;
+    const els = [root, ...root.querySelectorAll<HTMLElement>("*")].filter((el) => {
+      if (!el.offsetWidth || el.closest("[data-count], .crew-skip")) return false;
+      if (el.matches(TEXT)) return !el.parentElement?.closest(TEXT) && !el.querySelector("[data-count]");
+      if (!el.matches(SHELL)) return false;
+      // A shell exactly filling another shell (a picture's frame) moves with it.
+      const up = el.parentElement?.closest<HTMLElement>(SHELL);
+      return !(up && root.contains(up) && Math.abs(up.offsetWidth - el.offsetWidth) < 12 && Math.abs(up.offsetHeight - el.offsetHeight) < 12);
+    });
+    pending.set(root, els.map((el) => (el.matches(TEXT) ? textStep(root, el) : shellStep(root, el))).filter((s): s is Step => !!s));
+    root.classList.add("crew-ready");
+  };
+  const unhold = (root: HTMLElement) => {
+    pending.get(root)?.forEach((s) => s.flush());
+    pending.delete(root);
+  };
+  const build = (root: HTMLElement) => {
+    if (live.has(root) || offscreen(root)) return;
+    prep(root);
+    const steps = pending.get(root)!;
+    pending.delete(root);
+    if (!steps.length) return;
+    live.add(root);
+    queue.push(...steps);
+    if (!pumpT) pump();
+  };
+  // Below the screen: hold it for the next pass. Scrolled past above without being built: just show it.
+  const io = new IntersectionObserver((entries) =>
+    entries.forEach((e) => {
+      if (e.isIntersecting) return;
+      const root = e.target as HTMLElement;
+      if (e.boundingClientRect.top > 0) prep(root);
+      else unhold(root);
+    }),
+  );
+  const watch = (root: HTMLElement) => io.observe(root);
   const destroy = () => {
     timers.forEach(clearTimeout);
-    live.forEach((f) => f());
+    io.disconnect();
+    queue.splice(0).forEach((s) => s.flush());
+    document.querySelectorAll(".crew-hold, .crew-wait").forEach((el) => el.classList.remove("crew-hold", "crew-wait"));
     layer.remove();
     hud.remove();
   };
-  return { build, destroy };
+  return { build, watch, destroy };
 }
 
 /** Scroll reveals, count-ups, the timeline fill and the building crew, wired to data attributes. */
@@ -211,8 +303,20 @@ export default function Effects() {
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
-    const crew = !still && matchMedia("(min-width: 768px) and (pointer: fine)").matches ? makeCrew() : null;
-    if (crew) cleanups.push(crew.destroy);
+    // Smooth, slightly slower wheel scrolling; touch and keyboard stay native.
+    if (!still) {
+      const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true });
+      cleanups.push(() => lenis.destroy());
+    }
+    // The layout's head script turns the crew on for wide screens with a mouse and no reduced-motion preference.
+    const crew = document.documentElement.classList.contains("crew-on") ? makeCrew() : null;
+    if (crew) {
+      cleanups.push(crew.destroy);
+      document
+        .querySelectorAll<HTMLElement>("[data-reveal], [data-scrub]:not([data-scrub='leave'], [data-scrub='pin']), .port-card")
+        .forEach(crew.watch);
+      document.querySelectorAll<HTMLElement>("[data-intro]").forEach((el) => crew.build(el));
+    }
 
     // Elements that come into view together are staggered so they don't all land at once; an authored d() delay is kept as
     // the element's own offset. Anything already scrolled past shows at once, so a jump or restored scroll never waits on it.
@@ -228,7 +332,7 @@ export default function Effects() {
           el.style.setProperty("--d", `${delay}ms`);
           el.style.transitionDelay = "";
           el.classList.add("in");
-          if (e.isIntersecting) crew?.build(el, delay);
+          if (e.isIntersecting) crew?.build(el);
         });
       },
       { rootMargin: "0px 0px -8% 0px" },
@@ -300,8 +404,10 @@ export default function Effects() {
             p = easeOut(clamp((vh - r.top) / (vh * 0.6)));
             // The crew builds each scene as it comes most of the way in, again on every pass.
             const past = p > 0.5;
-            if (past && !half.get(el)) crew?.build(el, 0);
+            if (past && !half.get(el)) crew?.build(el);
             half.set(el, past);
+            // With the crew on, it builds the scene instead, so the scroll motion would only fight it.
+            if (crew) p = 1;
           }
           el.style.setProperty("--p", p.toFixed(4));
         });
@@ -376,7 +482,7 @@ export default function Effects() {
         ports.forEach((port, k) => {
           const was = port.classList.contains("reached");
           port.classList.toggle("reached", still || stops[k] <= at.y + 8);
-          if (!was && port.classList.contains("reached")) crew?.build(port.querySelector<HTMLElement>(".port-card") ?? port, 75);
+          if (!was && port.classList.contains("reached")) crew?.build(port.querySelector<HTMLElement>(".port-card") ?? port);
         });
       };
       const ro = new ResizeObserver(build);
@@ -511,6 +617,7 @@ export default function Effects() {
         }
         if (axis === "y") return;
         e.preventDefault();
+        e.stopPropagation();
         if (snapped) return;
         if (Math.abs(dx) < 3 && Math.abs(pos - from0) > 0.15) {
           snapped = true;
