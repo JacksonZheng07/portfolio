@@ -20,8 +20,8 @@ const ARROW = (c: string) =>
 const DUCK = `<svg viewBox="0 0 26 22" width="26" height="22"><path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#ff7a1a" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#f7c83a" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><circle cx="17" cy="5.8" r="1.1" fill="#111"/><path d="M8 13.5c1.6 1.4 4 1.6 6 .4" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 
 // What gets assembled: shells (cards, pictures, buttons, pills) are dragged into place, text is typed in.
-const SHELL = "figure, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-[']";
-const TEXT = "h1, h2, h3, h4, p";
+const SHELL = "figure, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-['], [data-build]";
+const TEXT = "h1, h2, h3, h4, p, [data-type]";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Piece = {
@@ -35,6 +35,7 @@ type Piece = {
   dy: number;
   bits: HTMLElement[];
   k: number;
+  nav: boolean;
 };
 type Root = { el: HTMLElement; pieces: Piece[]; T: number; p: number; base: number; oy: number };
 
@@ -116,25 +117,44 @@ function makeCrew() {
 
   const roots: Root[] = [];
   // Lays out a block's build: pieces in reading order, each starting a little before the last one ends.
-  const plan = (el: HTMLElement): Root => {
-    const els = [el, ...el.querySelectorAll<HTMLElement>("*")].filter((n) => {
+  // `extra` blocks (the nav, on the landing) are built first, ahead of the block itself.
+  const plan = (el: HTMLElement, extra: HTMLElement[] = []): Root => {
+    const els = [...extra, el].flatMap((b) => [b, ...b.querySelectorAll<HTMLElement>("*")]).filter((n) => {
       if (!n.offsetWidth || n.closest("[data-count], [data-landing], .crew-skip")) return false;
       if (n.matches(TEXT)) return !n.parentElement?.closest(TEXT) && !n.querySelector("[data-count]");
       if (!n.matches(SHELL)) return false;
       // A shell exactly filling another shell (a picture's frame) moves with it.
       const up = n.parentElement?.closest<HTMLElement>(SHELL);
-      return !(up && el.contains(up) && Math.abs(up.offsetWidth - n.offsetWidth) < 12 && Math.abs(up.offsetHeight - n.offsetHeight) < 12);
+      return !(up && up.contains(n) && (el.contains(up) || extra.some((b) => b.contains(up))) && Math.abs(up.offsetWidth - n.offsetWidth) < 12 && Math.abs(up.offsetHeight - n.offsetHeight) < 12);
     });
-    let t = 0, i = 0;
+    // Pieces inside sibling [data-lane] elements (a row of cards) build side by side, one agent per lane; the rest of the
+    // block builds in order around them.
+    let t = 0, i = 0, group: Element | null = null, groupEnd = 0;
+    const laneT = new Map<Element, number>();
     const pieces = els.map((n): Piece => {
       const text = n.matches(TEXT);
       const bits = text ? split(n) : [];
       const r = rest(n);
       const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
       const len = text ? Math.min(2.2, 0.5 + bits.length * (bits.length > 30 ? 0.02 : 0.05)) : 1.2;
-      const piece = { el: n, text, start: t, len, agent: i++ % CREW.length, r, dx: side * Math.min(160, 40 + r.w * 0.25), dy: Math.min(120, 30 + r.h * 0.2), bits, k: -1 };
-      t += len * 0.6;
-      return piece;
+      const lane = n.closest("[data-lane]");
+      const g = lane?.parentElement ?? null;
+      if (g !== group) {
+        if (group) t = groupEnd;
+        group = g;
+        groupEnd = t;
+      }
+      let start = t, agent: number;
+      if (lane && g) {
+        start = laneT.get(lane) ?? t;
+        laneT.set(lane, start + len * 0.6);
+        groupEnd = Math.max(groupEnd, start + len);
+        agent = [...g.children].indexOf(lane) % CREW.length;
+      } else {
+        t += len * 0.6;
+        agent = i++ % CREW.length;
+      }
+      return { el: n, text, start, len, agent, r, dx: side * Math.min(160, 40 + r.w * 0.25), dy: Math.min(120, 30 + r.h * 0.2), bits, k: -1, nav: !!n.closest("[data-crew-nav]") };
     });
     const T = pieces.length ? Math.max(...pieces.map((q) => q.start + q.len)) : 0;
     return { el, pieces, T, p: -1, base: rest(el).y, oy: 0 };
@@ -174,7 +194,8 @@ function makeCrew() {
         if (q.k >= 1) built++;
         if (q.k > 0 && q.k < 1) {
           work[q.agent] = q;
-          shift[q.agent] = root.oy;
+          // The nav is stuck to the top of the screen, so it sits wherever the page has scrolled to.
+          shift[q.agent] = q.nav ? scrollY : root.oy;
         }
       });
       if (root.p > 0 && root.p < 1) busy = true;
@@ -216,8 +237,8 @@ function makeCrew() {
     hud.classList.toggle("on", busy);
   };
 
-  const add_root = (el: HTMLElement) => {
-    const root = plan(el);
+  const add_root = (el: HTMLElement, extra: HTMLElement[] = []) => {
+    const root = plan(el, extra);
     roots.push(root);
     render(root, 0);
     return root;
@@ -289,7 +310,8 @@ export default function Effects() {
           const stage = wrap.querySelector<HTMLElement>("[data-stage]")!;
           const landing = wrap.querySelector<HTMLElement>("[data-landing]");
           wrap.style.height = "";
-          const root = crew?.add(stage);
+          const nav = document.querySelector<HTMLElement>("[data-crew-nav] > div");
+          const root = crew?.add(stage, landing && nav ? [nav] : []);
           const L = landing ? innerHeight * 1.3 : 0;
           const B = root ? root.T * PX : 0;
           const top = landing ? 0 : Math.max(0, (innerHeight - stage.offsetHeight) / 2);

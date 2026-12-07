@@ -72,15 +72,25 @@ export default function Home() {
               />
               <div className="landing-scrim absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
             </div>
-            {/* The name sits over everything and turns from ink to white as the photo opens behind it. */}
-            <div className="landing-name relative grid h-full place-items-center text-center">
-              <p className="text-[clamp(3.5rem,12vw,11rem)] font-extrabold uppercase leading-[0.85] tracking-[-0.05em]">
-                Ahoy,
-                <br />
-                <span className="text-accent">mate</span>.
-              </p>
+            {/* The greeting is cut out of the sunset photo, which drifts inside the letters; as the iris opens it turns white. */}
+            <div className="relative grid h-full place-items-center text-center">
+              <div className="landing-in grid text-[clamp(4rem,15vw,14rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em]">
+                <p className="landing-type [grid-area:1/1]">
+                  Ahoy,
+                  <br />
+                  mate.
+                </p>
+                <p className="landing-white text-white [grid-area:1/1]">
+                  Ahoy,
+                  <br />
+                  <span className="text-accent">mate</span>.
+                </p>
+              </div>
             </div>
-            <p className="landing-hint absolute inset-x-0 bottom-10 flex flex-col items-center gap-3 text-sm font-semibold text-body">
+            <div className="landing-hint absolute inset-x-0 bottom-0">
+              <Sea />
+            </div>
+            <p className="landing-hint absolute inset-x-0 bottom-32 flex flex-col items-center gap-3 text-sm font-semibold text-body">
               Scroll to set sail
               <span className="landing-cue h-8 w-px bg-ink/50" />
             </p>
@@ -227,6 +237,7 @@ export default function Home() {
               <div
                 key={p.slug}
                 data-scrub
+                data-lane
                 className="sc-card"
                 style={{ "--o": i } as CSSProperties}
               >
@@ -293,6 +304,7 @@ export default function Home() {
                 {next.map((n) => (
                   <li
                     key={n.org}
+                    data-lane
                     className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-6 py-5 ring-1 ring-white/25 backdrop-blur-sm"
                   >
                     <div>
