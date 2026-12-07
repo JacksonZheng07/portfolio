@@ -52,12 +52,11 @@ const rest = (el: HTMLElement): Box => {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 };
 
-// Text is split once into spans, letters for short lines and words for long ones, so it types in without reflowing.
+// Text is split once into one span per letter, so it types in without reflowing.
 // Each run gets one aria-hidden wrapper (a single flex item) next to a plain screen-reader copy.
 const split = (t: HTMLElement) => {
   if (!t.dataset.typed) {
     t.dataset.typed = "1";
-    const words = (t.textContent?.length ?? 0) > 80;
     const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
     while (walk.nextNode()) texts.push(walk.currentNode as Text);
@@ -69,7 +68,7 @@ const split = (t: HTMLElement) => {
       copy.className = "sr-only";
       copy.textContent = node.data;
       node.before(copy);
-      for (const bit of node.data.split(words ? /(\s+)/ : /(\s)|/)) {
+      for (const bit of node.data.split(/(\s)|/)) {
         if (!bit) continue;
         if (/^\s+$/.test(bit)) wrapEl.append(bit);
         else {
@@ -127,35 +126,42 @@ function makeCrew() {
       const up = n.parentElement?.closest<HTMLElement>(SHELL);
       return !(up && up.contains(n) && (el.contains(up) || extra.some((b) => b.contains(up))) && Math.abs(up.offsetWidth - n.offsetWidth) < 12 && Math.abs(up.offsetHeight - n.offsetHeight) < 12);
     });
-    // Pieces inside sibling [data-lane] elements (a row of cards) build side by side, one agent per lane; the rest of the
-    // block builds in order around them.
-    let t = 0, i = 0, group: Element | null = null, groupEnd = 0;
-    const laneT = new Map<Element, number>();
-    const pieces = els.map((n): Piece => {
-      const text = n.matches(TEXT);
-      const bits = text ? split(n) : [];
-      const r = rest(n);
-      const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
-      const len = text ? Math.min(2.2, 0.5 + bits.length * (bits.length > 30 ? 0.02 : 0.05)) : 1.2;
-      const lane = n.closest("[data-lane]");
-      const g = lane?.parentElement ?? null;
-      if (g !== group) {
-        if (group) t = groupEnd;
-        group = g;
-        groupEnd = t;
-      }
-      let start = t, agent: number;
-      if (lane && g) {
-        start = laneT.get(lane) ?? t;
-        laneT.set(lane, start + len * 0.6);
-        groupEnd = Math.max(groupEnd, start + len);
-        agent = [...g.children].indexOf(lane) % CREW.length;
-      } else {
-        t += len * 0.6;
-        agent = i++ % CREW.length;
-      }
-      return { el: n, text, start, len, agent, r, dx: side * Math.min(160, 40 + r.w * 0.25), dy: Math.min(120, 30 + r.h * 0.2), bits, k: -1, nav: !!n.closest("[data-crew-nav]") };
-    });
+    // Pieces inside sibling [data-lane] elements (a row of cards) build side by side, one agent per lane; the rest builds in
+    // order around them. The extra blocks run as their own track, alongside the block from the start, with their own agent.
+    const timeline = (list: HTMLElement[], crew: number[]) => {
+      let t = 0, i = 0, group: Element | null = null, groupEnd = 0;
+      const laneT = new Map<Element, number>();
+      return list.map((n): Piece => {
+        const text = n.matches(TEXT);
+        const bits = text ? split(n) : [];
+        const r = rest(n);
+        const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
+        const len = text ? Math.min(2.6, 0.5 + bits.length * (bits.length > 30 ? 0.025 : 0.05)) : 1.2;
+        const lane = n.closest("[data-lane]");
+        const g = lane?.parentElement ?? null;
+        if (g !== group) {
+          if (group) t = groupEnd;
+          group = g;
+          groupEnd = t;
+        }
+        let start = t, agent: number;
+        if (lane && g) {
+          start = laneT.get(lane) ?? t;
+          laneT.set(lane, start + len * 0.6);
+          groupEnd = Math.max(groupEnd, start + len);
+          agent = crew[[...g.children].indexOf(lane) % crew.length];
+        } else {
+          t += len * 0.6;
+          agent = crew[i++ % crew.length];
+        }
+        return { el: n, text, start, len, agent, r, dx: side * Math.min(160, 40 + r.w * 0.25), dy: Math.min(120, 30 + r.h * 0.2), bits, k: -1, nav: !!n.closest("[data-crew-nav]") };
+      });
+    };
+    const inExtra = (n: HTMLElement) => extra.some((b) => b.contains(n));
+    const all = CREW.map((_, j) => j);
+    const pieces = extra.length
+      ? [...timeline(els.filter(inExtra), [all.length - 1]), ...timeline(els.filter((n) => !inExtra(n)), all.slice(0, -1))]
+      : timeline(els, all);
     const T = pieces.length ? Math.max(...pieces.map((q) => q.start + q.len)) : 0;
     return { el, pieces, T, p: -1, base: rest(el).y, oy: 0 };
   };

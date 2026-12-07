@@ -110,7 +110,7 @@ export default function Home() {
             <div
               className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
             >
-              <div className="sc-lift">
+              <div data-lane className="sc-lift">
                 <div data-intro>
                   <Label>Software engineer · Boston</Label>
                 </div>
@@ -152,7 +152,7 @@ export default function Home() {
               </div>
 
               {/* The helm of the USCG barque Eagle under sail. */}
-              <figure data-intro style={d(300)} className="relative">
+              <figure data-lane data-intro style={d(300)} className="relative">
                 <div className="sc-swell relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
                   <Image
                     src="/shots/helm.webp"
