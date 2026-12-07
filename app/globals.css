@@ -411,6 +411,8 @@ body:has(dialog.palette[open]) {
 @keyframes cue { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .js [data-landing] { display: none; } }
 .crew-wait .crew-ch:not(.t) { opacity: 0; }
+/* Decorations inside a line (a label's dash) wait for its first letter. */
+.crew-empty :empty:not(.sr-only) { opacity: 0; }
 .crew-agent span {
   margin: 14px 0 0 -2px;
   padding: 4px 7px;

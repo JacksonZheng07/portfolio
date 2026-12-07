@@ -178,6 +178,7 @@ function makeCrew() {
         const n = Math.round(k * q.bits.length);
         q.bits.forEach((b, j) => b.classList.toggle("t", j < n));
         q.el.classList.toggle("crew-wait", n < q.bits.length);
+        q.el.classList.toggle("crew-empty", n === 0);
       } else if (k >= 1) {
         q.el.style.opacity = q.el.style.transform = "";
       } else {
