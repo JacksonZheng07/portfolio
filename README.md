@@ -18,8 +18,9 @@ experience page and the sea under the hero.
 - `content/timeline.json`: work, projects and awards on the voyage page
 - `public/shots/`: real screenshots of each project
 - `public/shots/helm.webp`: the hero photo, the helm of the USCG barque Eagle by PO2 Walter Shinn, U.S. Coast Guard
-- `public/shots/sail.webp`: the landing photo, a lookout aboard the barque Eagle at sunset in the North Atlantic by PO2 LaNola Stone, U.S. Coast Guard (public domain)
   (public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coast_Guard_Cutter_Eagle_130703-G-RT555-644.jpg))
+- `public/shots/sail.webp`: the landing photo, a lookout aboard the barque Eagle at sunset in the North Atlantic by PO2 LaNola Stone, U.S. Coast Guard
+  (public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standing_watch_aboard_Cutter_Eagle_140402-G-EQ432-006.jpg))
 
 ## Adding photos
 
