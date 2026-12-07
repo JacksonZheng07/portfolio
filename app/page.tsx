@@ -55,7 +55,7 @@ export default function Home() {
       {/* Landing: a full-screen photo that closes inwards like an iris as you scroll, then the crew assembles the hero while
           the page holds still. Effects sets the scroll length; without JS or with reduced motion the landing never shows. */}
       <div data-assemble="landing">
-        <div data-stage className="sticky top-0">
+        <div data-stage className="sticky top-[68px]">
           <div
             data-landing
             aria-hidden="true"

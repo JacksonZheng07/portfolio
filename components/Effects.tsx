@@ -241,7 +241,7 @@ function makeCrew() {
       if (CREW[j][0] === "rubber duck") a.job.textContent = "debugging";
       a.el.style.transform = `translate(${x}px, ${y}px)`;
     });
-    hud.querySelector("span")!.textContent = `${work.filter(Boolean).length || CREW.length} agents · ${built} / ${total} layers`;
+    hud.querySelector("span")!.textContent = `${(n => `${n} agent${n === 1 ? "" : "s"}`)(work.filter(Boolean).length || CREW.length)} · ${built} / ${total} layers`;
     hud.classList.toggle("on", busy);
   };
 
@@ -302,6 +302,7 @@ export default function Effects() {
     const loose = crew ? [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => !el.closest("[data-assemble]")) : [];
     if (!still && (wraps.length || loose.length)) {
       const PX = 85;
+      const NAV = 68; // header height; the landing stage pins just under it
       type Pin = { wrap: HTMLElement; stage: HTMLElement; landing: HTMLElement | null; root?: Root; L: number; B: number; top: number };
       let pins: Pin[] = [];
       let looseRoots: Root[] = [];
@@ -344,7 +345,7 @@ export default function Effects() {
           const root = crew?.add(stage, landing && nav ? [nav] : []);
           const L = landing ? innerHeight * 1.3 : 0;
           const B = root ? root.T * PX : 0;
-          const top = landing ? 0 : Math.max(0, (innerHeight - stage.offsetHeight) / 2);
+          const top = landing ? NAV : Math.max(0, (innerHeight - stage.offsetHeight) / 2);
           if (crew) {
             stage.style.position = "sticky";
             stage.style.top = `${top}px`;
