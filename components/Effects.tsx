@@ -13,11 +13,12 @@ const CREW = [
   ["bosun", "layout", "#ff5a1f"],
   ["first mate", "copy", "#111111"],
   ["deckhand", "styles", "#7d7a73"],
-  ["rubber duck", "debugging", "#ff7a1a"],
+  ["rubber duck", "debugging", "#ff5a1f"],
 ] as const;
 const ARROW = (c: string) =>
   `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${c}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-const DUCK = `<svg viewBox="0 0 26 22" width="26" height="22"><path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#ff7a1a" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#f7c83a" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><circle cx="17" cy="5.8" r="1.1" fill="#111"/><path d="M8 13.5c1.6 1.4 4 1.6 6 .4" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+// Drawn like the ship: flat orange and ink shapes, the wing curved like a sail.
+const DUCK = `<svg viewBox="0 0 64 64" width="30" height="30"><path d="M6 26l9 10h23c6 0 10-3 12-7 3 12-4 21-19 21H21C11 50 6 40 6 26z" fill="#ff5a1f"/><circle cx="44" cy="22" r="9.5" fill="#ff5a1f"/><path d="M35 24h14l2 11H34z" fill="#ff5a1f"/><path d="M52.5 20l9 3-9 4z" fill="#111"/><circle cx="47" cy="20" r="1.9" fill="#111"/><path d="M15 37c7-3 14-3 21 0-2 6-7 9-13 9-4-2-7-5-8-9z" fill="#111"/></svg>`;
 
 // What gets assembled: shells (cards, pictures, buttons, pills) are dragged into place, text is typed in.
 const SHELL = "figure, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-['], [data-build]";

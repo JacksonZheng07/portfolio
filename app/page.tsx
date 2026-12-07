@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Anchor,
   Arrow,
   Label,
   Lead,
@@ -87,12 +88,13 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <div className="landing-hint absolute inset-x-0 bottom-0">
-              <Sea />
-            </div>
-            <p className="landing-hint absolute inset-x-0 bottom-32 flex flex-col items-center gap-3 text-sm font-semibold text-body">
-              Scroll to set sail
-              <span className="landing-cue h-8 w-px bg-ink/50" />
+            {/* Scroll cue: an anchor dropping on its line. */}
+            <p className="landing-hint absolute inset-x-0 bottom-8 flex flex-col items-center text-sm font-semibold text-body">
+              Drop anchor
+              <span className="relative mt-3 h-20 w-6">
+                <span className="landing-rope absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-ink/40" />
+                <Anchor className="landing-anchor absolute left-0 top-0 size-6 text-accent" />
+              </span>
             </p>
             <p className="landing-caption absolute inset-x-0 bottom-12 text-center font-mono text-xs uppercase tracking-[0.2em] text-white">
               Software engineer · Boston
@@ -165,15 +167,15 @@ export default function Home() {
                 </div>
               </figure>
             </div>
+            {/* The ship sails across the hero's sea; the waves roll into the tools band below. */}
+            <Sea sail />
           </section>
         </div>
       </div>
 
       {/* Tools, on the dark water the waves roll into; every logo is dropped in at once, the crew splitting the row. */}
-      {/* The sea and the band below it are one piece: waves, boat and duck first, then the tools on the dark water. */}
       <div data-assemble>
         <div data-stage>
-          <Sea />
           <section
             aria-label="Tools I ship with"
             className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white"
@@ -268,7 +270,10 @@ export default function Home() {
                       className={i === 1 ? "text-white" : "text-ink"}
                     />
                   </p>
-                  <span data-type className="mt-5 text-[15px] font-semibold text-accent">
+                  <span
+                    data-type
+                    className="mt-5 text-[15px] font-semibold text-accent"
+                  >
                     Read the case study
                     <Arrow />
                   </span>

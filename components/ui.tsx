@@ -168,6 +168,44 @@ export function Ship({ className = "" }: { className?: string }) {
   );
 }
 
+export function Anchor(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="16" cy="6.5" r="3" />
+      <path d="M16 9.5V28M10 14h12M5 19c0 5 5 9 11 9s11-4 11-9M5 19l3 2M27 19l-3 2" />
+    </svg>
+  );
+}
+
+/** A rubber duck in the ship's style: flat orange and ink, its wing curved like a sail. */
+export function Duck({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+      <path
+        d="M6 26l9 10h23c6 0 10-3 12-7 3 12-4 21-19 21H21C11 50 6 40 6 26z"
+        fill="var(--color-accent)"
+      />
+      <circle cx="44" cy="22" r="9.5" fill="var(--color-accent)" />
+      <path d="M35 24h14l2 11H34z" fill="var(--color-accent)" />
+      <path d="M52.5 20l9 3-9 4z" fill="var(--color-ink)" />
+      <circle cx="47" cy="20" r="1.9" fill="var(--color-ink)" />
+      <path
+        d="M15 37c7-3 14-3 21 0-2 6-7 9-13 9-4-2-7-5-8-9z"
+        fill="var(--color-ink)"
+      />
+    </svg>
+  );
+}
+
 /** Two drifting wave layers with the ship riding them; `sail` sends it slowly across instead of bobbing in place. */
 export function Sea({
   className = "",
@@ -197,25 +235,9 @@ export function Sea({
       {/* A rubber duck rides the swell, its bottom tucked behind the front wave so it sits in the water. */}
       <div
         data-build
-        className={`absolute bottom-[22px] h-7 w-8 ${sail ? "right-[18%]" : "left-[24%]"}`}
+        className={`absolute bottom-[18px] size-10 ${sail ? "right-[18%]" : "left-[24%]"}`}
       >
-        <svg viewBox="0 0 26 22" className="duck-bob size-full">
-          <path
-            d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z"
-            fill="#ff7a1a"
-            stroke="#111"
-            strokeWidth="1.3"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M20.6 6.3l3.6.9-3.5 1.5z"
-            fill="#f7c83a"
-            stroke="#111"
-            strokeWidth="1.1"
-            strokeLinejoin="round"
-          />
-          <circle cx="17" cy="5.8" r="1.1" fill="#111" />
-        </svg>
+        <Duck className="duck-bob size-full" />
       </div>
       <svg
         viewBox="0 0 2880 120"
