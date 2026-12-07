@@ -16,10 +16,10 @@ export default function Effects() {
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
-    // Smooth, slightly slower wheel scrolling; touch and keyboard stay native.
+    // Smooth wheel scrolling; touch and keyboard stay native.
     let lenis: Lenis | null = null;
     if (!still) {
-      lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.85, anchors: true, autoRaf: true, allowNestedScroll: true });
+      lenis = new Lenis({ lerp: 0.1, anchors: true, autoRaf: true, allowNestedScroll: true });
       cleanups.push(() => lenis?.destroy());
     }
     // Holds the page still (wheel, touch and scroll keys) while the landing plays something through.
@@ -41,8 +41,8 @@ export default function Effects() {
       intro.addEventListener("animationend", () => (clearTimeout(t), hold(false)), { once: true });
       cleanups.push(() => clearTimeout(t));
     }
-    // Landing: a full-screen photo that opens like an iris over a runway of scroll, then fades into the hero. Once nudged it
-    // plays all the way open (or shut, going up) with the page held still.
+    // Landing: the greeting clears into the hero over a short runway of scroll. Once nudged it plays all the way through
+    // (or back, going up) with the page held still.
     const wrap = document.querySelector<HTMLElement>("[data-assemble]");
     const stage = wrap?.querySelector<HTMLElement>("[data-stage]");
     const landing = wrap?.querySelector<HTMLElement>("[data-landing]");
@@ -55,7 +55,7 @@ export default function Effects() {
       const glide = (to: number) => {
         gliding = true;
         hold(true);
-        lenis!.scrollTo(to, { duration: 1.3, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
+        lenis!.scrollTo(to, { duration: 0.9, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
       };
       const tick = () => {
         queued = 0;
@@ -64,19 +64,16 @@ export default function Effects() {
         const held = Math.max(0, NAV - wrap.getBoundingClientRect().top);
         if (lenis && !gliding && held > 1 && held < L - 1 && dir) glide(scrollY + (dir > 0 ? L - held : -held));
         const l = clamp01(held / L);
-        const st = landing.style;
-        st.setProperty("--o", easeInOut(clamp01(l / 0.7)).toFixed(4));
-        st.setProperty("--c", clamp01((l - 0.6) / 0.15).toFixed(4));
-        st.setProperty("--f", clamp01((l - 0.8) / 0.12).toFixed(4));
-        st.visibility = l >= 1 ? "hidden" : "";
-        // What sits under the landing waits until it has faded away, so the two never show through each other.
-        const under = clamp01((l - 0.9) / 0.1);
+        landing.style.setProperty("--f", easeInOut(l).toFixed(4));
+        landing.style.visibility = l >= 1 ? "hidden" : "";
+        // The hero comes up in the second half, behind the greeting as it clears.
+        const under = clamp01((l - 0.45) / 0.55);
         for (const c of stage.children) if (c !== landing) (c as HTMLElement).style.opacity = under < 1 ? String(under) : "";
       };
       const queue = () => (queued ||= requestAnimationFrame(tick));
       // A sticky stage only travels inside its parent's content box, so the wrapper grows by height, not padding.
       const setup = () => {
-        L = innerHeight * 1.3;
+        L = innerHeight * 0.6;
         wrap.style.height = `${stage.offsetHeight + L}px`;
         tick();
       };

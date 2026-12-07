@@ -63,8 +63,8 @@ const next = [
 export default function Home() {
   return (
     <>
-      {/* Landing: a full-screen photo that closes inwards like an iris as you scroll, then fades into the hero while
-          the page holds still. Effects sets the scroll length; without JS or with reduced motion the landing never shows. */}
+      {/* Landing: the greeting cut out of a photo at sea. One nudge of the scroll and it rushes past you into the hero
+          while the page holds still. Effects sets the scroll length; without JS or with reduced motion it never shows. */}
       <div data-assemble="landing">
         <div data-stage className="sticky top-[68px]">
           <div
@@ -72,30 +72,22 @@ export default function Home() {
             aria-hidden="true"
             className="absolute inset-x-0 -top-[68px] z-20 h-svh overflow-hidden bg-paper"
           >
-            {/* Scroll mask: the photo opens outwards through a soft-edged circle and settles from a slight zoom. */}
-            <div className="landing-mask absolute inset-3 overflow-hidden rounded-[18px] bg-ink">
-              <Image
-                src="/shots/sail.webp"
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="landing-img object-cover object-[38%_55%]"
-              />
-              <div className="landing-scrim absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-            </div>
-            {/* The greeting is cut out of the sunset photo, which drifts inside the letters; as the iris opens it turns white. */}
-            <div className="relative grid h-full place-items-center text-center">
-              <div className="landing-in grid text-[clamp(4rem,15vw,14rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em]">
-                <p className="landing-type [grid-area:1/1]">
+            <div className="landing-out relative grid h-full place-items-center text-center">
+              <div className="landing-in">
+                <p className="landing-type text-[clamp(4rem,15vw,14rem)] font-extrabold uppercase leading-[0.82] tracking-[-0.05em]">
                   Ahoy,
                   <br />
                   mate.
                 </p>
-                <p className="landing-white text-white [grid-area:1/1]">
-                  Ahoy,
-                  <br />
-                  <span className="text-accent">mate</span>.
+                <p className="mt-8 font-mono text-xs uppercase tracking-[0.24em] md:text-sm">
+                  <ShinyText
+                    color="var(--color-body)"
+                    shineColor="var(--color-accent)"
+                    speed={2.4}
+                    delay={1.2}
+                  >
+                    Jackson Zheng · Software engineer · Boston
+                  </ShinyText>
                 </p>
               </div>
             </div>
@@ -114,22 +106,12 @@ export default function Home() {
                 <Anchor className="landing-anchor absolute left-0 top-0 size-6 text-accent" />
               </span>
             </p>
-            <p className="landing-caption absolute inset-x-0 bottom-12 text-center font-mono text-xs uppercase tracking-[0.2em] text-white">
-              <ShinyText
-                color="rgb(255 255 255 / 0.65)"
-                shineColor="#ffffff"
-                speed={2.4}
-                delay={1.2}
-              >
-                Software engineer · Boston
-              </ShinyText>
-            </p>
           </div>
           {/* Hero */}
           {/* Scrolling away, the words lift and fade while the photo drifts and swells, and both come back on the way up. */}
           <section
             data-scrub="leave"
-            className="relative flex min-h-[calc(100svh-68px)] flex-col overflow-hidden"
+            className="relative overflow-hidden"
           >
             {/* Mono waves: thin ink swell lines drawn by Effects, rising out of the sea below. */}
             <canvas
@@ -138,7 +120,7 @@ export default function Home() {
               className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent_15%,#000_75%)]"
             />
             <div
-              className={`${wrap} relative grid flex-1 content-center items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
+              className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
             >
               <div className="sc-lift">
                 <div data-intro>
@@ -248,7 +230,7 @@ export default function Home() {
       {/* Featured work. */}
       <div>
         <section
-          className={`${wrap} overflow-x-clip py-20 md:py-28`}
+          className={`${wrap} overflow-x-clip py-14 md:py-20`}
         >
           <div
             data-scrub
@@ -271,7 +253,7 @@ export default function Home() {
               <Arrow />
             </Link>
           </div>
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {featured.map((p, i) => (
               <div
                 key={p.slug}
@@ -322,7 +304,7 @@ export default function Home() {
 
       {/* About: the person off the clock. The photos are a React Bits Stack: drag the top one away or click through. */}
       <section
-        className={`${wrap} grid items-center gap-14 py-24 md:grid-cols-[1.1fr_1fr] md:py-32`}
+        className={`${wrap} grid items-center gap-10 pb-16 pt-4 md:grid-cols-[1.1fr_1fr] md:pb-20`}
       >
         <div data-reveal>
           <Label n="03">Off the clock</Label>
