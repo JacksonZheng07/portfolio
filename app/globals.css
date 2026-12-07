@@ -76,7 +76,8 @@
 .wave-slow {
   animation: marquee 16s linear infinite reverse;
 }
-.duck-bob { animation: bob 3.2s ease-in-out -1.3s infinite; }
+.duck-bob { transform-origin: 50% 80%; animation: duck 3.2s ease-in-out -1.3s infinite; }
+@keyframes duck { 0%, 100% { translate: 0 0; rotate: -5deg; } 50% { translate: 0 -4px; rotate: 5deg; } }
 .bob {
   animation: bob 4s ease-in-out infinite;
   transform-origin: 50% 80%;
@@ -380,7 +381,7 @@ body:has(dialog.palette[open]) {
 .crew-caret.on { opacity: 1; }
 .crew-box, .crew-guide { opacity: 0; transition: opacity 0.2s; }
 .crew-box.on, .crew-guide.on { opacity: 1; }
-.crew-agent.duck span { background: #f7c83a; color: #111; }
+.crew-agent.duck span { background: #ff7a1a; color: #fff; }
 .crew-agent.duck svg { margin: -4px 0 0 -6px; }
 
 /* Landing, a scroll mask: Effects sets --o (iris open 0-1), --c (caption in 0-1) and --f (whole landing fading out 0-1). */

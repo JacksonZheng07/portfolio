@@ -13,11 +13,11 @@ const CREW = [
   ["bosun", "layout", "#ff5a1f"],
   ["first mate", "copy", "#111111"],
   ["deckhand", "styles", "#7d7a73"],
-  ["rubber duck", "debugging", "#f2b705"],
+  ["rubber duck", "debugging", "#ff7a1a"],
 ] as const;
 const ARROW = (c: string) =>
   `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${c}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-const DUCK = `<svg viewBox="0 0 26 22" width="26" height="22"><path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#f7c83a" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#ff5a1f" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><circle cx="17" cy="5.8" r="1.1" fill="#111"/><path d="M8 13.5c1.6 1.4 4 1.6 6 .4" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+const DUCK = `<svg viewBox="0 0 26 22" width="26" height="22"><path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#ff7a1a" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/><path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#f7c83a" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><circle cx="17" cy="5.8" r="1.1" fill="#111"/><path d="M8 13.5c1.6 1.4 4 1.6 6 .4" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/></svg>`;
 
 // What gets assembled: shells (cards, pictures, buttons, pills) are dragged into place, text is typed in.
 const SHELL = "figure, .rounded-full, .rounded-2xl, .rounded-3xl, [class*='rounded-[']";
@@ -253,7 +253,7 @@ export default function Effects() {
     const wraps = [...document.querySelectorAll<HTMLElement>("[data-assemble]")];
     const loose = crew ? [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter((el) => !el.closest("[data-assemble]")) : [];
     if (!still && (wraps.length || loose.length)) {
-      const PX = 150;
+      const PX = 85;
       type Pin = { wrap: HTMLElement; stage: HTMLElement; landing: HTMLElement | null; root?: Root; L: number; B: number; top: number };
       let pins: Pin[] = [];
       let looseRoots: Root[] = [];
@@ -290,7 +290,7 @@ export default function Effects() {
           const landing = wrap.querySelector<HTMLElement>("[data-landing]");
           wrap.style.height = "";
           const root = crew?.add(stage);
-          const L = landing ? innerHeight * 1.7 : 0;
+          const L = landing ? innerHeight * 1.3 : 0;
           const B = root ? root.T * PX : 0;
           const top = landing ? 0 : Math.max(0, (innerHeight - stage.offsetHeight) / 2);
           if (crew) {

@@ -176,10 +176,10 @@ export function Sea({
       >
         <Ship className="bob size-full" />
       </div>
-      {/* A rubber duck rides the swell, for debugging at sea. */}
-      <svg viewBox="0 0 26 22" className={`duck-bob absolute bottom-7 h-6 w-7 ${sail ? "right-[18%]" : "left-[24%]"}`}>
-        <path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#f7c83a" stroke="#111" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#ff5a1f" stroke="#111" strokeWidth="1.1" strokeLinejoin="round" />
+      {/* A rubber duck rides the swell, its bottom tucked behind the front wave so it sits in the water. */}
+      <svg viewBox="0 0 26 22" className={`duck-bob absolute bottom-[22px] h-7 w-8 ${sail ? "right-[18%]" : "left-[24%]"}`}>
+        <path d="M3 12.5c0 4.6 4.3 7.5 9.6 7.5 5.6 0 9.9-2.9 9.9-7 0-1.8-.9-3-2.3-3.7.4-.7.6-1.5.6-2.3 0-2.8-2.2-4.8-4.9-4.8S11 4.3 11 7c0 1 .3 1.9.8 2.6C9.3 9.8 6.4 8.3 4.7 9.8 3.7 10.6 3 11.4 3 12.5z" fill="#ff7a1a" stroke="#111" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d="M20.6 6.3l3.6.9-3.5 1.5z" fill="#f7c83a" stroke="#111" strokeWidth="1.1" strokeLinejoin="round" />
         <circle cx="17" cy="5.8" r="1.1" fill="#111" />
       </svg>
       <svg

@@ -63,21 +63,21 @@ export default function Home() {
             {/* Scroll mask: the photo opens outwards through a soft-edged circle and settles from a slight zoom. */}
             <div className="landing-mask absolute inset-3 overflow-hidden rounded-[18px] bg-ink">
               <Image
-                src="/shots/helm.webp"
+                src="/shots/sail.webp"
                 alt=""
                 fill
                 priority
                 sizes="100vw"
-                className="landing-img object-cover object-[49%_62%]"
+                className="landing-img object-cover object-[38%_55%]"
               />
               <div className="landing-scrim absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
             </div>
             {/* The name sits over everything and turns from ink to white as the photo opens behind it. */}
             <div className="landing-name relative grid h-full place-items-center text-center">
               <p className="text-[clamp(3.5rem,12vw,11rem)] font-extrabold uppercase leading-[0.85] tracking-[-0.05em]">
-                Jackson
+                Ahoy,
                 <br />
-                <span className="text-accent">Zheng</span>.
+                <span className="text-accent">mate</span>.
               </p>
             </div>
             <p className="landing-hint absolute inset-x-0 bottom-10 flex flex-col items-center gap-3 text-sm font-semibold text-body">
