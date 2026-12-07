@@ -16,8 +16,6 @@ function makeCrew() {
   const layer = document.createElement("div");
   layer.className = "crew";
   layer.setAttribute("aria-hidden", "true");
-  // The column's edges, drawn like the margin guides of a design file.
-  layer.innerHTML = `<i class="crew-rail"></i><i class="crew-rail r"></i>`;
   document.body.appendChild(layer);
   const hud = document.createElement("div");
   hud.className = "crew-hud";
@@ -28,9 +26,9 @@ function makeCrew() {
     const el = document.createElement("div");
     el.className = "crew-agent";
     el.style.setProperty("--c", color);
-    el.innerHTML = `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · ${job}</span>`;
+    el.innerHTML = `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · <em>${job}</em></span>`;
     layer.appendChild(el);
-    return { el, color, name, y: -9999, idle: 0 };
+    return { el, color, job: el.querySelector("em")!, y: -9999, idle: 0, free: 0 };
   });
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
@@ -81,45 +79,125 @@ function makeCrew() {
       later(() => (m.remove(), mites--), 1500 + i * 90);
     }
   };
-  let turn = 0;
-  // Fly the next agent to `target` so it lands as the block starts building `delay` ms from now.
-  const build = (target: HTMLElement, delay: number) => {
-    const a = agents[turn++ % agents.length];
-    later(() => {
-      const r = rest(target);
-      if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return;
-      layer.style.height = `${document.documentElement.scrollHeight}px`;
-      const x = Math.min(r.x + r.w * (0.2 + Math.random() * 0.5), innerWidth - 190);
-      const y = r.y + Math.min(r.h * 0.35, 90);
-      // Coming from far away, enter from just off the side of the screen instead of streaking across the page.
-      if (Math.abs(y - a.y) > innerHeight) {
-        a.el.style.transition = "none";
-        a.el.style.transform = `translate(${x < innerWidth / 2 ? -60 : innerWidth + 20}px, ${y + 120}px)`;
-        void a.el.offsetWidth;
-        a.el.style.transition = "";
+  // A block's headings are split into one span per letter (once), so they can be typed in without the text reflowing.
+  const letters = (block: HTMLElement) =>
+    [...(block.matches("h2, h3") ? [block] : []), ...block.querySelectorAll<HTMLElement>("h2, h3")].flatMap((h) => {
+      if (!h.dataset.typed) {
+        h.dataset.typed = "1";
+        if (!h.hasAttribute("aria-hidden")) h.setAttribute("aria-label", h.textContent?.trim() ?? "");
+        const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        const texts: Text[] = [];
+        while (walk.nextNode()) texts.push(walk.currentNode as Text);
+        texts.forEach((t) => {
+          const frag = document.createDocumentFragment();
+          for (const ch of t.data) {
+            if (/\s/.test(ch)) frag.append(ch);
+            else {
+              const s = document.createElement("span");
+              s.className = "crew-ch";
+              s.setAttribute("aria-hidden", "true");
+              s.textContent = ch;
+              frag.append(s);
+            }
+          }
+          t.replaceWith(frag);
+        });
       }
-      a.y = y;
-      a.el.style.transform = `translate(${x}px, ${y}px)`;
+      return [...h.querySelectorAll<HTMLElement>(".crew-ch")];
+    });
+  const live = new Map<HTMLElement, () => void>();
+  const place = (a: (typeof agents)[number], x: number, y: number, move: string) => {
+    a.el.style.transition = move;
+    a.el.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  // An agent picks the block up off to one side, drags it into place, then types its headings in letter by letter.
+  const build = (target: HTMLElement, delay: number) => {
+    if (live.has(target)) return;
+    const r = rest(target);
+    if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return;
+    const a = agents.reduce((m, x) => (x.free < m.free ? x : m));
+    const now = performance.now();
+    const go = Math.max(delay, a.free + 150 - now, 520);
+    const chars = letters(target);
+    const drag = !target.querySelector(".sc-from-left, .sc-from-right");
+    // Held outwards from the middle of the page, so it gets pulled in towards its place.
+    const side = r.x + r.w / 2 < innerWidth / 2 ? -1 : 1;
+    const dx = drag ? side * (r.w > innerWidth * 0.6 ? 70 : 150) : 0;
+    const dy = drag ? 110 : 0;
+    const DRAG = drag ? 1100 : 0;
+    const TYPE = Math.min(42, 2000 / Math.max(1, chars.length));
+    const ease = "cubic-bezier(0.55, 0, 0.25, 1)";
+    const typed = go + DRAG + 200;
+    const end = typed + chars.length * TYPE + 350;
+    a.free = now + end;
+    target.classList.add("crew-wait");
+    const anims = drag
+      ? [target.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: DRAG, delay: go, easing: ease, fill: "backwards" })]
+      : [];
+    const parts: HTMLElement[] = [];
+    const finish = () => {
+      anims.forEach((x) => x.cancel());
+      target.classList.remove("crew-wait");
+      chars.forEach((c) => c.classList.remove("t"));
+      parts.forEach((p) => p.remove());
+      live.delete(target);
+    };
+    live.set(target, finish);
+    const gx = Math.min(r.x + Math.min(r.w * 0.3, 220), innerWidth - 190);
+    const gy = r.y + Math.min(r.h * 0.3, 60);
+    later(() => {
+      if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return finish();
+      layer.style.height = `${document.documentElement.scrollHeight}px`;
+      // Coming from far away, enter from just off the side of the screen instead of streaking across the page.
+      if (Math.abs(gy - a.y) > innerHeight) {
+        place(a, side < 0 ? -60 : innerWidth + 20, gy + dy + 140, "none");
+        void a.el.offsetWidth;
+      }
+      a.y = gy;
+      a.job.textContent = drag ? "moving" : "typing";
+      place(a, gx + dx, gy + dy, "");
       a.el.classList.add("on");
-      later(() => {
-        // Selection box with its size tag, guides out to the page edges, and a grey wireframe wash that clears.
-        const parts = [
-          add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`, `<i>${r.w} × ${r.h}</i>`),
-          add("crew-guide", `top:${r.y}px`),
-          add("crew-guide", `top:${r.y + r.h}px`),
-        ];
-        swarm(r);
-        built.set(target, target.getElementsByTagName("*").length + 1);
-        tally();
-        later(() => parts.forEach((p) => p.remove()), 1300);
-      }, 380);
       clearTimeout(a.idle);
       timers.delete(a.idle);
-      a.idle = later(() => a.el.classList.remove("on"), 2400);
-    }, Math.max(0, delay - 320));
+    }, go - 500);
+    later(() => {
+      if (!live.has(target)) return;
+      const box = add("crew-box", `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`);
+      parts.push(box);
+      if (drag) {
+        a.el.classList.add("grab");
+        anims.push(box.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: DRAG, easing: ease, fill: "backwards" }));
+        place(a, gx, gy, `transform ${DRAG}ms ${ease}, opacity 0.3s`);
+      }
+    }, go);
+    // Dropped: it snaps to the guides and shows its size, and the helpers swarm over it.
+    later(() => {
+      if (!live.has(target)) return;
+      a.el.classList.remove("grab");
+      parts[0]?.classList.add("set");
+      parts[0]?.insertAdjacentHTML("beforeend", `<i>${r.w} × ${r.h}</i>`);
+      parts.push(add("crew-guide", `top:${r.y}px`), add("crew-guide", `top:${r.y + r.h}px`));
+      swarm(r);
+      built.set(target, target.getElementsByTagName("*").length + 1);
+      tally();
+      if (chars.length) a.job.textContent = "typing";
+    }, go + DRAG);
+    chars.forEach((c, i) =>
+      later(() => {
+        if (!live.has(target)) return;
+        c.classList.add("t");
+        const b = c.getBoundingClientRect();
+        place(a, b.right + scrollX, b.top + scrollY + b.height * 0.55, "transform 0.12s linear, opacity 0.3s");
+      }, typed + i * TYPE),
+    );
+    later(() => {
+      finish();
+      a.idle = later(() => a.el.classList.remove("on"), 1800);
+    }, end);
   };
   const destroy = () => {
     timers.forEach(clearTimeout);
+    live.forEach((f) => f());
     layer.remove();
     hud.remove();
   };

@@ -368,6 +368,10 @@ body:has(dialog.palette[open]) {
   will-change: transform;
 }
 .crew-agent.on { opacity: 1; }
+.crew-agent.grab svg { scale: 0.86; }
+.crew-agent em { font-style: normal; opacity: 0.75; }
+/* Letters wait unseen until their agent types them. */
+.crew-wait .crew-ch:not(.t) { opacity: 0; }
 .crew-agent span {
   margin: 14px 0 0 -2px;
   padding: 4px 7px;
@@ -383,8 +387,10 @@ body:has(dialog.palette[open]) {
   border: 1.5px solid var(--c);
   border-radius: 20px;
   background: rgb(160 158 152 / 0.18);
-  animation: crew-box 1.3s ease-out forwards;
+  animation: crew-box-in 0.25s ease-out;
+  transition: background-color 0.4s;
 }
+.crew-box.set { background: transparent; }
 .crew-box i {
   position: absolute;
   left: 50%;
@@ -403,10 +409,8 @@ body:has(dialog.palette[open]) {
   left: 0;
   width: 100%;
   border-top: 1px dashed rgb(255 90 31 / 0.35);
-  animation: crew-fade 1.3s ease-out forwards;
+  animation: crew-box-in 0.25s ease-out;
 }
-.crew-rail { position: fixed; top: 0; bottom: 0; left: max(0px, calc(50vw - 600px)); width: 1px; background: rgb(255 90 31 / 0.18); }
-.crew-rail.r { left: auto; right: max(0px, calc(50vw - 600px)); }
 .crew-mite { position: absolute; left: 0; top: 0; opacity: 0; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s; }
 .crew-mite.on { opacity: 1; }
 .crew-hud {
@@ -433,17 +437,7 @@ body:has(dialog.palette[open]) {
 .crew-hud b i { width: 12px; height: 12px; border-radius: 50%; margin-left: -3px; box-shadow: 0 0 0 1.5px #111; }
 .crew-hud b i:first-child { margin-left: 0; }
 .crew-hud em { font-style: normal; padding: 3px 7px; border-radius: 999px; background: var(--color-accent); color: #fff; }
-@keyframes crew-box {
-  0% { opacity: 0; scale: 1.015; }
-  15% { opacity: 1; scale: 1; }
-  70% { opacity: 1; background: transparent; }
-  100% { opacity: 0; background: transparent; }
-}
-@keyframes crew-fade {
-  0% { opacity: 0; }
-  15%, 70% { opacity: 1; }
-  100% { opacity: 0; }
-}
+@keyframes crew-box-in { from { opacity: 0; } }
 
 /* Scroll-scrubbed scenes (Effects sets --p from scroll). With no JS or reduced motion, --p stays at the resting value. */
 [data-scrub] { --p: 1; }
