@@ -228,14 +228,12 @@ export function Sea({
         <path d={wavePath} />
       </svg>
       <div
-        data-build
         className={`absolute bottom-9 size-14 ${sail ? "sail" : "left-[14%]"}`}
       >
         <Ship className="bob size-full" />
       </div>
       {/* A rubber duck rides the swell, its bottom tucked behind the front wave so it sits in the water. */}
       <div
-        data-build
         className={`absolute bottom-[18px] size-10 ${sail ? "right-[18%]" : "left-[24%]"}`}
       >
         <Duck className="duck-bob size-full" />
@@ -270,17 +268,15 @@ export function Nav() {
   return (
     // A detached pill that floats over the page as it scrolls underneath.
     <header
-      data-crew-nav
       className="pointer-events-none sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3"
     >
       <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/80 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
         <Link
           href="/"
-          data-build
           className="flex items-center gap-2 whitespace-nowrap text-base font-extrabold tracking-tight sm:text-lg"
         >
           <Ship className="size-7 -translate-y-0.5" />
-          <span data-type className="max-[419px]:sr-only">
+          <span className="max-[419px]:sr-only">
             {site.name}
             <span className="text-accent">.</span>
           </span>
@@ -290,13 +286,13 @@ export function Nav() {
           className="flex items-center gap-3 text-sm font-medium sm:gap-6 md:gap-9"
         >
           <Palette items={paletteItems} />
-          <Link href="/projects/" data-type className="hover:text-accent">
+          <Link href="/projects/" className="hover:text-accent">
             Projects
           </Link>
-          <Link href="/experience/" data-type className="hover:text-accent">
+          <Link href="/experience/" className="hover:text-accent">
             Voyage
           </Link>
-          <Link href="/photos/" data-type className="hover:text-accent">
+          <Link href="/photos/" className="hover:text-accent">
             Photos
           </Link>
           <Magnet

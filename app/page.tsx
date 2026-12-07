@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import Magnet from "@/components/reactbits/Magnet";
 import ShinyText from "@/components/reactbits/ShinyText";
+import Stack from "@/components/reactbits/Stack";
 import { projectBySlug } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -41,6 +42,14 @@ const stack = [
 ];
 const black = new Set(["modelcontextprotocol", "nextdotjs", "vercel"]);
 
+// Openly licensed photos, credited on the page and in the README. The Stack puts its last card on top, so this is reversed there.
+const shore = [
+  ["/about/esplanade.webp", "Along the Charles River Esplanade"],
+  ["/about/comm-ave.webp", "Down the Commonwealth Ave Mall"],
+  ["/about/window.webp", "Somewhere above the clouds, one day"],
+  ["/about/mercator.webp", "Mercator, 1569: the map still to fill in"],
+];
+
 const next = [
   {
     when: "Summer 2027",
@@ -54,7 +63,7 @@ const next = [
 export default function Home() {
   return (
     <>
-      {/* Landing: a full-screen photo that closes inwards like an iris as you scroll, then the crew assembles the hero while
+      {/* Landing: a full-screen photo that closes inwards like an iris as you scroll, then fades into the hero while
           the page holds still. Effects sets the scroll length; without JS or with reduced motion the landing never shows. */}
       <div data-assemble="landing">
         <div data-stage className="sticky top-[68px]">
@@ -131,7 +140,7 @@ export default function Home() {
             <div
               className={`${wrap} relative grid flex-1 content-center items-center gap-10 pb-4 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14`}
             >
-              <div data-lane className="sc-lift">
+              <div className="sc-lift">
                 <div data-intro>
                   <Label>Software engineer · Boston</Label>
                 </div>
@@ -178,7 +187,7 @@ export default function Home() {
               </div>
 
               {/* The helm of the USCG barque Eagle under sail. */}
-              <figure data-lane data-intro style={d(300)} className="relative">
+              <figure data-intro style={d(300)} className="relative">
                 <div className="sc-swell relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
                   <Image
                     src="/shots/helm.webp"
@@ -197,9 +206,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Tools, on the dark water the waves roll into; every logo is dropped in at once, the crew splitting the row. */}
-      <div data-assemble>
-        <div data-stage className="bg-ink">
+      {/* Tools, on the dark water the waves roll into. */}
+      <div>
+        <div className="bg-ink">
           <section
             aria-label="Tools I ship with"
             className="-mt-px overflow-hidden bg-ink pb-14 pt-8 text-white"
@@ -215,7 +224,6 @@ export default function Home() {
                   <li
                     key={i}
                     aria-hidden={i >= stack.length || undefined}
-                    data-lane
                     className="flex items-center gap-3 rounded-2xl bg-white/[0.06] px-5 py-3.5 ring-1 ring-white/10"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -237,10 +245,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Featured work: pinned while the crew assembles it. */}
-      <div data-assemble>
+      {/* Featured work. */}
+      <div>
         <section
-          data-stage
           className={`${wrap} overflow-x-clip py-20 md:py-28`}
         >
           <div
@@ -258,7 +265,6 @@ export default function Home() {
             </div>
             <Link
               href="/projects/"
-              data-type
               className="group text-[15px] font-semibold hover:text-accent"
             >
               All projects
@@ -270,7 +276,6 @@ export default function Home() {
               <div
                 key={p.slug}
                 data-scrub
-                data-lane
                 className="sc-card"
                 style={{ "--o": i } as CSSProperties}
               >
@@ -295,7 +300,6 @@ export default function Home() {
                     />
                   </p>
                   <span
-                    data-type
                     className="mt-5 text-[15px] font-semibold text-accent"
                   >
                     Read the case study
@@ -316,9 +320,62 @@ export default function Home() {
         </section>
       </div>
 
+      {/* About: the person off the clock. The photos are a React Bits Stack: drag the top one away or click through. */}
+      <section
+        className={`${wrap} grid items-center gap-14 py-24 md:grid-cols-[1.1fr_1fr] md:py-32`}
+      >
+        <div data-reveal>
+          <Label n="03">Off the clock</Label>
+          <h2 className="mt-5 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl">
+            Out for a <span className="text-accent">walk</span>.
+          </h2>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-body">
+            <span className="text-ink">Away from the keyboard, I walk.</span>{" "}
+            Long walks with no particular destination are how I clear my head,
+            and Boston has no shortage of routes for them.
+          </p>
+          <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-body">
+            I love going somewhere new, though I haven&apos;t had much chance
+            to yet. The map is mostly blank for now, and filling it in is on the
+            list.
+          </p>
+          <p className="mt-8 text-xs text-body/70">
+            Photos: Nina La and John Phelan (CC BY), Salwa Farwaneh Dameh (CC0),
+            Gerardus Mercator (public domain), via Wikimedia Commons.
+          </p>
+        </div>
+        <div
+          data-reveal
+          style={d(120)}
+          className="relative mx-auto aspect-[4/5] w-full max-w-[380px]"
+        >
+          <Stack
+            sendToBackOnClick
+            autoplay
+            autoplayDelay={3500}
+            pauseOnHover
+            radius={24}
+            cards={[...shore].reverse().map(([src, caption]) => (
+              <figure key={src} className="relative h-full">
+                <Image
+                  src={src}
+                  alt={caption}
+                  fill
+                  sizes="380px"
+                  className="object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-14 text-sm font-semibold text-white">
+                  {caption}
+                </figcaption>
+              </figure>
+            ))}
+          />
+        </div>
+      </section>
+
       {/* What's next */}
-      <div data-assemble>
-        <section data-stage className={`${wrap}`}>
+      <div>
+        <section className={`${wrap}`}>
           <div
             data-scrub
             className="sc-grow relative overflow-hidden rounded-3xl bg-accent px-8 py-14 text-white md:px-14 md:py-16"
@@ -327,7 +384,7 @@ export default function Home() {
               <div>
                 <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
                   <span className="font-mono tracking-normal text-white">
-                    03
+                    04
                   </span>
                   <span className="h-0.5 w-7 bg-white" />
                   Charting the course
@@ -340,7 +397,6 @@ export default function Home() {
                 {next.map((n) => (
                   <li
                     key={n.org}
-                    data-lane
                     className="flex items-center justify-between gap-4 rounded-2xl bg-white/12 px-6 py-5 ring-1 ring-white/25 backdrop-blur-sm"
                   >
                     <div>
