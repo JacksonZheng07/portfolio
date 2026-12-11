@@ -344,7 +344,42 @@ export const ink = {
     "src": "/voyage/brush-strokes.webp",
     "w": 464,
     "h": 170
-  }
+  },
+  // Voyage v2: the protagonist drawn from life, plus NYC → Boston → Northeastern scenes.
+  "back-view": { "src": "/voyage-v2/back-view.webp", "w": 377, "h": 249 },
+  "boston-arrival": { "src": "/voyage-v2/boston-arrival.webp", "w": 349, "h": 271 },
+  "boston-skyline": { "src": "/voyage-v2/boston-skyline.webp", "w": 300, "h": 104 },
+  "bushes": { "src": "/voyage-v2/bushes.webp", "w": 99, "h": 67 },
+  "charles-river": { "src": "/voyage-v2/charles-river.webp", "w": 463, "h": 236 },
+  "clouds": { "src": "/voyage-v2/clouds.webp", "w": 209, "h": 69 },
+  "coding": { "src": "/voyage-v2/coding.webp", "w": 212, "h": 165 },
+  "hero-standing": { "src": "/voyage-v2/hero-standing.webp", "w": 212, "h": 696 },
+  "hooded": { "src": "/voyage-v2/hooded.webp", "w": 372, "h": 293 },
+  "lamp": { "src": "/voyage-v2/lamp.webp", "w": 41, "h": 209 },
+  "neu-arrival": { "src": "/voyage-v2/neu-arrival.webp", "w": 766, "h": 509 },
+  "neu-arrival-alt": { "src": "/voyage-v2/neu-arrival-alt.webp", "w": 832, "h": 466 },
+  "nyc-skyline": { "src": "/voyage-v2/nyc-skyline.webp", "w": 300, "h": 96 },
+  "nyc-street": { "src": "/voyage-v2/nyc-street.webp", "w": 766, "h": 509 },
+  "nyc-street-alt": { "src": "/voyage-v2/nyc-street-alt.webp", "w": 832, "h": 466 },
+  "portrait": { "src": "/voyage-v2/portrait.webp", "w": 141, "h": 191 },
+  "portrait-neutral": { "src": "/voyage-v2/portrait-neutral.webp", "w": 171, "h": 177 },
+  "portrait-smile": { "src": "/voyage-v2/portrait-smile.webp", "w": 170, "h": 177 },
+  "portrait-thinking": { "src": "/voyage-v2/portrait-thinking.webp", "w": 157, "h": 177 },
+  "portrait-up": { "src": "/voyage-v2/portrait-up.webp", "w": 166, "h": 177 },
+  "railing": { "src": "/voyage-v2/railing.webp", "w": 162, "h": 56 },
+  "sailboat": { "src": "/voyage-v2/sailboat.webp", "w": 71, "h": 77 },
+  "seated": { "src": "/voyage-v2/seated.webp", "w": 316, "h": 292 },
+  "studying": { "src": "/voyage-v2/studying.webp", "w": 316, "h": 263 },
+  "tracks": { "src": "/voyage-v2/tracks.webp", "w": 162, "h": 69 },
+  "train-boston": { "src": "/voyage-v2/train-boston.webp", "w": 765, "h": 509 },
+  "train-boston-alt": { "src": "/voyage-v2/train-boston-alt.webp", "w": 832, "h": 466 },
+  "train-portrait": { "src": "/voyage-v2/train-portrait.webp", "w": 216, "h": 164 },
+  "trolley": { "src": "/voyage-v2/trolley.webp", "w": 504, "h": 356 },
+  "tree": { "src": "/voyage-v2/tree.webp", "w": 144, "h": 150 },
+  "walking": { "src": "/voyage-v2/walking.webp", "w": 154, "h": 229 },
+  "walking-full": { "src": "/voyage-v2/walking-full.webp", "w": 217, "h": 327 },
+  "waves": { "src": "/voyage-v2/waves.webp", "w": 298, "h": 75 },
+  "workstation": { "src": "/voyage-v2/workstation.webp", "w": 354, "h": 288 }
 } as const;
 
 export type InkName = keyof typeof ink;
