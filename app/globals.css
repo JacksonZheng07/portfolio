@@ -365,11 +365,15 @@ body:has(dialog.palette[open]) {
 }
 
 
-/* ───────────── The voyage (home page) ───────────── */
+/* ───────────── The voyage (/story) ───────────── */
 
 html:has(.voyage) {
   background: var(--color-v-orange);
-  scroll-behavior: auto; /* ScrollTrigger measures positions; smooth anchor jumps are done in JS */
+  scroll-behavior: auto; /* instant anchor jumps keep ScrollTrigger's measurements honest */
+}
+/* anchor targets clear the fixed 3rem header */
+.voyage [id] {
+  scroll-margin-top: 3.5rem;
 }
 .voyage {
   color: var(--color-v-ink);
@@ -476,14 +480,6 @@ html:has(.voyage) {
   100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
-/* Transit strip: a native horizontal scroller on touch; Motion pans it on desktop. */
-.strip {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-v-ink) transparent;
-}
 
 /* Chapter rail: numbers only; the active chapter inks in and names itself. */
 .rail-link {
