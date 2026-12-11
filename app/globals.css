@@ -12,6 +12,15 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The voyage: orange paper, black ink, two greys, off-white only for contrast. */
+  --color-v-orange: #ff7b26;
+  --color-v-ink: #141414;
+  --color-v-char: #383838;
+  --color-v-gray: #808080;
+  --color-v-off: #f4efe6;
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
 }
 
 @layer base {
@@ -355,3 +364,165 @@ body:has(dialog.palette[open]) {
   .arc-pane { transition: none; }
 }
 
+
+/* ───────────── The voyage (home page) ───────────── */
+
+html:has(.voyage) {
+  background: var(--color-v-orange);
+  scroll-behavior: auto; /* ScrollTrigger measures positions; smooth anchor jumps are done in JS */
+}
+.voyage {
+  color: var(--color-v-ink);
+  /* Paper grain: fractal noise baked into the background, so nothing blends on scroll. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    var(--color-v-orange);
+}
+.voyage ::selection {
+  background: var(--color-v-ink);
+  color: var(--color-v-orange);
+}
+.voyage :focus-visible {
+  outline: 2px solid var(--color-v-ink);
+  outline-offset: 3px;
+}
+.voyage img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@layer components {
+/* A comic panel: thin, sharp ink border; the art inside never rounds. */
+.panel {
+  position: relative;
+  border: 2px solid var(--color-v-ink);
+  overflow: hidden;
+  background: var(--color-v-orange);
+}
+.panel-open {
+  overflow: visible; /* lets a character break out of the frame */
+}
+
+/* Rectangular narration box. */
+.narration {
+  border: 2px solid var(--color-v-ink);
+  background: var(--color-v-off);
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  box-shadow: 5px 5px 0 var(--color-v-ink);
+}
+.narration-dark {
+  background: var(--color-v-ink);
+  color: var(--color-v-off);
+  box-shadow: 5px 5px 0 var(--color-v-char);
+}
+
+/* Halftone dots, masked to a soft edge. */
+.halftone {
+  background-image: radial-gradient(var(--color-v-ink) 1.1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+.halftone-fade {
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 70%);
+}
+
+/* Blueprint grid for the workstation scenes. */
+.blueprint {
+  background-image:
+    linear-gradient(rgb(20 20 20 / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(20 20 20 / 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Ruled journal paper. */
+.ruled {
+  background-image: linear-gradient(transparent 31px, rgb(20 20 20 / 0.22) 32px);
+  background-size: 100% 32px;
+}
+
+.ink-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  transition: background-size 0.25s var(--ease-out-quint);
+}
+.ink-link:hover {
+  background-size: 0 2px;
+  background-position: 100% 100%;
+}
+
+/* Screenshots print as ink on orange; hover shows the plain greyscale capture. */
+.duotone {
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+  transition: filter 0.4s, mix-blend-mode 0.4s, scale 0.6s var(--ease-out-quint);
+}
+.group:hover .duotone,
+.group:focus-within .duotone {
+  mix-blend-mode: normal;
+  filter: grayscale(1) contrast(1.05);
+  scale: 1.03;
+}
+
+}
+
+.scroll-cue {
+  animation: scroll-cue 1.8s var(--ease-out-quint) infinite;
+  transform-origin: top;
+}
+@keyframes scroll-cue {
+  0% { transform: scaleY(0); }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* Transit strip: a native horizontal scroller on touch; Motion pans it on desktop. */
+.strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-v-ink) transparent;
+}
+
+/* Chapter rail: numbers only; the active chapter inks in and names itself. */
+.rail-link {
+  color: rgb(20 20 20 / 0.45);
+  transition: color 0.2s;
+}
+.rail-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.3s var(--ease-out-quint), opacity 0.2s;
+}
+.rail-link:hover,
+.rail-link:focus-visible,
+[data-active="00"] .rail-link[data-n="00"],
+[data-active="01"] .rail-link[data-n="01"],
+[data-active="02"] .rail-link[data-n="02"],
+[data-active="03"] .rail-link[data-n="03"],
+[data-active="04"] .rail-link[data-n="04"],
+[data-active="05"] .rail-link[data-n="05"],
+[data-active="06"] .rail-link[data-n="06"] {
+  color: var(--color-v-ink);
+  font-weight: 700;
+}
+.rail-link:hover .rail-label,
+.rail-link:focus-visible .rail-label {
+  max-width: 10rem;
+  opacity: 1;
+}
+.nav-link {
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 2px no-repeat;
+  transition: background-size 0.25s var(--ease-out-quint);
+}
+.nav-link:hover {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue { animation: none; }
+  .duotone { transition: none; }
+}

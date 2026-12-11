@@ -191,6 +191,7 @@ const paletteItems: PaletteItem[] = [
   { label: "Home", hint: "Page", href: "/" },
   { label: "Projects", hint: "Page", href: "/projects/" },
   { label: "My voyage", hint: "Page", href: "/experience/" },
+  { label: "My story", hint: "Graphic novel", href: "/story/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },
@@ -222,6 +223,9 @@ export function Nav() {
           </Link>
           <Link href="/experience/" className="hover:text-accent">
             Voyage
+          </Link>
+          <Link href="/story/" className="hover:text-accent">
+            Story
           </Link>
           <a
             href="#contact"
