@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Anton, Caveat, Geist_Mono, Inter } from "next/font/google";
 import { SITE_URL, site } from "@/lib/site";
-import Effects from "@/components/Effects";
-import { Footer, Nav } from "@/components/ui";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
+const caveat = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-caveat" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,17 +25,12 @@ export const viewport: Viewport = { themeColor: "#f3f2ef", colorScheme: "light" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable} ${anton.variable} ${caveat.variable}`} suppressHydrationWarning>
       <head>
         {/* Scroll reveals start hidden only when JS runs; without it everything is visible. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="min-h-dvh">
-        <Effects />
-        <Nav />
-        <main className="pt-[68px]">{children}</main>
-        <Footer />
-      </body>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }
