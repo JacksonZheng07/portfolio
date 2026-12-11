@@ -2,91 +2,94 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 
-// The crew: agent cursors that "build" each block as it scrolls in, taking turns like agents splitting up the work.
-const CREW = [
-  ["bosun", "layout", "#ff5a1f"],
-  ["first mate", "copy", "#111111"],
-  ["deckhand", "styles", "#7d7a73"],
-] as const;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-function makeCrew() {
-  const layer = document.createElement("div");
-  layer.className = "crew";
-  layer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(layer);
-  const agents = CREW.map(([name, job, color]) => {
-    const el = document.createElement("div");
-    el.className = "crew-agent";
-    el.style.setProperty("--c", color);
-    el.innerHTML = `<svg viewBox="0 0 16 16" width="18" height="18"><path d="M2 1.5 13.5 7 8 8.6 5.6 14z" fill="${color}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span>${name} · ${job}</span>`;
-    layer.appendChild(el);
-    return { el, color, name, y: -9999, idle: 0 };
-  });
-  const timers = new Set<number>();
-  const later = (fn: () => void, ms: number) => {
-    const t = window.setTimeout(() => (timers.delete(t), fn()), ms);
-    timers.add(t);
-    return t;
-  };
-  // Where a block rests in the document, ignoring the slide-in transform it may be mid-way through.
-  const rest = (el: HTMLElement) => {
-    let x = 0, y = 0;
-    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
-      x += n.offsetLeft;
-      y += n.offsetTop;
-    }
-    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-  };
-  let turn = 0;
-  // Fly the next agent to `target` so it lands as the block starts building `delay` ms from now.
-  const build = (target: HTMLElement, delay: number) => {
-    const a = agents[turn++ % agents.length];
-    later(() => {
-      const r = rest(target);
-      if (r.y + r.h < scrollY || r.y > scrollY + innerHeight) return;
-      layer.style.height = `${document.documentElement.scrollHeight}px`;
-      const x = Math.min(r.x + r.w * (0.2 + Math.random() * 0.5), innerWidth - 190);
-      const y = r.y + Math.min(r.h * 0.35, 90);
-      // Coming from far away, enter from just off the side of the screen instead of streaking across the page.
-      if (Math.abs(y - a.y) > innerHeight) {
-        a.el.style.transition = "none";
-        a.el.style.transform = `translate(${x < innerWidth / 2 ? -60 : innerWidth + 20}px, ${y + 120}px)`;
-        void a.el.offsetWidth;
-        a.el.style.transition = "";
-      }
-      a.y = y;
-      a.el.style.transform = `translate(${x}px, ${y}px)`;
-      a.el.classList.add("on");
-      later(() => {
-        const box = document.createElement("div");
-        box.className = "crew-box";
-        box.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--c:${a.color}`;
-        layer.appendChild(box);
-        later(() => box.remove(), 1100);
-      }, 380);
-      clearTimeout(a.idle);
-      a.idle = later(() => a.el.classList.remove("on"), 2400);
-    }, Math.max(0, delay - 320));
-  };
-  const destroy = () => {
-    timers.forEach(clearTimeout);
-    layer.remove();
-  };
-  return { build, destroy };
-}
-
-/** Scroll reveals, count-ups, the timeline fill and the building crew, wired to data attributes. */
 export default function Effects() {
   // Re-run on every client-side navigation so the new page's elements get wired too.
   const path = usePathname();
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
-    const crew = !still && matchMedia("(min-width: 768px) and (pointer: fine)").matches ? makeCrew() : null;
-    if (crew) cleanups.push(crew.destroy);
+    // Smooth wheel scrolling; touch and keyboard stay native.
+    let lenis: Lenis | null = null;
+    if (!still) {
+      lenis = new Lenis({ lerp: 0.1, anchors: true, autoRaf: true, allowNestedScroll: true });
+      cleanups.push(() => lenis?.destroy());
+    }
+    // Holds the page still (wheel, touch and scroll keys) while the landing plays something through.
+    const keys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+    const block = (e: Event) => {
+      if (e instanceof KeyboardEvent && !keys.has(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const opts = { capture: true, passive: false };
+    const hold = (on: boolean) =>
+      ["wheel", "touchmove", "keydown"].forEach((t) => (on ? addEventListener : removeEventListener)(t, block, opts));
+    cleanups.push(() => hold(false));
+    // The landing holds the page still until its greeting has finished fading in.
+    const intro = document.querySelector<HTMLElement>(".landing-in");
+    if (intro && !still && scrollY < 10) {
+      hold(true);
+      const t = window.setTimeout(() => hold(false), 1600);
+      intro.addEventListener("animationend", () => (clearTimeout(t), hold(false)), { once: true });
+      cleanups.push(() => clearTimeout(t));
+    }
+    // Landing: the greeting clears into the hero over a short runway of scroll. Once nudged it plays all the way through
+    // (or back, going up) with the page held still.
+    const wrap = document.querySelector<HTMLElement>("[data-assemble]");
+    const stage = wrap?.querySelector<HTMLElement>("[data-stage]");
+    const landing = wrap?.querySelector<HTMLElement>("[data-landing]");
+    if (!still && wrap && stage && landing) {
+      const NAV = 68; // header height; the stage pins just under it
+      let L = 0;
+      let queued = 0;
+      let lastY = scrollY;
+      let gliding = false;
+      const glide = (to: number) => {
+        gliding = true;
+        hold(true);
+        lenis!.scrollTo(to, { duration: 0.9, easing: easeInOut, force: true, lock: true, onComplete: () => ((gliding = false), hold(false)) });
+      };
+      const tick = () => {
+        queued = 0;
+        const dir = scrollY - lastY;
+        lastY = scrollY;
+        const held = Math.max(0, NAV - wrap.getBoundingClientRect().top);
+        if (lenis && !gliding && held > 1 && held < L - 1 && dir) glide(scrollY + (dir > 0 ? L - held : -held));
+        const l = clamp01(held / L);
+        landing.style.setProperty("--f", easeInOut(l).toFixed(4));
+        landing.style.visibility = l >= 1 ? "hidden" : "";
+        // The hero comes up in the second half, behind the greeting as it clears.
+        const under = clamp01((l - 0.45) / 0.55);
+        for (const c of stage.children) if (c !== landing) (c as HTMLElement).style.opacity = under < 1 ? String(under) : "";
+      };
+      const queue = () => (queued ||= requestAnimationFrame(tick));
+      // A sticky stage only travels inside its parent's content box, so the wrapper grows by height, not padding.
+      const setup = () => {
+        L = innerHeight * 0.6;
+        wrap.style.height = `${stage.offsetHeight + L}px`;
+        tick();
+      };
+      setup();
+      let resizeT = 0;
+      const onResize = () => (clearTimeout(resizeT), (resizeT = window.setTimeout(setup, 150)));
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", onResize);
+      cleanups.push(() => {
+        cancelAnimationFrame(queued);
+        clearTimeout(resizeT);
+        removeEventListener("scroll", queue);
+        removeEventListener("resize", onResize);
+        wrap.style.height = "";
+      });
+    }
 
     // Elements that come into view together are staggered so they don't all land at once; an authored d() delay is kept as
     // the element's own offset. Anything already scrolled past shows at once, so a jump or restored scroll never waits on it.
@@ -102,7 +105,6 @@ export default function Effects() {
           el.style.setProperty("--d", `${delay}ms`);
           el.style.transitionDelay = "";
           el.classList.add("in");
-          if (e.isIntersecting) crew?.build(el, delay);
         });
       },
       { rootMargin: "0px 0px -8% 0px" },
@@ -149,6 +151,49 @@ export default function Effects() {
     );
     document.querySelectorAll("[data-count]").forEach((el) => counter.observe(el));
     cleanups.push(() => (counter.disconnect(), frames.forEach((f) => cancelAnimationFrame(f))));
+
+    // Scroll-scrubbed scenes: each [data-scrub] gets --p from 0 to 1 by its scroll position, and CSS turns that into motion,
+    // so every scene plays forwards on the way down and backwards on the way up.
+    //   (default) enter: 0 as its top meets the bottom of the screen, 1 once it is 40% of the way up (eased)
+    //   leave: 0 at rest, 1 once it has scrolled fully off the top
+    //   pin: progress through a tall section whose stage is sticky; its [data-track] slides sideways by --dist
+    const scrubs = [...document.querySelectorAll<HTMLElement>("[data-scrub]")];
+    if (scrubs.length && !still) {
+      const clamp = (x: number) => Math.min(1, Math.max(0, x));
+      let queued = 0;
+      const tick = () => {
+        queued = 0;
+        const vh = innerHeight;
+        scrubs.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < -vh || r.top > vh * 2) return;
+          const mode = el.dataset.scrub;
+          let p: number;
+          if (mode === "leave") p = clamp(-r.top / r.height);
+          else if (mode === "pin") p = clamp(-r.top / (r.height - vh));
+          else {
+            p = easeOut(clamp((vh - r.top) / (vh * 0.6)));
+          }
+          el.style.setProperty("--p", p.toFixed(4));
+        });
+      };
+      const queue = () => (queued ||= requestAnimationFrame(tick));
+      const measure = () => {
+        scrubs.forEach((el) => {
+          const track = el.querySelector<HTMLElement>("[data-track]");
+          if (track) el.style.setProperty("--dist", `${Math.max(0, track.scrollWidth - innerWidth)}px`);
+        });
+        tick();
+      };
+      measure();
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", measure);
+      cleanups.push(() => {
+        cancelAnimationFrame(queued);
+        removeEventListener("scroll", queue);
+        removeEventListener("resize", measure);
+      });
+    }
 
     // Plain timelines (a case study's build log): the accent line grows with scroll.
     document.querySelectorAll<HTMLElement>("[data-timeline]:not(:has([data-route]))").forEach((tl) => {
@@ -199,11 +244,7 @@ export default function Effects() {
         fill.style.strokeDashoffset = `${total * (1 - p)}`;
         const at = fill.getPointAtLength(total * p);
         if (ship) ship.style.transform = `translate(${at.x - 16}px, ${at.y - 16}px)`;
-        ports.forEach((port, k) => {
-          const was = port.classList.contains("reached");
-          port.classList.toggle("reached", still || stops[k] <= at.y + 8);
-          if (!was && port.classList.contains("reached")) crew?.build(port.querySelector<HTMLElement>(".port-card") ?? port, 75);
-        });
+        ports.forEach((port, k) => port.classList.toggle("reached", still || stops[k] <= at.y + 8));
       };
       const ro = new ResizeObserver(build);
       ro.observe(line);
@@ -337,6 +378,7 @@ export default function Effects() {
         }
         if (axis === "y") return;
         e.preventDefault();
+        e.stopPropagation();
         if (snapped) return;
         if (Math.abs(dx) < 3 && Math.abs(pos - from0) > 0.15) {
           snapped = true;

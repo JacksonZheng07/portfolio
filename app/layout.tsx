@@ -28,7 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Scroll reveals start hidden only when JS runs; without it everything is visible. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "var h=document.documentElement;h.classList.add('js');",
+          }}
+        />
       </head>
       <body className="min-h-dvh">
         <Effects />
