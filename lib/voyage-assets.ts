@@ -374,6 +374,7 @@ export const ink = {
   "train-boston": { "src": "/voyage-v2/train-boston.webp", "w": 765, "h": 509 },
   "train-boston-alt": { "src": "/voyage-v2/train-boston-alt.webp", "w": 832, "h": 466 },
   "train-portrait": { "src": "/voyage-v2/train-portrait.webp", "w": 216, "h": 164 },
+  "trolley": { "src": "/voyage-v2/trolley.webp", "w": 504, "h": 356 },
   "tree": { "src": "/voyage-v2/tree.webp", "w": 144, "h": 150 },
   "walking": { "src": "/voyage-v2/walking.webp", "w": 154, "h": 229 },
   "walking-full": { "src": "/voyage-v2/walking-full.webp", "w": 217, "h": 327 },

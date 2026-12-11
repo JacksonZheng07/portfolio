@@ -117,7 +117,7 @@ export default function Experience() {
           <Mono className="relative text-v-char">The route ahead · two ports plotted</Mono>
           <ol className="relative mt-8 space-y-16 md:space-y-24">
             <Destination flag="Next port · incoming" company="Klaviyo" roleName={role("Klaviyo")} dates="Spring 2027 · Jan — May" place="Boston, MA" className="md:pr-[22%]">
-              <ComicPanel className="border-dashed" label="Looking out at the hills ahead">
+              <ComicPanel dashed label="Looking out at the hills ahead">
                 <ParallaxLayer name="back-view" alt="Jackson seen from behind, looking out over hills toward the horizon" className="w-full" />
               </ComicPanel>
             </Destination>

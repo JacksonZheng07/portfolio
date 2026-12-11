@@ -57,11 +57,11 @@ export default function Campus() {
             </div>
           </aside>
 
-          {around.map((b) => (
+          {around.map((b, i) => (
             <figure key={b.name} className={`relative z-10 ${b.className}`}>
-              <div className="panel">
+              <ComicPanel reveal={i === 1 ? "rise" : i === 2 ? "wipe-l" : "wipe"} className="w-full">
                 <ParallaxLayer name={b.art} alt={`${b.name}, Northeastern University`} className="w-full scale-[1.08]" />
-              </div>
+              </ComicPanel>
               <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em]">{b.name}</figcaption>
             </figure>
           ))}

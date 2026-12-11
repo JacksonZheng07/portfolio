@@ -45,22 +45,42 @@ export function ParallaxLayer({
   );
 }
 
-/** A framed comic panel: thin ink border, art clipped to it. `open` lets art break out of the frame. */
+export type Reveal = "wipe" | "wipe-l" | "rise" | "iris" | "emerge";
+
+/**
+ * A framed comic panel. The ink frame is four edges so Motion can draw it in; `reveal` picks how
+ * the art opens inside it. Without JS the frame is simply drawn and the art shown.
+ */
 export function ComicPanel({
   children,
   className = "",
-  open,
   label,
+  reveal = "wipe",
+  dashed,
 }: {
   children: React.ReactNode;
   className?: string;
-  open?: boolean;
   label?: string;
+  reveal?: Reveal | null;
+  dashed?: boolean;
 }) {
   return (
-    <figure aria-label={label} className={`panel self-start ${open ? "panel-open" : ""} ${className}`}>
+    <figure aria-label={label} data-panel={reveal ?? undefined} className={`panel self-start ${dashed ? "panel-dashed" : ""} ${className}`}>
       {children}
+      {!dashed && <PanelFrame />}
     </figure>
+  );
+}
+
+/** The panel's ink line as four edges, so Motion can draw it round clockwise with plain transforms. */
+export function PanelFrame() {
+  return (
+    <span aria-hidden="true" className="panel-frame">
+      <i data-edge />
+      <i data-edge />
+      <i data-edge />
+      <i data-edge />
+    </span>
   );
 }
 
@@ -77,7 +97,7 @@ export function NarrationBox({
   tag?: string;
 }) {
   return (
-    <div className={`narration ${dark ? "narration-dark" : ""} ${className}`}>
+    <div data-narr className={`narration ${dark ? "narration-dark" : ""} ${className}`}>
       {tag && <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-70">{tag}</p>}
       {children}
     </div>

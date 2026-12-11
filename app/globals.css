@@ -371,17 +371,36 @@ html:has(.voyage) {
   background: var(--color-v-orange);
   scroll-behavior: auto; /* instant anchor jumps keep ScrollTrigger's measurements honest */
 }
+/* Lenis owns the scroll on /story (lenis/dist/lenis.css, the parts we use) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
 /* anchor targets clear the fixed 3rem header */
 .voyage [id] {
   scroll-margin-top: 3.5rem;
 }
-.voyage {
+.voyage,
+.voyage .paper {
   color: var(--color-v-ink);
   /* Paper grain: fractal noise baked into the background, so nothing blends on scroll. */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
     var(--color-v-orange);
 }
+/* Chapter 01 is filmed on a pinned stage where Motion runs it (same query as Motion.tsx);
+   everywhere else, and without JS, it is the stacked comic. */
+.journey-stage {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 560px) {
+  .journey-static { display: none; }
+  .journey-stage { display: block; }
+}
+
 .voyage ::selection {
   background: var(--color-v-ink);
   color: var(--color-v-orange);
@@ -396,16 +415,29 @@ html:has(.voyage) {
 }
 
 @layer components {
-/* A comic panel: thin, sharp ink border; the art inside never rounds. */
+/* A comic panel: the art clipped to a frame; the 2px ink line is PanelFrame's four edges. */
 .panel {
   position: relative;
-  border: 2px solid var(--color-v-ink);
   overflow: hidden;
   background: var(--color-v-orange);
 }
-.panel-open {
-  overflow: visible; /* lets a character break out of the frame */
+.panel-dashed {
+  border: 2px dashed var(--color-v-ink);
 }
+.panel-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.panel-frame > i {
+  position: absolute;
+  background: var(--color-v-ink);
+}
+.panel-frame > i:nth-child(1) { inset: 0 0 auto 0; height: 2px; transform-origin: left; }
+.panel-frame > i:nth-child(2) { inset: 0 0 0 auto; width: 2px; transform-origin: top; }
+.panel-frame > i:nth-child(3) { inset: auto 0 0 0; height: 2px; transform-origin: right; }
+.panel-frame > i:nth-child(4) { inset: 0 auto 0 0; width: 2px; transform-origin: bottom; }
 
 /* Rectangular narration box. */
 .narration {
