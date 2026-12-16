@@ -1,44 +1,107 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Label, Lead, d, wrap } from "@/components/ui";
+import { Arrow, Label, Lead, d, wrap } from "@/components/ui";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Projects" };
 
+const flagship = ["hermit", "pystruct", "l3"].map((s) => projects.find((p) => p.slug === s)!);
+const rest = projects.filter((p) => !flagship.includes(p));
+
 export default function Projects() {
   return (
     <>
-      <header className={`${wrap} pb-10 pt-16 md:pb-14 md:pt-24`}>
+      <header className={`${wrap} pb-12 pt-16 md:pb-16 md:pt-24`}>
         <div data-intro>
-          <Label>Projects</Label>
+          <Label>Work</Label>
         </div>
         <h1
           data-intro
           style={d(80)}
-          className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]"
+          className="mt-6 max-w-4xl text-[clamp(2.75rem,7vw,5.5rem)] font-extrabold leading-[0.95] tracking-[-0.05em]"
         >
-          The <span className="text-accent">logbook</span>.
+          Systems, tools, and things I&apos;ve <span className="text-accent">shipped</span>.
         </h1>
         <p
           data-intro
           style={d(160)}
           className="mt-6 max-w-xl text-lg leading-relaxed text-body md:text-xl"
         >
-          Things I&apos;ve built, each with what I did, how it works, and how it
-          came together.
+          Each one has what I built, how it works, and how it came together. Production work at Dealwire is on the{" "}
+          <Link href="/experience/" className="text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">experience page</Link>.
         </p>
       </header>
 
+      <section aria-labelledby="flagship" className={wrap}>
+        <h2 id="flagship" className="sr-only">Flagship projects</h2>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {flagship.map((p, i) => (
+            <Link
+              key={p.slug}
+              href={`/projects/${p.slug}/`}
+              data-reveal
+              style={d(i * 80)}
+              className="group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-line transition-[translate,box-shadow] duration-300 ease-out-quint hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.35)]"
+            >
+              {p.shot && (
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-soft">
+                  <Image src={p.shot} alt={`${p.name} screenshot`} fill sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 92vw" className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.015]" />
+                </div>
+              )}
+              <div className="flex flex-1 flex-col p-7">
+                <p className="font-mono text-xs uppercase tracking-wider text-body">{p.kind} · {p.year}</p>
+                <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.03em]">{p.name}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-body">{p.tagline}</p>
+                {p.tags[0] && (
+                  <p className="mt-5 text-sm text-body">
+                    <span className="text-xl font-extrabold tracking-[-0.02em] text-accent">{p.tags[0].value}</span> {p.tags[0].label}
+                  </p>
+                )}
+                <span className="mt-auto pt-6 text-[15px] font-semibold text-accent">
+                  Read the case study
+                  <Arrow />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="more" className={`${wrap} pt-20 md:pt-28`}>
+        <h2 id="more" className="text-sm font-bold uppercase tracking-[0.16em] text-body">More projects</h2>
+        <ul className="mt-6 divide-y divide-line border-y border-line">
+          {rest.map((p) => (
+            <li key={p.slug}>
+              <Link href={`/projects/${p.slug}/`} className="group grid gap-1 py-6 md:grid-cols-[12rem_1fr_auto] md:items-baseline md:gap-8">
+                <p className="text-xl font-extrabold tracking-[-0.02em] group-hover:text-accent">{p.name}</p>
+                <p className="text-[15px] leading-relaxed text-body">
+                  <span className="font-mono text-xs uppercase tracking-wider">{p.kind} · {p.year}</span>
+                  <br />
+                  {p.tagline}
+                </p>
+                <span className="text-[15px] font-semibold text-accent">
+                  Details
+                  <Arrow />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className={`${wrap} flex flex-col items-center pt-24 text-center`}>
+        <Label>Explore another way</Label>
+        <p className="mt-3 text-body">Turn the wheel: drag, swipe sideways, or use the arrow keys.</p>
+      </div>
       {/*
         The wheel: the shot sits in a round porthole with a ship's wheel rim, and the project titles ride an arc under it.
-        Drag, swipe sideways, arrow keys or Tab turn it; the active title fills orange over 3.5s as a timer; it loops round with no ends and the wheel
-        turns on by itself until you take the helm. Effects places the titles on the arc.
+        Drag, swipe sideways, arrow keys or Tab turn it; it loops round with no ends. Effects places the titles on the arc.
       */}
       <section
         data-arc
-        aria-label="Projects"
-        className={`${wrap} flex min-h-[calc(100svh-6rem)] flex-col justify-center pb-16 pt-6`}
+        aria-label="Project wheel"
+        className={`${wrap} flex flex-col justify-center pb-16 pt-10`}
       >
         <div>
           <div>

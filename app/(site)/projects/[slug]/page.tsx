@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const sections = [
-  ["1.0", "Overview"],
-  ["2.0", "What I did"],
+  ["1.0", "The problem"],
+  ["2.0", "What I built"],
   ["3.0", "How it works"],
   ["4.0", "Build log"],
 ] as const;
@@ -25,12 +25,12 @@ const anchor = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={anchor(title)} data-reveal className="scroll-mt-24 grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
+    <section id={anchor(title)} data-reveal className="scroll-mt-24 grid gap-6 border-t border-line py-14 lg:grid-cols-[220px_1fr] lg:gap-12">
       <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">
         <span className="mr-3 font-mono tracking-normal text-accent">{n}</span>
         {title}
       </h2>
-      <div>{children}</div>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
@@ -60,7 +60,7 @@ export default async function CaseStudy({ params }: Props) {
       <header className={`scallop-bottom -mt-[68px] bg-ink pt-[68px] text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
         <div className={`${wrap} pt-12 md:pt-16`}>
           <Link href="/projects/" className="group inline-flex items-center text-sm font-semibold text-white/60 hover:text-white">
-            <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>All projects
+            <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>Back to projects
           </Link>
           <div data-intro className="mt-10">
             <Label light>{p.kind} · {p.year}</Label>
@@ -82,12 +82,10 @@ export default async function CaseStudy({ params }: Props) {
                 Source<Chevron />
               </a>
             )}
-            <ul className="flex flex-wrap gap-2 md:ml-4">
-              {p.skills.map((s) => (
-                <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
-              ))}
-            </ul>
           </div>
+          <p data-intro style={d(280)} className="mt-6 font-mono text-xs text-white/60">
+            Built with {p.skills.join(" · ")}
+          </p>
         </div>
       </header>
 
@@ -110,11 +108,11 @@ export default async function CaseStudy({ params }: Props) {
         )}
 
         <div className="mx-auto mt-16 max-w-5xl">
-          <Section n="1.0" title="Overview">
+          <Section n="1.0" title="The problem">
             <p className="text-xl leading-relaxed">{p.overview}</p>
           </Section>
 
-          <Section n="2.0" title="What I did">
+          <Section n="2.0" title="What I built">
             <ol className="grid gap-4">
               {p.contributions.map((c, k) => (
                 <li key={c} className="flex gap-5 text-[17px] leading-relaxed">
