@@ -5,7 +5,7 @@ import { Arrow, Label, Ship, d, shadow, wrap } from "@/components/ui";
 import timeline from "@/content/timeline.json";
 import { projectBySlug } from "@/lib/projects";
 
-export const metadata: Metadata = { title: "My voyage" };
+export const metadata: Metadata = { title: "Experience" };
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const when = (s: string) => (s === "incoming" ? "Incoming" : `${months[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`);
@@ -42,26 +42,6 @@ function Island({ kind }: { kind: string }) {
   );
 }
 
-/** A compass rose that turns slowly. */
-function Compass({ className = "", ...rest }: { className?: string } & React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div aria-hidden="true" className={className} {...rest}>
-      <svg viewBox="0 0 200 200" className="spin-slow size-full">
-        <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="2" />
-        <circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" strokeOpacity=".15" strokeDasharray="2 6" strokeWidth="2" />
-        {Array.from({ length: 36 }, (_, k) => (
-          <line key={k} x1="100" y1="6" x2="100" y2={k % 9 === 0 ? 20 : 12} stroke="currentColor" strokeOpacity=".35" strokeWidth="2" transform={`rotate(${k * 10} 100 100)`} />
-        ))}
-        <path d="M100 26 112 100 100 174 88 100z" fill="currentColor" />
-        <path d="M100 26 112 100H88z" fill="var(--color-accent)" />
-        <path d="M26 100 100 90 174 100 100 110z" fill="currentColor" fillOpacity=".25" />
-        <circle cx="100" cy="100" r="6" fill="var(--color-paper)" stroke="currentColor" strokeWidth="3" />
-        <text x="100" y="46" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--color-paper)">N</text>
-      </svg>
-    </div>
-  );
-}
-
 const wins = [
   "Cleared 16,500+ Gmail sync failures and a 176-day backlog",
   "One data model for 200K+ property records, 40× faster lookups",
@@ -72,16 +52,16 @@ const wins = [
 export default function Experience() {
   return (
     <>
-      <header className={`${wrap} grid items-center gap-10 pb-6 pt-14 md:grid-cols-[1fr_auto] md:pt-20`}>
+      <header className={`${wrap} pb-6 pt-14 md:pt-20`}>
         <div>
           <div data-intro>
-            <Label>My voyage</Label>
+            <Label>The voyage so far</Label>
           </div>
-          <h1 data-intro style={d(80)} className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.05em]">
-            Ports of <span className="text-accent">call</span>.
+          <h1 data-intro style={d(80)} className="mt-6 text-[clamp(3rem,8vw,6.5rem)] font-extrabold leading-[0.9] tracking-[-0.05em]">
+            Experience<span className="text-accent">.</span>
           </h1>
           <p data-intro style={d(160)} className="mt-5 max-w-xl text-lg leading-relaxed text-body">
-            The voyage so far: where I&apos;ve worked, what I&apos;ve built, and where I&apos;m sailing next.
+            Backend and infrastructure engineering at Dealwire now, Klaviyo and IBM next. Below: where I&apos;ve worked, what I&apos;ve built, and the awards along the way.
           </p>
           {/* Education, as the home port the route starts from */}
           <div data-intro style={d(240)} className="mt-8 inline-flex items-center gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-line">
@@ -93,12 +73,47 @@ export default function Experience() {
             </div>
           </div>
         </div>
-        <Compass data-intro style={d(300)} className="hidden size-56 text-ink md:block lg:size-64" />
       </header>
+
+      {/* The current role first: what a recruiter scans for. */}
+      <section aria-labelledby="now" className={`${wrap} pt-10`}>
+        <div className="lamp grid items-center gap-14 rounded-3xl bg-ink px-6 py-12 text-white md:grid-cols-12 md:px-12 md:py-14">
+          <div data-reveal className="md:col-span-5">
+            <Label light>Now · Dealwire · since May 2026</Label>
+            <h2 id="now" className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] md:text-5xl">
+              Backend for a <span className="text-accent">real-estate</span> platform.
+            </h2>
+            <ul className="mt-8 flex flex-col gap-3">
+              {wins.map((w) => (
+                <li key={w} className="flex gap-3 text-[15px] leading-relaxed text-white/80">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-1 size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m3.5 8.5 3 3 6-7" />
+                  </svg>
+                  {w}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div data-reveal style={d(120)} className="min-w-0 md:col-span-7">
+            <div className={`overflow-hidden rounded-xl bg-white ${shadow}`}>
+              <div className="flex items-center gap-1.5 border-b border-black/5 bg-[#f1f1ef] px-4 py-2.5" aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="size-2.5 rounded-full bg-black/15" />
+                ))}
+                <span className="ml-3 font-mono text-[11px] text-body">sync pipeline · live data flow</span>
+              </div>
+              <div className="overflow-x-auto">
+                <PipelineDiagram />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* The voyage: a sea lane with an island per stop. The ship sails down it as you scroll; each island rises and its card
           slides in when the ship arrives. Desktop alternates cards either side of a centred lane; phones keep the lane on the left. */}
-      <section className={`${wrap} overflow-x-clip pb-28 pt-12`}>
+      <section aria-labelledby="route" className={`${wrap} overflow-x-clip pb-28 pt-20`}>
+        <h2 id="route" className="mb-10 text-sm font-bold uppercase tracking-[0.16em] text-body">Timeline</h2>
         <ol data-timeline className="relative">
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
             <path data-route fill="none" stroke="var(--color-line)" strokeWidth="2" strokeDasharray="8 8" />
@@ -147,40 +162,6 @@ export default function Experience() {
         </ol>
       </section>
 
-      {/* Closing look at the current role's system. */}
-      <section className="scallop-top bg-ink text-white">
-        <div className={`${wrap} grid items-center gap-14 py-20 md:grid-cols-12 md:py-24`}>
-          <div data-reveal className="md:col-span-5">
-            <Label light>Now · Dealwire</Label>
-            <h2 className="mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.04em] md:text-5xl">
-              Backend for a <span className="text-accent">real-estate</span> platform.
-            </h2>
-            <ul className="mt-8 flex flex-col gap-3">
-              {wins.map((w) => (
-                <li key={w} className="flex gap-3 text-[15px] leading-relaxed text-white/80">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-1 size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m3.5 8.5 3 3 6-7" />
-                  </svg>
-                  {w}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div data-reveal style={d(120)} className="min-w-0 md:col-span-7">
-            <div className={`overflow-hidden rounded-xl bg-white ${shadow}`}>
-              <div className="flex items-center gap-1.5 border-b border-black/5 bg-[#f1f1ef] px-4 py-2.5" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="size-2.5 rounded-full bg-black/15" />
-                ))}
-                <span className="ml-3 font-mono text-[11px] text-body">sync pipeline · live data flow</span>
-              </div>
-              <div className="overflow-x-auto">
-                <PipelineDiagram />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
     </>
   );
