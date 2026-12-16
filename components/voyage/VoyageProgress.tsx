@@ -35,6 +35,7 @@ export default function VoyageProgress() {
               </a>
             ))}
           </nav>
+          <Link href="/projects/" className="hidden items-center border border-v-ink px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] hover:bg-v-ink hover:text-v-off lg:inline-flex">View work</Link>
         </div>
       </header>
 

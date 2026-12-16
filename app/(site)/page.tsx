@@ -1,195 +1,85 @@
 import Image from "next/image";
 import Link from "next/link";
-import PipelineDiagram from "@/components/PipelineDiagram";
-import { Arrow, Label, Screen, Sea, d, outline, primary, wrap } from "@/components/ui";
-import { cases } from "@/lib/cases";
+import { Arrow } from "@/components/ui";
 import { projectBySlug } from "@/lib/projects";
 import { site } from "@/lib/site";
+import "./home-redesign.css";
 
-const dealwire = cases.find((c) => c.slug === "dealwire")!;
-const featured = ["pystruct", "hermit"].map((s) => projectBySlug(s)!);
+const hermit = projectBySlug("hermit")!;
+const pystruct = projectBySlug("pystruct")!;
 
-const roles = [
-  { when: "Now · since May 2026", org: "Dealwire", role: "Software Engineering Intern", note: "Gmail sync, the property data layer and a 200+ tool MCP server, in production." },
-  { when: "Incoming", org: "Klaviyo", role: "Software Engineering Co-op" },
-  { when: "Incoming · Summer 2027", org: "IBM", role: "AI Software Engineer Intern · IBM Z Atlas, Poughkeepsie" },
+const metrics = [
+  { value: "40×", title: "FASTER LOOKUPS", detail: "Property-data layer" },
+  { value: "176", title: "DAY BACKLOG CLEARED", detail: "16,500+ Gmail sync failures" },
+  { value: "40s", title: "CI RUNTIME", detail: "Down from 10 minutes" },
+];
+
+const journey = [
+  { step: "01", status: "NOW", company: "Dealwire", title: "Software Engineering Intern", location: "Since May 2026 · Backend & infrastructure" },
+  { step: "02", status: "INCOMING · SPRING 2027", company: "Klaviyo", title: "Software Engineering Co-op", location: "Boston, Massachusetts" },
+  { step: "03", status: "INCOMING · SUMMER 2027", company: "IBM", title: "AI Software Engineer Intern", location: "IBM Z Atlas · Poughkeepsie, New York" },
 ];
 
 export default function Home() {
   return (
-    <>
-      <section className="relative overflow-hidden">
-        <canvas data-waves="ink" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full [mask-image:linear-gradient(to_bottom,transparent_15%,#000_75%)]" />
-        <div className={`${wrap} relative grid items-center gap-10 pb-4 pt-10 md:grid-cols-[1.15fr_1fr] md:pt-16`}>
-          <div>
-            <div data-intro>
-              <Label>Software engineer · {site.location}</Label>
-            </div>
-            <h1 data-intro style={d(80)} className="mt-6 text-[clamp(3.25rem,8vw,7rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">
-              Jackson<br />Zheng<span className="text-accent">.</span>
-            </h1>
-            <p data-intro style={d(160)} className="mt-7 max-w-[32rem] text-xl leading-snug text-ink md:text-2xl">
-              I build reliable backends, developer tools, and systems that <span className="font-serif italic">hold up in production</span>.
-            </p>
-            <p data-intro style={d(200)} className="mt-4 max-w-[32rem] leading-relaxed text-body md:text-lg">
-              Computer Science at Northeastern. Engineering data and infrastructure at Dealwire; incoming at Klaviyo and IBM.
-            </p>
-            <div data-intro style={d(240)} className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href="/projects/" className={primary}>
-                View my work
-                <Arrow />
-              </Link>
-              <Link href="/story/" className={`${outline} ring-ink/20 hover:ring-ink`}>
-                Explore my story
-                <Arrow />
-              </Link>
-            </div>
+    <div className="pro-home">
+      <section className="pro-hero pro-width" aria-labelledby="pro-title">
+        <div className="pro-hero-copy">
+          <div className="pro-eyebrow"><span className="pro-eyebrow-line" /> JACKSON ZHENG <span className="pro-eyebrow-divider">/</span> SOFTWARE ENGINEER</div>
+          <h1 id="pro-title">Building the<br/><span className="pro-title-serif">systems</span><br/>behind it all<span className="pro-period">.</span></h1>
+          <p className="pro-hero-lead">I make backend systems faster, more reliable, and easier to build on.</p>
+          <p className="pro-hero-support">Computer Science at Northeastern. Currently engineering production infrastructure at Dealwire, with Klaviyo and IBM ahead.</p>
+          <div className="pro-actions">
+            <Link className="pro-button pro-button-primary" href="#selected-work">Explore the work <Arrow /></Link>
+            <Link className="pro-button pro-button-secondary" href="/story/">The story behind it <Arrow /></Link>
           </div>
-
-          <figure data-intro style={d(300)} className="relative">
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/5">
-              <Image
-                src="/shots/helm.webp"
-                alt="The wooden ship's wheel of the Coast Guard Cutter Eagle, under full sail against a blue sky"
-                fill
-                priority
-                sizes="(min-width: 768px) 45vw, 100vw"
-                className="object-cover object-[49%_62%]"
-              />
-            </div>
-            <figcaption className="mt-3 text-right font-mono text-[11px] text-body">
-              USCG Eagle · photo by PO2 Walter Shinn, U.S. Coast Guard (public domain)
-            </figcaption>
-          </figure>
+          <div className="pro-hero-meta"><span className="pro-meta-dot" /> AVAILABLE TO CONNECT <span className="pro-meta-slash">/</span> BOSTON, MA</div>
         </div>
-        <Sea />
+        <div className="pro-hero-visual" role="img" aria-label="Abstract illustration of a connected backend system">
+          <div className="pro-visual-top"><span>FIELD NOTES / 001</span><span>BACKEND ENGINEERING</span></div>
+          <div className="pro-visual-ring pro-ring-one"/><div className="pro-visual-ring pro-ring-two"/>
+          <div className="pro-visual-compass"><span>N</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L60 45 95 50 60 55 50 95 40 55 5 50 40 45Z" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M50 14 50 86M14 50H86" stroke="currentColor" strokeWidth=".8" opacity=".3"/></svg></div>
+          <div className="pro-signal"><span className="pro-signal-kicker">ONE SYSTEM, MANY MOVING PARTS</span><strong>Make it work.<br/><em>Make it last.</em></strong><span className="pro-signal-index">01 — 03</span></div>
+          <div className="pro-node pro-node-a"><span>01</span> INGEST</div><div className="pro-node pro-node-b"><span>02</span> PROCESS</div><div className="pro-node pro-node-c"><span>03</span> SERVE</div>
+          <svg className="pro-network" viewBox="0 0 600 500" fill="none" aria-hidden="true"><path d="M90 320 C160 260 200 350 290 280 S425 235 510 320" stroke="#ff6a32" strokeWidth="2" strokeDasharray="5 9"/><circle cx="90" cy="320" r="5" fill="#ff6a32"/><circle cx="290" cy="280" r="5" fill="#ff6a32"/><circle cx="510" cy="320" r="5" fill="#ff6a32"/></svg>
+          <div className="pro-visual-bottom"><span>40× faster lookups</span><span>NEW YORK — BOSTON</span></div>
+        </div>
       </section>
 
-      <section aria-labelledby="work-title" className={`${wrap} py-20 md:py-28`}>
-        <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <Label n="01">Selected work</Label>
-            <h2 id="work-title" className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] md:text-6xl">
-              Systems, tools, and things I&apos;ve <span className="text-accent">shipped</span>.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-body">Production work and deep side projects, with the numbers and decisions behind them.</p>
-          </div>
-          <Link href="/projects/" className="group text-[15px] font-semibold hover:text-accent">
-            All projects
-            <Arrow />
+      <section className="pro-credibility" aria-label="Engineering outcomes"><div className="pro-width pro-credibility-inner">
+        <p className="pro-credibility-heading">PROOF IN THE<br/>PRODUCTION DETAILS.</p>
+        {metrics.map((m) => <div className="pro-stat" key={m.title}><strong>{m.value}</strong><span>{m.title}</span><small>{m.detail}</small></div>)}
+      </div></section>
+
+      <section id="selected-work" className="pro-section pro-width" aria-labelledby="work-title">
+        <header className="pro-section-header"><div><p className="pro-kicker"><span>01</span> / SELECTED WORK</p><h2 id="work-title">Engineering, <em>in practice.</em></h2></div><div className="pro-section-aside"><p>Projects with real decisions, technical depth, and measurable outcomes. Start here if you only have a minute.</p><Link href="/projects/">All projects <Arrow /></Link></div></header>
+        <div className="pro-work-layout">
+          <Link href="/experience/" className="pro-project pro-project-primary" aria-label="Read about Dealwire production engineering experience">
+            <div className="pro-project-image pro-data-system">
+              <div className="pro-system-label">PLATFORM / DATA OPERATIONS</div>
+              <div className="pro-diagram"><div><b>01</b><span>SYNC</span><small>Gmail & records</small></div><i/><div><b>02</b><span>TRANSFORM</span><small>Canonical model</small></div><i/><div><b>03</b><span>SERVE</span><small>Redis & APIs</small></div></div>
+              <div className="pro-data-caption">RELIABILITY / SPEED / OPERABILITY</div>
+            </div>
+            <div className="pro-project-details"><div className="pro-project-line"><span>FEATURED / PRODUCTION ENGINEERING</span><span className="pro-project-arrow">↗</span></div><h3>Dealwire<span className="pro-period">.</span></h3><p>Improving the pipelines and infrastructure behind a commercial real-estate platform.</p><div className="pro-project-pills"><span>40× faster lookups</span><span>16,500+ sync failures resolved</span><span>10m → 40s CI</span></div></div>
           </Link>
-        </div>
-
-        <Link href="/experience/" data-reveal className="lamp group mt-12 block overflow-hidden rounded-3xl bg-ink p-8 text-white transition-transform duration-300 ease-out-quint hover:-translate-y-1 md:p-10">
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-white/60">Production · {dealwire.kind} · {dealwire.year}</p>
-              <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em] md:text-4xl">Dealwire</h3>
-              <p className="mt-3 max-w-md leading-relaxed text-white/75">{dealwire.summary}</p>
-            </div>
-            <dl className="grid grid-cols-2 content-end gap-x-6 gap-y-5">
-              {dealwire.tags.map((t) => (
-                <div key={t.label} className="flex flex-col-reverse">
-                  <dt className="mt-1 text-sm text-white/60">{t.label}</dt>
-                  <dd className="text-2xl font-extrabold tracking-[-0.03em] text-accent md:text-3xl">{t.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          {/* Dealwire is private: a sketch of the system stands in for a product screenshot. Too wide to read on phones. */}
-          <div className="mt-10 hidden md:block">
-            <div className="overflow-hidden rounded-xl bg-white">
-              <PipelineDiagram />
-            </div>
-            <p className="mt-3 font-mono text-[11px] text-white/50">System sketch drawn from the work described; the product is private.</p>
-          </div>
-          <span className="mt-8 inline-block text-[15px] font-semibold text-accent">
-            See the experience
-            <Arrow />
-          </span>
-        </Link>
-
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {featured.map((p, i) => (
-            <Link
-              key={p.slug}
-              href={`/projects/${p.slug}/`}
-              data-reveal
-              style={d(i * 100)}
-              className="group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-line transition-[translate,box-shadow] duration-300 ease-out-quint hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.35)]"
-            >
-              <div className="bg-soft px-6 pt-6 md:px-8 md:pt-8">
-                {p.shot && <Screen src={p.shot} alt={`${p.name} screenshot`} h={p.slug === "pystruct" ? 1116 : 1000} loading="lazy" className="-mb-px rounded-b-none transition-transform duration-300 group-hover:scale-[1.015]" />}
-              </div>
-              <div className="flex flex-1 flex-col p-8">
-                <p className="font-mono text-xs uppercase tracking-wider text-body">{p.kind} · {p.year}</p>
-                <h3 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">{p.name}</h3>
-                <p className="mt-3 leading-relaxed text-body">{p.tagline}</p>
-                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4">
-                  {p.tags.slice(0, 2).map((t) => (
-                    <div key={t.label} className="flex flex-col-reverse">
-                      <dt className="mt-1 text-sm text-body">{t.label}</dt>
-                      <dd className="text-2xl font-extrabold tracking-[-0.03em] text-accent">{t.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <span className="mt-auto pt-7 text-[15px] font-semibold text-accent">
-                  Read the case study
-                  <Arrow />
-                </span>
-              </div>
+          <div className="pro-project-stack">
+            <Link className="pro-project pro-project-secondary" href={`/projects/${pystruct.slug}/`}>
+              <div className="pro-project-screen"><Image src={pystruct.shot ?? "/shots/pystruct.webp"} alt="Screenshot of the PyStruct browser IDE" width={1050} height={700} sizes="(min-width: 900px) 42vw, 90vw"/></div>
+              <div className="pro-small-project-copy"><div><p>LANGUAGE SYSTEMS / TESTING</p><h3>PyStruct <span>↗</span></h3><small>An interpreter and visual IDE, tested with 49,000+ randomized assertions.</small></div></div>
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="exp-title" className={`${wrap} pb-20 md:pb-28`}>
-        <div data-reveal className="grid gap-10 border-t border-line pt-12 md:grid-cols-[1fr_1.6fr]">
-          <div>
-            <Label n="02">Experience</Label>
-            <h2 id="exp-title" className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] md:text-5xl">Where I&apos;m working.</h2>
-            <Link href="/experience/" className="group mt-6 inline-block text-[15px] font-semibold hover:text-accent">
-              Full experience
-              <Arrow />
+            <Link className="pro-project pro-project-secondary" href={`/projects/${hermit.slug}/`}>
+              <div className="pro-project-screen pro-project-screen-light"><Image src={hermit.shot ?? "/shots/hermit.webp"} alt="Screenshot of the Hermit product" width={1050} height={700} sizes="(min-width: 900px) 42vw, 90vw"/></div>
+              <div className="pro-small-project-copy"><div><p>SEARCH / FULL-STACK PRODUCT</p><h3>Hermit <span>↗</span></h3><small>Matching commercial spaces through multiple sources of evidence.</small></div></div>
             </Link>
           </div>
-          <ul className="divide-y divide-line border-y border-line">
-            {roles.map((r) => (
-              <li key={r.org} className="grid gap-1 py-6 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                <p className={`font-mono text-xs uppercase tracking-wider ${r.note ? "text-accent" : "text-body"}`}>{r.when}</p>
-                <div>
-                  <p className="text-xl font-extrabold tracking-[-0.02em]">{r.org}</p>
-                  <p className="text-body">{r.role}</p>
-                  {r.note && <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink">{r.note}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
-      <section aria-labelledby="story-title" className={wrap}>
-        <Link href="/story/" data-reveal className="group relative block overflow-hidden rounded-3xl bg-ink text-white">
-          <Image
-            src="/redesign/nyc-boston-panorama.webp"
-            alt=""
-            width={1672}
-            height={941}
-            sizes="(min-width: 1200px) 1152px, 100vw"
-            className="h-[22rem] w-full object-cover object-[50%_70%] transition-transform duration-500 ease-out-quint group-hover:scale-[1.015] md:h-[26rem]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(17_17_17/0.92),rgb(17_17_17/0.55)_55%,transparent)]" />
-          <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-12">
-            <p className="font-mono text-xs uppercase tracking-wider text-white/70">03 · The long way around</p>
-            <h2 id="story-title" className="mt-3 max-w-md text-4xl font-extrabold leading-[1] tracking-[-0.04em] md:text-5xl">From the Lower East Side to Boston.</h2>
-            <p className="mt-3 max-w-md text-white/80">The same story, told as an illustrated comic.</p>
-            <span className="mt-6 text-[15px] font-semibold text-accent">
-              Explore my story
-              <Arrow />
-            </span>
-          </div>
-        </Link>
-      </section>
-    </>
+      <section className="pro-journey" aria-labelledby="journey-title"><div className="pro-width pro-journey-layout"><div><p className="pro-kicker"><span>02</span> / THE ROUTE</p><h2 id="journey-title">Where I&apos;ve been.<br/><em>Where I&apos;m going.</em></h2><p>Each stop is a new set of engineering problems to solve. The work comes before the title.</p><Link href="/experience/" className="pro-text-link">Explore my experience <Arrow /></Link></div><ol className="pro-journey-list">{journey.map((item) => <li key={item.step}><span className="pro-journey-number">{item.step}</span><div><span className="pro-journey-status">{item.status}</span><h3>{item.company}</h3><p>{item.title} <span>· {item.location}</span></p></div></li>)}</ol></div></section>
+
+      <section className="pro-story-entry pro-width" aria-labelledby="story-title"><div className="pro-story-shell"><div className="pro-story-image"><Image src="/redesign/story/nyc-boston-panorama.webp" alt="Ink illustration of a journey from New York to Boston" width={1648} height={920} sizes="(min-width: 900px) 50vw, 100vw" /></div><div className="pro-story-copy"><p className="pro-kicker"><span>03</span> / THE OTHER SIDE</p><h2 id="story-title">Not everything<br/>fits on a <em>résumé.</em></h2><p>A different experience lives behind this door. From the Lower East Side to Boston, the story of how I got here—told as an illustrated, scroll-driven voyage.</p><Link href="/story/" className="pro-story-button">Enter the story <span>↗</span></Link><span className="pro-story-caption">THE FULL GRAPHIC NOVEL · A DIFFERENT WORLD</span></div></div></section>
+
+      <section className="pro-outro pro-width" aria-labelledby="outro-title"><p className="pro-kicker"><span>04</span> / KEEP IN TOUCH</p><div className="pro-outro-row"><h2 id="outro-title">Have something<br/><em>hard to build?</em></h2><div><p>I&apos;m most interested in infrastructure, systems, and problems where the details matter.</p><a className="pro-button pro-button-primary" href={`mailto:${site.email}`}>Let&apos;s talk <Arrow /></a></div></div></section>
+    </div>
   );
 }
