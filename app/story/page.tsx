@@ -3,7 +3,8 @@ import Campus from "@/components/voyage/Campus";
 import { CaptainsLog, Epilogue } from "@/components/voyage/Closing";
 import Experience from "@/components/voyage/Experience";
 import Motion from "@/components/voyage/Motion";
-import { NewYork, Prologue, Transit } from "@/components/voyage/Opening";
+import Journey from "@/components/voyage/Journey";
+import { Prologue } from "@/components/voyage/Opening";
 import VoyageProgress from "@/components/voyage/VoyageProgress";
 import { SITE_URL, site } from "@/lib/site";
 
@@ -35,8 +36,7 @@ export default function Home() {
       <VoyageProgress />
       <main className="relative">
         <Prologue />
-        <NewYork />
-        <Transit />
+        <Journey />
         <Campus />
         <Experience />
         <CaptainsLog />

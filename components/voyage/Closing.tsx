@@ -1,6 +1,6 @@
 import timeline from "@/content/timeline.json";
 import { site } from "@/lib/site";
-import { ChapterHeading, ComicPanel, Mono, ParallaxLayer, Sun } from "./comic";
+import { ChapterMark, ComicPanel, Mono, ParallaxLayer, Sun } from "./comic";
 
 // Reflections, each drawn from the work it came out of; nothing here is a claim the projects don't back.
 const entries = [
@@ -20,32 +20,35 @@ const current = timeline.academic.find((t) => "current" in t && t.current);
 /** Chapter 05: a two-page journal spread. */
 export function CaptainsLog() {
   return (
-    <section id="log" data-chapter="04" aria-labelledby="log-title" className="relative">
-      <ChapterHeading id="log-title" n="04" title="The captain's log" kicker="Notes from between the ports." />
-      <div className="mx-auto max-w-[1400px] px-4 py-20 md:px-10 md:py-28">
-        <div className="relative grid border-2 border-v-ink md:grid-cols-2">
+    <section id="log" data-chapter="04" aria-labelledby="log-title" className="relative pt-28 md:pt-40">
+      <div className="mx-auto w-full max-w-[1320px] px-5 md:px-10">
+        <ChapterMark n="04" id="log-title" title="The captain's log" kicker="Notes from between the ports." />
+        <div className="relative mt-10 grid border-2 border-v-ink md:mt-14 md:grid-cols-2">
           <span aria-hidden="true" className="absolute inset-y-0 left-1/2 hidden w-0.5 bg-v-ink md:block" />
           {/* left page */}
           <div className="ruled relative p-6 md:p-10">
             <Mono className="text-v-char">Log · {current?.term ?? "Now"}</Mono>
             <ol className="mt-6 space-y-9">
               {entries.map((e, i) => (
-                <li key={e.title} data-enter={i % 2 ? "right" : "left"} className={i % 2 ? "md:pl-10" : ""}>
+                <li key={e.title} className={i % 2 ? "md:pl-10" : ""}>
                   <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-v-char">{e.when}</p>
                   <h3 className="mt-1 font-hand text-4xl font-bold leading-none">{e.title}</h3>
                   <p className="mt-2 max-w-md text-[15px] leading-relaxed">{e.body}</p>
                 </li>
               ))}
             </ol>
-            <ParallaxLayer name="quill" speed={-0.08} className="absolute -left-4 bottom-6 hidden w-12 -rotate-12 md:block" />
           </div>
 
           {/* right page */}
           <div className="ruled relative border-t-2 border-v-ink p-6 md:border-t-0 md:p-10">
-            <ComicPanel label="Resting on a ridge, looking out over the mountains">
-              <ParallaxLayer name="pj-mountains" alt="The traveller resting on a ridge, looking out over mountains" className="w-full" />
-            </ComicPanel>
-            <ParallaxLayer name="portrait-looking-up" speed={-0.15} alt="The traveller looking up at the sky" className="ml-auto mt-6 w-40 md:w-48" />
+            <div className="grid grid-cols-2 gap-4">
+              <ComicPanel label="Thinking it through">
+                <ParallaxLayer name="portrait-thinking" alt="Jackson, chin on hand, thinking" className="w-full" />
+              </ComicPanel>
+              <ComicPanel className="mt-8" label="Laughing">
+                <ParallaxLayer name="portrait-smile" alt="Jackson laughing" className="w-full" />
+              </ComicPanel>
+            </div>
 
             <div className="mt-8">
               <Mono className="text-v-char">Hackathon tally</Mono>
@@ -70,7 +73,6 @@ export function CaptainsLog() {
                 </div>
               </div>
             )}
-            <ParallaxLayer name="postage-stamp" className="absolute -right-5 -top-6 w-16 rotate-6 md:w-20" />
           </div>
         </div>
       </div>
@@ -86,38 +88,33 @@ export function Epilogue() {
     { label: "Email", href: `mailto:${site.email}`, hint: site.email },
   ];
   return (
-    <section id="contact" data-chapter="05" aria-labelledby="contact-title" className="relative mt-8">
-      {/* a tall runway with a sticky stage: the ship crosses the horizon as you scroll */}
-      <div data-scene="epilogue" className="relative h-[220vh]">
-      <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
-        <div data-e="sun" className="absolute left-1/2 top-[27%] w-[min(64vw,620px)] -translate-x-1/2">
+    <section id="contact" data-chapter="05" aria-labelledby="contact-title" className="relative overflow-hidden pt-28 md:pt-40">
+      <div className="relative z-10 px-5 text-center">
+        <Mono className="text-v-char">Epilogue · Beyond the horizon</Mono>
+        <h2 id="contact-title" className="mt-3 font-display text-[clamp(3.5rem,10vw,9.5rem)] uppercase leading-[0.82]">
+          The voyage
+          <br />
+          continues.
+        </h2>
+      </div>
+
+      {/* the closing scene: the sun on the horizon and a ship heading for it */}
+      <div aria-hidden="true" className="relative -mt-4 h-[clamp(260px,42vw,520px)]">
+        <div data-speed="16" className="absolute bottom-[34%] left-1/2 w-[min(70vw,600px)] -translate-x-1/2">
           <Sun />
         </div>
-        <ParallaxLayer name="cloud-bank" drift={6} className="absolute -left-[4%] top-[44%] w-[30vw] max-w-[420px]" />
-        <ParallaxLayer name="thin-clouds" drift={-8} className="absolute -right-[2%] top-[40%] w-[28vw] max-w-[380px]" />
-        <ParallaxLayer name="birds" drift={10} className="absolute right-[18%] top-[36%] w-[14vw] max-w-[180px]" />
-        <ParallaxLayer name="lighthouse-coast" className="absolute bottom-[30%] left-0 w-[44vw] max-w-[620px] opacity-80" />
-        <ParallaxLayer name="island-city" className="absolute bottom-[30%] right-[3%] w-[22vw] max-w-[300px] opacity-70" />
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-[30%] h-0.5 bg-v-ink" />
-        <div className="absolute inset-x-[4%] bottom-[12%] h-0">
-          <div data-ship className="absolute bottom-0 left-0 w-[40vw] max-w-[280px] md:w-[18vw]">
-            <ParallaxLayer name="sailing-ship" alt="The traveller's ship under full sail, heading for the horizon" className="w-full" />
-          </div>
+        <ParallaxLayer name="clouds" speed={-14} className="absolute left-[6%] top-[22%] w-[min(28vw,320px)] opacity-80" />
+        <ParallaxLayer name="lighthouse-coast" className="absolute bottom-[34%] left-0 w-[min(40vw,560px)] opacity-80" />
+        <ParallaxLayer name="boston-skyline" className="absolute bottom-[34%] right-[3%] w-[min(26vw,300px)] opacity-70" />
+        <span className="absolute inset-x-0 bottom-[34%] h-0.5 bg-v-ink" />
+        <div data-drift="70" className="absolute bottom-[12%] left-[14%] w-[min(34vw,240px)]">
+          <ParallaxLayer name="sailing-ship" className="w-full" />
         </div>
-        <ParallaxLayer name="water-ripples" className="absolute bottom-[20%] left-[40%] w-[40vw] max-w-[540px]" />
-        <div aria-hidden="true" className="absolute inset-x-0 -bottom-2 flex">
+        <div className="absolute inset-x-0 -bottom-2 flex">
           <ParallaxLayer name="wave" className="w-1/3 min-w-[260px]" />
           <ParallaxLayer name="wave" className="w-1/3 min-w-[260px] -scale-x-100" />
           <ParallaxLayer name="wave" className="w-1/3 min-w-[260px]" />
         </div>
-
-        <div data-e="title" className="absolute inset-x-0 top-[8%] z-10 px-5 text-center">
-          <Mono className="text-v-char">Epilogue · Beyond the horizon</Mono>
-          <h2 id="contact-title" className="mt-3 font-display text-[clamp(3.5rem,10.5vw,10rem)] uppercase leading-[0.82]">
-            The voyage<br />continues.
-          </h2>
-        </div>
-      </div>
       </div>
 
         <footer className="relative border-t-2 border-v-ink bg-v-ink text-v-off">
