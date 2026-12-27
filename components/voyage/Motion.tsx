@@ -177,8 +177,8 @@ function prologue(root: HTMLElement) {
 /**
  * Chapter 01 as one camera move, scrubbed by scroll (positions are in story beats, ~0.6 screens each):
  *  0    New York: the camera tracks along the street; lamps sweep past, the close-up opens out of the street
- *  2.1  a northbound train pulls in across the street and stops on window 4
- *  4.4  the camera pushes into that window; the train pulls out and New York slides away behind it
+ *  2.1  a northbound train pulls in and stops on window 4; each photo collapses into a window of its own
+ *  4.4  the camera pushes into that window, and New York slides out of it
  *  5.1  Boston passes outside the glass; the tracks appear over the carriage wall
  *  7.2  the window opens out into the full riverbank; the arrival panel irises in
  *  8.9  a Green Line trolley crosses the frame and Northeastern is revealed behind it
@@ -210,9 +210,38 @@ function journey(root: HTMLElement) {
     .fromTo(narr(panel), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.35 }, 0.62);
   drawFrame(enter, frameOf(panel), 0.05, 0.75);
 
+  // Photo -> window: each shrinks, crops to the glass and follows the moving train until it lands,
+  // when the copy inside the window takes over. `at` is scrubbed by the timeline.
+  const flights = ([["n-panel", 3], ["n-bridge", 4], ["n-close", 5]] as const).map(([name, win]) => {
+    const home = j(name);
+    return { home, el: home.firstElementChild as HTMLElement, win, glass: stage.querySelector<HTMLElement>(`[data-window="${win}"]`)!, at: 0 };
+  });
+  const fly = () => {
+    const rects = flights.map((f) => [f.home.getBoundingClientRect(), f.glass.getBoundingClientRect()] as const);
+    flights.forEach(({ el, glass, at }, i) => {
+      const [a, b] = rects[i];
+      const landed = at >= 1;
+      glass.style.visibility = landed ? "visible" : "hidden";
+      el.style.visibility = landed ? "hidden" : "";
+      if (at <= 0 || landed) {
+        el.style.transform = el.style.clipPath = el.style.background = "";
+        el.style.removeProperty("--edge");
+        return;
+      }
+      const cover = Math.max(b.width / a.width, b.height / a.height), scale = 1 + (cover - 1) * at;
+      const x = (b.left + b.width / 2 - a.left - a.width / 2) * at, y = (b.top + b.height / 2 - a.top - a.height / 2) * at;
+      const cx = ((a.width - b.width / cover) / 2) * at, cy = ((a.height - b.height / cover) / 2) * at;
+      el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      el.style.clipPath = `inset(${cy}px ${cx}px round ${((0.11 * b.width) / cover) * at}px)`;
+      el.style.background = `rgb(255 123 38 / ${Math.min(1, at * 25)})`;
+      el.style.setProperty("--edge", String(at));
+    });
+  };
+
   const tl = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: stage, start: "top top", end: () => `+=${innerHeight * 7.2}`, pin: true, scrub: true, refreshPriority: 1, invalidateOnRefresh: true },
+    onUpdate: fly,
+    scrollTrigger: { onRefresh: fly, trigger: stage, start: "top top", end: () => `+=${innerHeight * 7.2}`, pin: true, scrub: true, refreshPriority: 1, invalidateOnRefresh: true },
   });
   const label = (from: number, to: number, at: number) =>
     tl
@@ -222,23 +251,26 @@ function journey(root: HTMLElement) {
   // New York
   tl.fromTo(far, { x: 0 }, { x: vw(-4), duration: 4.4 }, 0)
     .fromTo(panel, { x: 0 }, { x: vw(-12), duration: 4.4 }, 0)
-    .fromTo(j("lamps"), { x: vw(10) }, { x: vw(-200), duration: 4.4 }, 0)
+    .fromTo(j("lamps"), { x: vw(10) }, { x: vw(-200), duration: 3 }, 0)
     .fromTo(close, { xPercent: -260, yPercent: 120, scale: 0.18, autoAlpha: 0 }, { xPercent: 0, yPercent: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: "power3.out" }, 0.5)
-    .fromTo(narr(close.parentElement!), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.5, ease: "power2.out" }, 1.5);
+    .fromTo(narr(close.parentElement!), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.4, ease: "power2.out" }, 1.0);
   drawFrame(tl, frameOf(close), 0.8, 0.9);
 
   // the train pulls in and stops on window 4
   tl.fromTo(j("tracks"), { autoAlpha: 0, y: vh(4) }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, 2.0)
     .fromTo(train, { x: () => innerWidth - train.offsetLeft + 24 }, { x: 0, duration: 2.3, ease: "power2.out" }, 2.1);
+  tl.to([...narr(panel), ...narr(j("n-note"))], { autoAlpha: 0, duration: 0.25 }, 2.05)
+    .to(flights[1], { at: 1, duration: 1.1, ease: "power2.inOut" }, 1.8)
+    .to(flights[0], { at: 1, duration: 1.3, ease: "power2.inOut" }, 2.5)
+    .to(flights[2], { at: 1, duration: 1.2, ease: "power2.inOut" }, 2.9);
   label(0, 1, 4.0);
 
   // boarding: push into the window, then New York slides away as the train leaves
   tl.fromTo(train, { scale: 1 }, { scale: framed, duration: 1.2, ease: "power2.inOut" }, 4.4)
     .to(j("tracks"), { autoAlpha: 0, duration: 0.4 }, 4.5)
-    .to(nyc, { x: vw(-105), duration: 1.8, ease: "power2.in" }, 4.9)
-    .to(far, { x: vw(58), scale: 0.8, autoAlpha: 0, duration: 1.8, ease: "power1.in" }, 4.9)
-    .fromTo(j("o-boston"), { x: 0 }, { x: vw(-24), duration: 6.5 }, 4.4)
-    .set(nyc, { autoAlpha: 0 }, 6.8);
+    .set(nyc, { autoAlpha: 0 }, 5.1) // the carriage fills the screen by now
+    .fromTo(flights[1].glass.firstElementChild, { xPercent: 0 }, { xPercent: -101, duration: 1.3, ease: "power2.inOut" }, 5.1)
+    .fromTo(j("o-boston"), { x: 0 }, { x: vw(-24), duration: 6.5 }, 4.4);
 
   // aboard: the route overhead, the tracks behind
   const insetPanel = inset.querySelector(".panel")!;

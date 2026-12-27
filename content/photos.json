@@ -196,5 +196,14 @@
     "by": "Andre Carrotflower",
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_skyline,_Manhattan_Bridge,_and_One_Manhattan_Square_from_East_River_Ferry,_New_York_Harbor_-_20200904.jpg"
+  },
+  "orchard-corner": {
+    "src": "/story/orchard-corner.webp",
+    "w": 700,
+    "h": 525,
+    "title": "Orchard Street Manhattan IMG 9184",
+    "by": "Gryffindor",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Orchard_Street_Manhattan_IMG_9184.JPG"
   }
 }

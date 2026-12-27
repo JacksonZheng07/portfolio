@@ -1,4 +1,4 @@
-import { ChapterMark, ComicPanel, Mono, NarrationBox, Note, ParallaxLayer, Rails, Route } from "./comic";
+import { ChapterMark, ComicPanel, Mono, NarrationBox, Note, ParallaxLayer, type PhotoName, Rails, Route } from "./comic";
 
 const wrap = "mx-auto w-full max-w-[1320px] px-5 md:px-10";
 
@@ -101,6 +101,7 @@ function JourneyStatic() {
 /* Train geometry, in the SVG's own units: one long carriage, 2400 x 600, eight windows. The
    camera pushes into window 4, so Motion and the CSS below share these numbers. */
 const WIN = { w: 200, h: 150, y: 150, gap: 290, x0: 60, n: 8, into: 4 };
+const WINDOW_PHOTOS: PhotoName[] = ["orchard-corner", "manhattan-skyline", "orchard-corner", "orchard-street", "manhattan-bridge", "fire-escapes", "manhattan-skyline", "orchard-corner"];
 const winX = (i: number) => WIN.x0 + i * WIN.gap;
 const roundRect = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
@@ -200,12 +201,39 @@ function JourneyStage() {
           </div>
         </div>
 
-        {/* New York: the street panel, the close-up it opens into, and the walk toward the train */}
+        {/* New York: the ground the photos stand on */}
         <div data-j="nyc" className="paper absolute inset-0">
-          <div data-j="n-far" className="absolute inset-0">
-            <ParallaxLayer name="manhattan-bridge" className="absolute bottom-[7vh] left-[40vw] w-[66vw] opacity-80 [mask-image:linear-gradient(90deg,transparent,#000_35%)]" />
-          </div>
           <span className="absolute inset-x-0 bottom-[7vh] h-0.5 bg-v-ink" />
+        </div>
+        {/* the northbound train: it pulls in, and the camera boards through window 4 */}
+        <div
+          data-j="tracks"
+          aria-hidden="true"
+          className="absolute inset-x-0 top-[calc(26.75vh+58.9vh)] h-[2.4vh] border-t-[3px] border-v-ink bg-[repeating-linear-gradient(90deg,var(--color-v-ink)_0_5px,transparent_5px_26px)]"
+        />
+        <div
+          data-j="train"
+          className="absolute top-[26.75vh] h-[62vh] w-[248vh]"
+          style={{ left: `calc(50vw - ${((winX(WIN.into) + WIN.w / 2) / 600) * 62}vh)`, transformOrigin: `${((winX(WIN.into) + WIN.w / 2) / 2400) * 100}% ${((WIN.y + WIN.h / 2) / 600) * 100}%` }}
+        >
+          {/* what each window shows. Three stay empty until their photo lands; window 4 then opens onto Boston */}
+          {WINDOW_PHOTOS.map((name, i) => (
+            <div key={i} data-window={i} className="absolute overflow-hidden" style={{ left: `${(winX(i) / 2400) * 100}%`, top: `${(WIN.y / 600) * 100}%`, width: `${(WIN.w / 2400) * 100}%`, height: `${(WIN.h / 600) * 100}%` }}>
+              <div className="size-full bg-v-orange"><ParallaxLayer name={name} className="!h-full w-full object-cover" /></div>
+            </div>
+          ))}
+          <div className="absolute inset-0"><Train /></div>
+        </div>
+
+        {/* New York's photos: they start on the street and collapse into the train's windows */}
+        <div className="absolute inset-0">
+          <div data-j="n-far" className="absolute inset-0">
+            <div data-j="n-bridge" className="absolute bottom-[7vh] left-[40vw] w-[66vw]">
+              <div>
+                <ParallaxLayer name="manhattan-bridge" className="w-full [mask-image:linear-gradient(90deg,rgb(0_0_0/var(--edge,0)),#000_35%)]" />
+              </div>
+            </div>
+          </div>
           <div data-j="n-panel" className="absolute left-[5vw] top-[calc(48px+8vh)] w-[min(56vw,98vh)]">
             <ComicPanel reveal={null} label="A Lower East Side street">
               <div data-j="n-panel-art">
@@ -224,27 +252,13 @@ function JourneyStage() {
                 <ParallaxLayer name="fire-escapes" alt="Fire escapes on a brick tenement at 97 Orchard Street" className="w-full" />
               </ComicPanel>
             </div>
-            <NarrationBox dark>New York City, all my life, until Northeastern.</NarrationBox>
+            <div data-j="n-note"><NarrationBox dark>New York City, all my life, until Northeastern.</NarrationBox></div>
           </div>
         </div>
         <div data-j="lamps" className="absolute inset-0">
           {[72, 128, 190].map((x) => (
             <Lamp key={x} className="absolute bottom-0 h-[96vh] w-auto" style={{ left: `${x}vw` }} />
           ))}
-        </div>
-
-        {/* the northbound train: it pulls in, and the camera boards through window 4 */}
-        <div
-          data-j="tracks"
-          aria-hidden="true"
-          className="absolute inset-x-0 top-[calc(26.75vh+58.9vh)] h-[2.4vh] border-t-[3px] border-v-ink bg-[repeating-linear-gradient(90deg,var(--color-v-ink)_0_5px,transparent_5px_26px)]"
-        />
-        <div
-          data-j="train"
-          className="absolute top-[26.75vh] h-[62vh] w-[248vh]"
-          style={{ left: `calc(50vw - ${((winX(WIN.into) + WIN.w / 2) / 600) * 62}vh)`, transformOrigin: `${((winX(WIN.into) + WIN.w / 2) / 2400) * 100}% ${((WIN.y + WIN.h / 2) / 600) * 100}%` }}
-        >
-          <Train />
         </div>
 
         {/* aboard: the route overhead and Jackson at the glass, over the carriage wall */}

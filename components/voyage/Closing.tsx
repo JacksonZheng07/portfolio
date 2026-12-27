@@ -18,6 +18,9 @@ const tally = [
 ];
 const current = timeline.academic.find((t) => "current" in t && t.current);
 
+/** Jackson's own photos have no license and need no credit. */
+type Photo = { src: string; title?: string; by?: string; license?: string; page?: string };
+
 /** "CC BY-SA 4.0" -> its page on creativecommons.org */
 const licenseUrl = (l: string) => `https://creativecommons.org/licenses/${l.slice(3).toLowerCase().replace(" ", "/")}/`;
 
@@ -137,10 +140,10 @@ export function Epilogue() {
             <summary className="w-max cursor-pointer py-1">Photo credits</summary>
             <p className="mt-2">Photos from Wikimedia Commons, cropped and printed in one ink. The adapted versions keep each photo&apos;s license.</p>
             <ul className="mt-3 grid gap-x-8 gap-y-2 pb-4 md:grid-cols-2">
-              {Object.values(photos).map((p) => (
+              {(Object.values(photos) as Photo[]).filter((p) => p.license).map((p) => (
                 <li key={p.src}>
                   <a href={p.page} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-v-orange">{p.title}</a>, {p.by},{" "}
-                  {p.license === "Public domain" ? "public domain" : <a href={licenseUrl(p.license)} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-v-orange">{p.license}</a>}
+                  {p.license === "Public domain" || !p.license ? "public domain" : <a href={licenseUrl(p.license)} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-v-orange">{p.license}</a>}
                 </li>
               ))}
             </ul>

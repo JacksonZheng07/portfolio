@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "photo": "node scripts/photo.mjs",
     "assets": "tsx scripts/assets.ts",
     "gate": "playwright test site lab",
     "complete": "npm run lint && npm run typecheck && npm test && npm run build && npm run gate && npm run gate:speed",

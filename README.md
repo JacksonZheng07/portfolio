@@ -35,5 +35,6 @@ npm test           # unit tests for the lab
 npm run build      # static export to out/
 npm run gate       # browser checks against out/ (first time: npx playwright install chromium)
 npm run complete   # everything above plus load speed; see docs/COMPLETE.md
+npm run photo -- <file> <slot>  # print your own photo in the story style and swap it in
 npm run assets     # share images and résumé PDF, from a site running on port 3100
 ```
