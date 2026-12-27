@@ -1,5 +1,5 @@
 import timeline from "@/content/timeline.json";
-import { ChapterMark, ComicPanel, Mono, NarrationBox, ParallaxLayer, type PhotoName } from "./comic";
+import { ChapterMark, ComicPanel, Mono, NarrationBox, ParallaxLayer, type PhotoName, NextStop } from "./comic";
 
 const { education, academic } = timeline;
 
@@ -93,6 +93,7 @@ export default function Campus() {
             ))}
           </div>
         </div>
+        <NextStop to="Dealwire" why="Putting the coursework to work." />
       </div>
     </section>
   );

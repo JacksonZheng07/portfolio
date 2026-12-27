@@ -39,10 +39,10 @@ export default function VoyageProgress() {
         </div>
       </header>
 
-      <nav aria-label="Chapter progress" className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
-        <div className="relative flex flex-col gap-5 py-1 pl-4">
-          <span aria-hidden="true" className="absolute left-0 top-0 h-full w-px bg-v-ink/25" />
-          <span aria-hidden="true" data-progress className="absolute left-0 top-0 h-full w-0.5 origin-top bg-v-ink" />
+      <nav aria-label="Chapter progress" className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 min-[1440px]:block">
+        <div className="relative flex flex-col gap-5 border-2 border-r-0 border-v-ink bg-v-orange py-3 pl-4 pr-3">
+          <span aria-hidden="true" className="absolute inset-y-3 left-2 w-px bg-v-ink/25" />
+          <span aria-hidden="true" data-progress className="absolute inset-y-3 left-2 w-0.5 origin-top bg-v-ink" />
           {chapters.map((c) => (
             <a key={c.id} href={`#${c.id}`} data-n={c.n} className="rail-link group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
               <span>{c.n}</span>

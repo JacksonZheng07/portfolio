@@ -29,6 +29,7 @@ function Destination({
   dates,
   place,
   children,
+  route,
   className = "",
 }: {
   flag: string;
@@ -38,10 +39,12 @@ function Destination({
   dates: string;
   place: string;
   children: React.ReactNode;
+  route?: React.ReactNode;
   className?: string;
 }) {
   return (
     <li className={`relative grid grid-cols-12 items-end gap-5 md:gap-6 ${className}`}>
+      {route}
       <div className="col-span-12 sm:col-span-5">{children}</div>
       <div className="col-span-12 sm:col-span-7">
         <p className="inline-flex items-center gap-2 border-2 border-dashed border-v-ink px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em]">
@@ -113,10 +116,17 @@ export default function Experience() {
 
         {/* the route ahead */}
         <div className="relative mt-20 md:mt-28">
-          <Route d="M8 0 C 8 25, 40 30, 50 50 S 88 70, 90 100" className="absolute inset-x-0 -top-16 bottom-24 hidden h-[calc(100%-2rem)] w-full md:block" />
           <Mono className="relative text-v-char">The route ahead · two ports plotted</Mono>
           <ol className="relative mt-8 space-y-16 md:space-y-24">
-            <Destination flag="Next port · incoming" company="Klaviyo" roleName={role("Klaviyo")} dates="Spring 2027 · Jan — May" place="Boston, MA" className="md:pr-[22%]">
+            <Destination flag="Next port · incoming" company="Klaviyo" roleName={role("Klaviyo")} dates="Spring 2027 · Jan — May" place="Boston, MA" className="md:pr-[22%]"
+              // down the empty right-hand side, through the gap, into the top of the next photo
+              route={
+                <div aria-hidden="true" className="absolute inset-x-0 -bottom-24 -top-12 hidden md:block">
+                  <Route d="M92 0 C 94 30, 95 82, 80 88 S 40 84, 40 100" className="size-full" />
+                  <span className="absolute left-[40%] top-full z-10 -ml-2 -mt-2 size-4 rounded-full border-[3px] border-v-ink bg-v-orange" />
+                </div>
+              }
+            >
               <ComicPanel dashed label="Boston from the air">
                 <ParallaxLayer name="boston-aerial" alt="Back Bay and the Charles River from the air" className="w-full" />
               </ComicPanel>

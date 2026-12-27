@@ -37,8 +37,8 @@
   },
   "northeast-corridor": {
     "src": "/story/northeast-corridor.webp",
-    "w": 1000,
-    "h": 667,
+    "w": 1500,
+    "h": 1000,
     "title": "Wires, Wires Everywhere (6468558851)",
     "by": "jpmueller99",
     "license": "CC BY 2.0",
@@ -46,8 +46,8 @@
   },
   "back-bay": {
     "src": "/story/back-bay.webp",
-    "w": 1700,
-    "h": 1026,
+    "w": 2560,
+    "h": 1545,
     "title": "Boating on the Charles River",
     "by": "Eric Kilby",
     "license": "CC BY-SA 2.0",

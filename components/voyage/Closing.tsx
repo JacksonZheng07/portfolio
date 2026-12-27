@@ -1,7 +1,7 @@
 import timeline from "@/content/timeline.json";
 import { site } from "@/lib/site";
 import photos from "@/content/photos.json";
-import { ChapterMark, ComicPanel, Mono, ParallaxLayer } from "./comic";
+import { ChapterMark, ComicPanel, Mono, NextStop, ParallaxLayer } from "./comic";
 
 // Reflections, each drawn from the work it came out of; nothing here is a claim the projects don't back.
 const entries = [
@@ -87,6 +87,7 @@ export function CaptainsLog() {
             )}
           </div>
         </div>
+        <NextStop to="Klaviyo" why="Spring 2027, back in Boston." />
       </div>
     </section>
   );
@@ -103,7 +104,7 @@ export function Epilogue() {
     <section id="contact" data-chapter="05" aria-labelledby="contact-title" className="relative overflow-hidden pt-28 md:pt-40">
       <div className="relative z-10 px-5 text-center">
         <Mono className="text-v-char">Epilogue · Beyond the horizon</Mono>
-        <h2 id="contact-title" className="mt-3 font-display text-[clamp(3.5rem,10vw,9.5rem)] uppercase leading-[0.82]">
+        <h2 id="contact-title" className="mt-5 font-display text-[clamp(3.5rem,10vw,9.5rem)] uppercase leading-[0.93]">
           The voyage
           <br />
           continues.

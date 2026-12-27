@@ -9,8 +9,8 @@ export function Prologue() {
     <section id="prologue" data-chapter="00" aria-labelledby="voyage-title" className="relative flex min-h-svh flex-col overflow-hidden pt-12">
       {/* title */}
       <div data-j="p-title" className={`${wrap} relative z-10 pt-[6vh] md:pt-[12vh]`}>
-        <Mono className="text-v-char">A photo story in four ports</Mono>
-        <h1 id="voyage-title" className="mt-3 font-display text-[clamp(4.5rem,min(15vw,25vh),14rem)] uppercase leading-[0.8] tracking-[-0.01em]">
+        <Mono className="text-v-char">From New York to Northeastern, and where it goes next</Mono>
+        <h1 id="voyage-title" className="mt-5 font-display text-[clamp(4.5rem,min(15vw,25vh),14rem)] uppercase leading-[0.93] tracking-[-0.01em]">
           The
           <br />
           Voyage.

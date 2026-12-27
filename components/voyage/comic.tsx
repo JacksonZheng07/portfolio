@@ -122,7 +122,7 @@ export function ChapterMark({ n, title, kicker, id }: { n: string; title: string
         <p className="bg-v-ink px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.24em] text-v-off">Chapter {n}</p>
         {kicker && <p className="font-hand text-2xl leading-none md:text-3xl">{kicker}</p>}
       </div>
-      <h2 id={id} className="mt-4 font-display text-[clamp(2.5rem,6vw,5.25rem)] uppercase leading-[0.88]">
+      <h2 id={id} className="mt-4 font-display text-[clamp(2.5rem,6vw,5.25rem)] uppercase leading-[0.96]">
         {title}
       </h2>
     </header>
@@ -157,6 +157,18 @@ export function Rails({ d, className = "" }: { d: string; className?: string }) 
       <path d={d} {...s} stroke="var(--color-v-ink)" strokeWidth="13" />
       <path d={d} {...s} stroke="var(--color-v-orange)" strokeWidth="9" />
     </svg>
+    </div>
+  );
+}
+
+/** The way out of a chapter: where the story goes next, and what for. */
+export function NextStop({ to, why }: { to: string; why: string }) {
+  return (
+    <div className="mt-20 flex flex-wrap items-center gap-x-4 gap-y-3 border-y-2 border-v-ink py-3 md:mt-28">
+      <span className="bg-v-ink px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.24em] text-v-off">Next stop</span>
+      <p className="font-display text-2xl uppercase leading-none md:text-3xl">{to}</p>
+      <span aria-hidden="true" className="hidden h-0 flex-1 border-t-2 border-dashed border-v-ink/60 md:block" />
+      <p className="basis-full font-hand text-2xl leading-none md:basis-auto md:text-3xl">{why}</p>
     </div>
   );
 }
