@@ -3,9 +3,11 @@ import Link from "next/link";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import { Arrow, Label, Ship, d, shadow, wrap } from "@/components/ui";
 import timeline from "@/content/timeline.json";
+import { pageMeta } from "@/lib/meta";
+import { page } from "@/lib/pages";
 import { projectBySlug } from "@/lib/projects";
 
-export const metadata: Metadata = { title: "Experience" };
+export const metadata: Metadata = pageMeta(page("/experience/"));
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const when = (s: string) => (s === "incoming" ? "Incoming" : `${months[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`);
@@ -102,7 +104,7 @@ export default function Experience() {
                 ))}
                 <span className="ml-3 font-mono text-[11px] text-body">sync pipeline · live data flow</span>
               </div>
-              <div className="overflow-x-auto">
+              <div tabIndex={0} role="group" aria-label="Data flow diagram" className="overflow-x-auto">
                 <PipelineDiagram />
               </div>
             </div>
@@ -162,7 +164,20 @@ export default function Experience() {
         </ol>
       </section>
 
-
+      <section aria-labelledby="coursework" className={`${wrap} pb-16`}>
+        <h2 id="coursework" className="text-sm font-bold uppercase tracking-[0.16em] text-body">Coursework</h2>
+        <dl className="mt-6 border-t border-line">
+          {timeline.academic.map((t) => (
+            <div key={t.term} className="grid gap-2 border-b border-line py-6 md:grid-cols-[12rem_1fr] md:gap-8">
+              <dt className="font-extrabold tracking-[-0.02em]">{t.term}</dt>
+              <dd className="leading-relaxed text-body">{t.courses.map((c) => c.name).join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href="/resume/" className="group mt-8 inline-flex items-center py-2 font-semibold hover:text-accent">
+          See it all on one page<Arrow />
+        </Link>
+      </section>
     </>
   );
 }

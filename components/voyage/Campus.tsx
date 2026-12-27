@@ -36,7 +36,7 @@ export default function Campus() {
               alt="Jackson, seen from behind with his backpack, walking onto Northeastern's campus between ISEC, EXP and the PedX bridge"
               className="w-full"
             />
-            <div aria-hidden="true" className="absolute inset-0 hidden font-mono text-[10px] uppercase tracking-[0.18em] sm:block">
+            <div aria-hidden="true" className="absolute inset-0 hidden font-mono text-[11px] uppercase tracking-[0.18em] sm:block">
               <span className="absolute left-[10%] top-[8%] bg-v-ink px-1.5 py-0.5 text-v-off">ISEC</span>
               <span className="absolute right-[16%] top-[44%] bg-v-ink px-1.5 py-0.5 text-v-off">PedX</span>
               <span className="absolute right-[10%] top-[8%] bg-v-ink px-1.5 py-0.5 text-v-off">EXP</span>
@@ -84,7 +84,7 @@ export default function Campus() {
                 <ul className="mt-3 space-y-2 text-[15px] leading-snug">
                   {s.list.map((c) => (
                     <li key={c.name}>
-                      {"code" in c && c.code && <span className="block font-mono text-[10px] tracking-[0.12em] text-v-char">{c.code}</span>}
+                      {"code" in c && c.code && <span className="block font-mono text-[11px] tracking-[0.12em] text-v-char">{c.code}</span>}
                       {c.name}
                     </li>
                   ))}

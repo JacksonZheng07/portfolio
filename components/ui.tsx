@@ -8,7 +8,7 @@ export const wrap = "mx-auto max-w-[1200px] px-6";
 export const shadow =
   "shadow-[0_40px_80px_-24px_rgb(0_0_0/0.28),0_16px_32px_-16px_rgb(0_0_0/0.18)]";
 export const primary =
-  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#e64a12] transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-ink hover:bg-[#ff713b] transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const outline =
   "group inline-flex items-center rounded-full px-6 py-3 text-[15px] font-semibold ring-1 transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -190,7 +190,9 @@ export function Sea({
 const paletteItems: PaletteItem[] = [
   { label: "Home", hint: "Page", href: "/" },
   { label: "Projects", hint: "Page", href: "/projects/" },
+  { label: "The lab", hint: "Run something", href: "/lab/" },
   { label: "Experience", hint: "Page", href: "/experience/" },
+  { label: "Résumé", hint: "Page and PDF", href: "/resume/" },
   { label: "My story", hint: "Graphic novel", href: "/story/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
@@ -220,6 +222,9 @@ export function Nav() {
           <Palette items={paletteItems} />
           <Link href="/projects/" className="py-3 hover:text-accent">
             Work
+          </Link>
+          <Link href="/lab/" className="py-3 hover:text-accent">
+            Lab
           </Link>
           <Link href="/experience/" className="py-3 hover:text-accent">
             Experience
@@ -283,8 +288,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/lab/" className={link}>
+                  Lab
+                </Link>
+              </li>
+              <li>
                 <Link href="/experience/" className={link}>
                   Experience
+                </Link>
+              </li>
+              <li>
+                <Link href="/resume/" className={link}>
+                  Résumé
                 </Link>
               </li>
               <li>

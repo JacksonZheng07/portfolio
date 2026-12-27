@@ -158,7 +158,7 @@ function Lamp({ className = "", style }: { className?: string; style?: React.CSS
   );
 }
 
-const tag = "absolute bg-v-ink px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-v-off";
+const tag = "absolute bg-v-ink px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.18em] text-v-off";
 
 /**
  * The filmed version. Every layer sits where its scene needs it; Motion's master timeline moves

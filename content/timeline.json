@@ -6,7 +6,8 @@
       "John Martinson Honors Program",
       "Dean's List",
       "GPA 3.89"
-    ]
+    ],
+    "dates": "Sep 2025 – May 2029"
   },
   "career": [
     {
@@ -276,6 +277,61 @@
         {
           "name": "First-Year Seminar"
         }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "area": "Languages",
+      "items": [
+        "Python",
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "C",
+        "C++",
+        "SQL",
+        "x86-64 Assembly",
+        "OCaml",
+        "MATLAB",
+        "HTML/CSS"
+      ]
+    },
+    {
+      "area": "Frameworks",
+      "items": [
+        "React",
+        "Next.js",
+        "Node.js",
+        "NestJS",
+        "Express.js",
+        "Flask",
+        "Spring Boot",
+        "PyTorch",
+        "LangChain"
+      ]
+    },
+    {
+      "area": "Cloud and data",
+      "items": [
+        "AWS",
+        "Docker",
+        "PostgreSQL",
+        "Redis"
+      ]
+    },
+    {
+      "area": "Tools",
+      "items": [
+        "Git",
+        "GitHub",
+        "Linux",
+        "Zsh",
+        "n8n",
+        "VS Code",
+        "Claude Code",
+        "Cursor",
+        "Codex"
       ]
     }
   ]

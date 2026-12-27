@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Label, Lead, d, wrap } from "@/components/ui";
+import { pageMeta } from "@/lib/meta";
+import { page } from "@/lib/pages";
 import { projects } from "@/lib/projects";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = pageMeta(page("/projects/"));
 
 const flagship = ["hermit", "pystruct", "l3"].map((s) => projects.find((p) => p.slug === s)!);
 const rest = projects.filter((p) => !flagship.includes(p));
@@ -28,8 +30,8 @@ export default function Projects() {
           style={d(160)}
           className="mt-6 max-w-xl text-lg leading-relaxed text-body md:text-xl"
         >
-          Each one has what I built, how it works, and how it came together. Production work at Dealwire is on the{" "}
-          <Link href="/experience/" className="text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">experience page</Link>.
+          Each one has what I built, how it works, and how it came together. The production work is at{" "}
+          <Link href="/projects/dealwire/" className="text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Dealwire</Link>.
         </p>
       </header>
 

@@ -12,7 +12,7 @@ const flows = ["M190 118 H262", "M430 118 H502", "M658 118 H730", "M580 144 V232
 
 export default function PipelineDiagram() {
   return (
-    <svg viewBox="0 0 920 330" role="img" aria-label="Dealwire's data flow: Gmail API to a sync worker, into PostgreSQL with a Redis cache, served through an MCP server to AI workflows." className="block w-full min-w-[640px]">
+    <svg viewBox="0 0 920 330" role="img" aria-label="Dealwire's data flow: Gmail API to a sync worker, into PostgreSQL with a Redis cache, served through an MCP server to AI workflows." className="block w-full min-w-[740px]">
       <defs>
         <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="1" fill="#e5e5e3" />
@@ -32,10 +32,10 @@ export default function PipelineDiagram() {
       {nodes.map((n) => (
         <g key={n.id}>
           <rect x={n.x} y={n.y} width={n.w} height="52" rx="10" fill="#fff" stroke="#e2e2e0" />
-          <text x={n.x + n.w / 2} y={n.y + 31} textAnchor="middle" fontSize="14" fontWeight="500" fill="#171717" fontFamily="var(--font-inter), sans-serif">
+          <text x={n.x + n.w / 2} y={n.y + 31} textAnchor="middle" fontSize="16" fontWeight="500" fill="#171717" fontFamily="var(--font-inter), sans-serif">
             {n.label}
           </text>
-          <text x={n.x + n.w / 2} y={n.below ? n.y + 80 : n.y - 16} textAnchor="middle" fontSize="11.5" fill="#6f6f6f" fontFamily="var(--font-geist-mono), monospace">
+          <text x={n.x + n.w / 2} y={n.below ? n.y + 80 : n.y - 16} textAnchor="middle" fontSize="14" fill="#6f6f6f" fontFamily="var(--font-geist-mono), monospace">
             {n.note}
           </text>
         </g>

@@ -35,7 +35,7 @@ export default function VoyageProgress() {
               </a>
             ))}
           </nav>
-          <Link href="/projects/" className="hidden items-center border border-v-ink px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] hover:bg-v-ink hover:text-v-off lg:inline-flex">View work</Link>
+          <Link href="/projects/" className="hidden items-center border border-v-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] hover:bg-v-ink hover:text-v-off lg:inline-flex">View work</Link>
         </div>
       </header>
 
@@ -44,7 +44,7 @@ export default function VoyageProgress() {
           <span aria-hidden="true" className="absolute left-0 top-0 h-full w-px bg-v-ink/25" />
           <span aria-hidden="true" data-progress className="absolute left-0 top-0 h-full w-0.5 origin-top bg-v-ink" />
           {chapters.map((c) => (
-            <a key={c.id} href={`#${c.id}`} data-n={c.n} className="rail-link group flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+            <a key={c.id} href={`#${c.id}`} data-n={c.n} className="rail-link group flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em]">
               <span>{c.n}</span>
               <span className="rail-label">{c.label}</span>
             </a>

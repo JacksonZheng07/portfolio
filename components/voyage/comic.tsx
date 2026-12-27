@@ -98,7 +98,7 @@ export function NarrationBox({
 }) {
   return (
     <div data-narr className={`narration ${dark ? "narration-dark" : ""} ${className}`}>
-      {tag && <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] opacity-70">{tag}</p>}
+      {tag && <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">{tag}</p>}
       {children}
     </div>
   );

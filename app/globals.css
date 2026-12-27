@@ -69,6 +69,22 @@
   }
 }
 
+/* Orange is for fills and dark grounds. As text on a light ground it needs a deeper shade to stay readable (4.5:1);
+   the ground sets which one applies, so `text-accent` is right everywhere. */
+:root,
+.bg-white,
+.bg-paper {
+  --accent-text: #b83a08;
+}
+.bg-ink,
+.lab-panel {
+  --accent-text: var(--color-accent);
+}
+.text-accent,
+.hover\:text-accent:hover {
+  color: var(--accent-text);
+}
+
 .marquee {
   animation: marquee 38s linear infinite;
 }
@@ -343,8 +359,8 @@ body:has(dialog.palette[open]) {
 
 
 /* Projects arc: the active title turns orange; inactive panes blur out. */
-.arc-title { color: #a3a29e; transition: color 0.3s; }
-[data-arc-item].on .arc-title { color: var(--color-accent); }
+.arc-title { color: #5a5a57; transition: color 0.3s; }
+[data-arc-item].on .arc-title { color: var(--accent-text); }
 .arc-pane { transition: opacity 0.45s ease-out, filter 0.45s ease-out, scale 0.6s var(--ease-out-quint); }
 /* Each spoke on its own layer so turning only recomposites. */
 [data-arc-item] { will-change: transform, opacity; backface-visibility: hidden; }
@@ -543,3 +559,97 @@ html.lenis body {
   .scroll-cue { animation: none; }
   .duotone { transition: none; }
 }
+
+
+/* ───────────── The lab: one dark instrument panel, shared by every experiment ───────────── */
+.lab-panel {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #181817;
+  color: var(--color-v-off);
+  box-shadow: 0 35px 75px -43px rgb(0 0 0 / 0.55);
+}
+.lab-panel canvas { font-family: var(--font-sans); }
+.lab-readouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid rgb(255 255 255 / 0.15);
+}
+.lab-readouts > div { padding: 16px 20px; }
+.lab-readouts > div + div { border-left: 1px solid rgb(255 255 255 / 0.15); }
+.lab-readouts dt { font-size: 13px; color: rgb(255 255 255 / 0.75); }
+.lab-readouts dd {
+  margin-top: 4px;
+  font-size: clamp(20px, 2.4vw, 32px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.lab-verdict { padding: 16px 20px; min-height: 76px; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+.lab-controls-top { justify-content: space-between; border-top: 0; border-bottom: 1px solid rgb(255 255 255 / 0.15); }
+.lab-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ff713b;
+  color: #171716;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background-color 0.15s, scale 0.15s;
+}
+.lab-button:hover { background: #ff8a5c; }
+.lab-button:active { scale: 0.97; }
+.lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+.lab-tabs button:hover { background: rgb(255 255 255 / 0.1); }
+.lab-tabs button[aria-pressed="true"] { background: var(--color-v-off); color: #171716; }
+.lab-panel button:disabled { opacity: 0.45; pointer-events: none; }
+.lab-range { display: block; flex: 1 1 200px; font-size: 13px; }
+.lab-range > span { display: flex; justify-content: space-between; gap: 12px; color: rgb(255 255 255 / 0.75); }
+.lab-range > span.sr-only { display: block; }
+.lab-value { color: var(--color-v-off); font-variant-numeric: tabular-nums; }
+.lab-range input { display: block; width: 100%; height: 28px; accent-color: #ff713b; cursor: pointer; }
+.lab-check { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; cursor: pointer; }
+.lab-check input { width: 18px; height: 18px; accent-color: #ff713b; }
+.lab-panel :focus-visible { outline: 2px solid var(--color-v-off); outline-offset: 2px; }
+.lab-panel button[aria-pressed="true"]:focus-visible,
+.lab-panel .lab-button:focus-visible { outline-offset: 3px; }
+
+/* Paper: the résumé is the only page meant for it, but nothing should print blank. */
+@media print {
+  header.pointer-events-none, footer, .no-print, [class*="h-28 overflow-hidden"] { display: none !important; }
+  html, body { background: #fff; }
+  main { padding: 0 !important; }
+  .js [data-reveal], .js [data-port] .port-card, .js [data-port] .port-card > *, .js [data-port] .port-marker {
+    opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important;
+  }
+  @page { size: letter; margin: 0.5in 0.6in; }
+}
+
+/* The lab's floor plan: real text, so labels keep their size when the plan shrinks. */
+.lab-plan { position: relative; aspect-ratio: 60 / 38; }
+.lab-plan > div {
+  position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px solid #f4efe6; background: #232322; color: #f4efe6; text-align: center;
+  font-size: 11px; line-height: 1.2; transition: background-color 0.25s;
+}
+.lab-plan > [data-used="true"] { background: #ff713b; color: #171716; }
+.lab-plan svg { position: absolute; top: 5px; left: 5px; width: 9px; }
+@media (min-width: 640px) { .lab-plan > div { font-size: 14px; line-height: 1.4; } .lab-plan svg { top: 8px; left: 8px; width: 13px; } }
