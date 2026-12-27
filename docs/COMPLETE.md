@@ -1,6 +1,6 @@
 # What "complete" means
 
-`npm run complete` builds the site and checks every line below. The build loop is: run it, fix the first failure, run it again. The site is complete when it prints no failures.
+`npm run complete` builds the site and checks the lines below. Whether every project has a case study worth reading (1, 4) still takes a person. The build loop is: run it, fix the first failure, run it again. The site is complete when it prints no failures.
 
 ## The bar
 
@@ -17,14 +17,14 @@ A recruiter with one minute should leave knowing what Jackson builds. An enginee
 
 5. `/lab/` has three working experiments, each tied to a real project and each running real code in the browser:
    a cache under load (Dealwire), room matching (Hermit) and a language you can step through (PyStruct).
-6. The algorithms are unit tested against brute force or known answers.
+6. The algorithms are unit tested against brute force or known answers, and nothing a visitor types can crash or freeze the page.
 7. Every control works from the keyboard and results are readable without the graphics.
 8. The home page hero is the load experiment running live.
 
 ## Reach
 
 9. Every page has its own title, description, canonical URL and 1200×630 share image.
-10. `sitemap.xml`, `robots.txt` and structured data are present and list every page.
+10. `sitemap.xml` lists every page and `robots.txt` points to it. The home page and every project carry structured data.
 
 ## Quality, on every page
 

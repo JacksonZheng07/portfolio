@@ -112,7 +112,7 @@ export default function LangLab() {
           </section>
           <section aria-label="Parsed expression">
             <h3 className="text-[13px] text-white/75">{line ? `Line ${line}, as the parser sees it` : "Parsed expression"}</h3>
-            <ul className="mt-2 min-h-[120px] font-mono text-sm leading-6">
+            <ul tabIndex={0} aria-label="Parse tree" className="mt-2 min-h-[120px] max-h-80 overflow-auto font-mono text-sm leading-6">
               {exprs(stmts.find((s) => s.line === line)).map((e, i) => <Tree key={i} e={e} />)}
             </ul>
           </section>
@@ -125,8 +125,8 @@ export default function LangLab() {
       <div className="lab-controls">
         <button type="button" className="lab-button" disabled={!last} onClick={() => (playing ? setPlaying(false) : (at >= last && setAt(0), setPlaying(true)))}>{playing ? "Pause" : "Run"}</button>
         <div className="lab-tabs">
-          <button type="button" onClick={() => go(at - 1)} disabled={at === 0}>Step back</button>
-          <button type="button" onClick={() => go(at + 1)} disabled={at >= last}>Step</button>
+          <button type="button" onClick={() => go(at - 1)} aria-disabled={at === 0}>Step back</button>
+          <button type="button" onClick={() => go(at + 1)} aria-disabled={at >= last}>Step</button>
         </div>
         <label className="lab-range">
           <span>Step <span className="lab-value">{at} of {last}</span></span>

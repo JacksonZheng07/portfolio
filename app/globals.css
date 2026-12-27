@@ -620,7 +620,7 @@ html.lenis body {
 }
 .lab-tabs button:hover { background: rgb(255 255 255 / 0.1); }
 .lab-tabs button[aria-pressed="true"] { background: var(--color-v-off); color: #171716; }
-.lab-panel button:disabled { opacity: 0.45; pointer-events: none; }
+.lab-panel button:is(:disabled, [aria-disabled="true"]) { opacity: 0.45; pointer-events: none; }
 .lab-range { display: block; flex: 1 1 200px; font-size: 13px; }
 .lab-range > span { display: flex; justify-content: space-between; gap: 12px; color: rgb(255 255 255 / 0.75); }
 .lab-range > span.sr-only { display: block; }

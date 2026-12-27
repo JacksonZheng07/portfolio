@@ -1,5 +1,5 @@
 /** Draws the share images and prints the résumé PDF from the running site: npm run assets [base url] */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { ogName } from "../lib/meta";
 import { pages } from "../lib/pages";
@@ -40,6 +40,8 @@ for (const p of pages) {
 await tab.goto(`${base}/resume/`, { waitUntil: "networkidle" });
 await tab.emulateMedia({ media: "print" });
 await tab.pdf({ path: "public/Jackson-Zheng-Resume.pdf", preferCSSPageSize: true, tagged: true });
+// The same text beside the PDF, so the gate can tell when the PDF is out of date.
+writeFileSync("content/resume.txt", (await tab.locator("article").first().innerText()).replace(/\s+/g, " ").trim() + "\n");
 await browser.close();
 console.log(`${pages.length} share images and the résumé PDF are up to date`);
 }

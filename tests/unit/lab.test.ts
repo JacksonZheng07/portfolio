@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DB_CAPACITY, DB_MS, KEYS, LoadSim, Lru, QUEUE_LIMIT, rng } from "@/lib/lab/load";
 import { greedy, hungarian, total } from "@/lib/lab/match";
-import { type Expr, LangError, evaluate, parse, run } from "@/lib/lab/lang";
+import { type Expr, LangError, MAX_VALUES, evaluate, parse, run } from "@/lib/lab/lang";
 
 describe("load", () => {
   it("LRU matches a brute-force list", () => {
@@ -88,11 +88,24 @@ describe("lang", () => {
   });
   it.each([
     ["x = ", 1], ["x = y", 1], ["x = 1\n  y = 2", 2], ["while True:\nx = 1", 2], ["x = 1 / 0", 1],
-    ["x = 'a' - 1", 1], ["x = 1 $ 2", 1], ["while True:\n    x = 1", 2], ["x = toString", 1], ["print(1", 1],
+    ["x = 'a' - 1", 1], ["x = 1 $ 2", 1], ["while True:\n    x = 1", 1], ["x = toString", 1], ["print(1", 1],
   ])("reports %j on line %i", (src, line) => {
     let err: unknown;
     try { last(src); } catch (e) { err = e; }
     expect(err).toBeInstanceOf(LangError);
-    expect(Math.abs((err as LangError).line - line)).toBeLessThanOrEqual(1);
+    expect((err as LangError).line).toBe(line);
+  });
+  it.each([
+    ["nested parens", "x = " + "(".repeat(2400) + "1" + ")".repeat(2400)], ["a long sum", "x = 1" + "+1".repeat(1000)],
+    ["minus signs", "x = " + "-".repeat(4000) + "1"], ["nots", "x = " + "not ".repeat(1000) + "1"], ["powers", "x = 1" + "**1".repeat(1500)],
+    ["a huge program", "x = 1\n".repeat(5000)], ["deep blocks", Array.from({ length: 300 }, (_, i) => " ".repeat(i) + "if 1:").join("\n")],
+    ["endless output", `s = '${"a".repeat(4000)}'\nwhile True:\n    print(s, s)`], ["a big power", "x = 9 ** 999"], ["a big literal", "x = 9007199254740993"],
+    ["a property name as an operator", "print(7 toString 4)"],
+  ])("refuses %s politely", (_, src) => {
+    expect(() => last(src)).toThrow(LangError);
+  });
+  it("allows a full line of values and odd names", () => {
+    expect(value(Array(MAX_VALUES).fill("1").join(" + "))).toBe(MAX_VALUES);
+    expect(last("__proto__ = 5\nprint(__proto__)").out).toEqual(["5"]);
   });
 });

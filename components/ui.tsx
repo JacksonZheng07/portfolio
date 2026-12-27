@@ -204,7 +204,7 @@ export function Nav() {
   return (
     // A detached pill that floats over the page as it scrolls underneath.
     <header className="pointer-events-none sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/80 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/95 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
         <Link
           href="/"
           className="flex items-center gap-2 whitespace-nowrap text-base font-extrabold tracking-tight sm:text-lg"

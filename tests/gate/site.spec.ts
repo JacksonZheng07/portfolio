@@ -16,6 +16,14 @@ const scrollThrough = (page: Page) =>
     scrollTo({ top: 0, behavior: "instant" });
   });
 
+/** What a reader can see, minus the live experiments and two things shown another way without scripts: the projects wheel (a list) and the first story chapter (a stacked comic). */
+const visibleText = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("main :is(h1,h2,h3,p,li,a)")]
+      .filter((e) => e.checkVisibility() && !e.closest(".lab-panel,.journey-stage,[data-arc],[data-arc-list],.arc-pane,[aria-hidden=true]"))
+      .map((e) => e.textContent!.replace(/\s+/g, " ").trim()),
+  );
+
 /** Text a reader should see but can't, because it or an ancestor is transparent. The wheel fades its far titles on purpose. */
 const hiddenText = (page: Page) =>
   page.evaluate(() =>
@@ -57,6 +65,8 @@ for (const path of paths) {
 
     test("is accessible and readable", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
+      // axe skips lone symbols, so check the "Ctrl" shortcut hint that non-Mac visitors see instead of "⌘".
+      await page.addInitScript(() => Object.defineProperty(navigator, "platform", { get: () => "Win32" }));
       await page.goto(path);
       await scrollThrough(page);
       // The projects wheel fades titles as they turn away; every one is also a plain link in the list above it.
@@ -76,13 +86,17 @@ for (const path of paths) {
       expect(await hiddenText(page)).toEqual([]);
     });
 
-    test("reads without JavaScript", async ({ browser }) => {
+    test("reads without JavaScript", async ({ browser, page: scripted }) => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
       // The hero's entrance is a CSS animation, so give it a moment to finish.
       await expect.poll(() => hiddenText(page)).toEqual([]);
+      await scripted.goto(path);
+      await scrollThrough(scripted);
+      const plain = new Set(await visibleText(page));
+      expect((await visibleText(scripted)).filter((t) => !plain.has(t))).toEqual([]);
       await context.close();
     });
 
@@ -102,7 +116,12 @@ for (const path of paths) {
       expect(meta.h1).toBe(1);
       const png = readFileSync(`out/og/${ogName(path)}.png`);
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
-      expect(readFileSync("out/sitemap.xml", "utf8")).toContain(`${path}</loc>`);
+      expect(readFileSync("out/sitemap.xml", "utf8")).toContain(`<loc>${meta.canonical}</loc>`);
+      if (path === "/" || path.startsWith("/projects/") && path !== "/projects/") {
+        const data = JSON.parse(await page.locator('script[type="application/ld+json"]').first().innerText());
+        expect(data["@context"]).toBe("https://schema.org");
+        expect(data.name).toBeTruthy();
+      }
     });
   });
 }
@@ -135,17 +154,30 @@ test("no broken links or anchors", async ({ page, request }) => {
   }
   await Promise.all(
     [...new Set(outside.map((l) => l.split("#")[0]))].map(async (l) => {
-      // Only a definite "not there" counts: LinkedIn answers robots with 999, and networks blip.
-      const r = await request.get(l, { timeout: 20_000 }).catch(() => null);
-      if (r && [404, 410].includes(r.status())) bad.push(`${r.status()} ${l}`);
+      // LinkedIn answers every robot with 999. Anything else has three tries to answer properly.
+      if (new URL(l).hostname.endsWith("linkedin.com")) return;
+      let got = "no answer";
+      for (let i = 0; i < 3; i++) {
+        const r = await request.get(l, { timeout: 12_000 }).catch(() => null);
+        if (r?.ok()) return;
+        if (r) got = String(r.status());
+      }
+      bad.push(`${got} ${l}`);
     }),
   );
   expect(bad).toEqual([]);
 });
 
-test("the résumé PDF is one page and holds no phone number", async ({ page }) => {
+test("robots.txt points at the sitemap", () => {
+  expect(readFileSync("out/robots.txt", "utf8")).toMatch(/Sitemap: https:\/\/\S+\/sitemap\.xml/);
+});
+
+test("the résumé PDF is one page, matches the web page and holds no phone number", async ({ page }) => {
   const pdf = readFileSync("out/Jackson-Zheng-Resume.pdf").toString("latin1");
   expect(pdf.match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1);
   await page.goto("/resume/");
-  expect(await page.locator("article").first().innerText()).not.toMatch(/\(\d{3}\)|\d{3}-\d{4}/);
+  const text = (await page.locator("article").first().innerText()).replace(/\s+/g, " ").trim();
+  // npm run assets writes this text and the PDF together, so a mismatch means the PDF is stale.
+  expect(readFileSync("content/resume.txt", "utf8").trim()).toBe(text);
+  expect(text).not.toMatch(/\(\d{3}\)|\d{3}-\d{4}/);
 });

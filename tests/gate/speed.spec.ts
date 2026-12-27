@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { pages } from "../../lib/pages";
 
 // Run on its own (npm run gate:speed): timings mean nothing while other tests share the CPU.
-for (const path of ["/", "/lab/", "/projects/hermit/"]) {
+for (const { path } of pages) {
   test(`loads fast on a slow phone: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const cdp = await page.context().newCDPSession(page);

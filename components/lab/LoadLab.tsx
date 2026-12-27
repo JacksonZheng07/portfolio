@@ -10,9 +10,13 @@ type Dot = { kind: Outcome; t0: number; lane: number };
 const ms = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`);
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-function verdict(s: Stats, rate: number, cache: boolean) {
+type Reading = Stats & { growing: boolean };
+
+function verdict(s: Reading, rate: number, cache: boolean) {
   if (s.refusedRate > 0.02) return `Overloaded. The database can serve ${DB_CAPACITY} requests a second and it's being asked for more, so ${pct(s.refusedRate)} are refused.`;
-  if (s.queue > 40) return cache ? "Draining. The cache is taking the popular reads and the queue is working itself off." : "Falling behind. Requests arrive faster than the database can answer.";
+  if (s.queue > 40 && !s.growing) return cache ? "Draining. The cache is taking the popular reads and the queue is working itself off." : "Draining. Requests now arrive slower than the database can answer.";
+  if (s.queue > 40 && cache) return "Falling behind. Even with the cache, more reads reach the database than it can answer.";
+  if (s.queue > 40) return "Falling behind. Requests arrive faster than the database can answer.";
   if (cache) return `Holding. ${pct(s.hitRate)} of reads never reach the database.`;
   return rate > DB_CAPACITY ? "Falling behind. Requests arrive faster than the database can answer." : "Holding. The database can keep up at this rate by itself.";
 }
@@ -27,7 +31,7 @@ export default function LoadLab({ compact }: { compact?: boolean }) {
     s.tick(2000);
     return s;
   });
-  const [stats, setStats] = useState(() => sim.stats());
+  const [stats, setStats] = useState<Reading>(() => ({ ...sim.stats(), growing: false }));
   const canvas = useRef<HTMLCanvasElement>(null);
   const redrawStill = useRef<() => void>(undefined);
 
@@ -122,11 +126,16 @@ export default function LoadLab({ compact }: { compact?: boolean }) {
       g.lineWidth = 1;
     };
 
+    const queues: number[] = [];
     const sample = () => {
       const s = sim.stats();
+      // Compared with two seconds ago, so the verdict doesn't flicker on noise.
+      queues.push(s.queue);
+      const growing = s.queue >= queues[0];
+      if (queues.length > 8) queues.shift();
       history.push(s.p95);
       if (history.length > HISTORY) history.shift();
-      return s;
+      return { ...s, growing };
     };
 
     const frame = (now: number) => {
@@ -151,9 +160,8 @@ export default function LoadLab({ compact }: { compact?: boolean }) {
     const settle = () => {
       for (let i = 0; i < HISTORY; i++) {
         sim.tick(250);
-        sample();
+        setStats(sample());
       }
-      setStats(sim.stats());
       draw(0);
     };
     // The first run of the config effect happens before this is set, so a still panel is drawn once, by the observer below.
@@ -185,6 +193,7 @@ export default function LoadLab({ compact }: { compact?: boolean }) {
     };
   }, [sim]);
 
+  const text = verdict(stats, rate, cache);
   const readouts = [
     ["Slowest 5%", ms(stats.p95)],
     ["From cache", pct(stats.hitRate)],
@@ -202,9 +211,11 @@ export default function LoadLab({ compact }: { compact?: boolean }) {
           </div>
         ))}
       </dl>
-      <p className="lab-verdict">{verdict(stats, rate, cache)}</p>
+      <p className="lab-verdict">{text}</p>
+      {/* Only the state, so a screen reader hears changes and not every new percentage. */}
+      <p role="status" className="sr-only">Database status: {text.split(".")[0]}</p>
       <div className="lab-controls">
-        <button type="button" aria-pressed={cache} onClick={() => setCache((c) => !c)} className="lab-button">
+        <button type="button" onClick={() => setCache((c) => !c)} className="lab-button">
           {cache ? "Turn the cache off" : "Turn the cache on"}
         </button>
         <label className="lab-range">

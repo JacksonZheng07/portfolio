@@ -20,6 +20,10 @@ jobs:
       - run: npm test
   site:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [gate, "gate:speed"]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -28,5 +32,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run build
-      - run: npm run gate
-      - run: npm run gate:speed
+      - run: npm run ${{ matrix.check }}

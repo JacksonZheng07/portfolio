@@ -22,8 +22,16 @@ export class LangError extends Error {
 }
 
 export const MAX_STEPS = 2000;
+// Anyone can type anything here, so every input that could freeze or crash the page has a limit.
+export const MAX_SOURCE = 5000, MAX_VALUES = 60, MAX_OUTPUT = 10_000;
+
+const exact = (v: number, line: number) => {
+  if (!Number.isFinite(v) || (Number.isInteger(v) && !Number.isSafeInteger(v))) throw new LangError("that number is too big to keep exact here", line);
+  return v;
+};
 
 export function tokenize(src: string): Tok[] {
+  if (src.length > MAX_SOURCE) throw new LangError(`programs here stop at ${MAX_SOURCE.toLocaleString("en-US")} characters`, 1);
   const out: Tok[] = [];
   const indents = [0];
   src.split("\n").forEach((raw, i) => {
@@ -62,14 +70,15 @@ export function tokenize(src: string): Tok[] {
   return out;
 }
 
-const POWER: Record<string, number> = {
+// A Map, so names like toString aren't mistaken for operators.
+const POWER = new Map(Object.entries({
   or: 1, and: 2, "==": 4, "!=": 4, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "//": 6, "%": 6, "**": 8,
-};
+}));
 const KEYWORDS = new Set(["if", "else", "while", "and", "or", "not", "True", "False", "print"]);
 
 export function parse(src: string): Stmt[] {
   const toks = tokenize(src);
-  let i = 0;
+  let i = 0, values = 0;
   const peek = () => toks[i];
   const is = (v: string) => (peek().t === "op" || peek().t === "name") && peek().v === v;
   const label = (k: Tok) => (k.t === "nl" || k.t === "end" ? "the end of the line" : k.t === "in" || k.t === "out" ? "a change of indent" : k.v);
@@ -80,8 +89,10 @@ export function parse(src: string): Stmt[] {
 
   const expr = (min = 0): Expr => {
     const k = toks[i++];
+    // Counting values bounds the depth of the tree too, whichever way it leans.
+    if (++values > MAX_VALUES) throw new LangError(`a line can hold at most ${MAX_VALUES} values`, k.line);
     let left: Expr;
-    if (k.t === "num") left = { k: "num", v: Number(k.v) };
+    if (k.t === "num") left = { k: "num", v: exact(Number(k.v), k.line) };
     else if (k.t === "str") left = { k: "str", v: k.v };
     else if (k.t === "op" && k.v === "(") {
       left = expr();
@@ -94,7 +105,7 @@ export function parse(src: string): Stmt[] {
 
     for (;;) {
       const o = peek();
-      const p = o.t === "op" || o.t === "name" ? POWER[o.v] : undefined;
+      const p = o.t === "op" || o.t === "name" ? POWER.get(o.v) : undefined;
       if (p === undefined || p < min) return left;
       i++;
       // ** binds to the right, everything else to the left. Its right side may start with a minus, which prefix parsing handles.
@@ -117,6 +128,7 @@ export function parse(src: string): Stmt[] {
     return body;
   };
   const stmt = (): Stmt => {
+    values = 0;
     const k = peek();
     if (k.t === "in") throw new LangError("unexpected indent", k.line);
     if (is("while")) {
@@ -190,17 +202,17 @@ export function evaluate(e: Expr, vars: Record<string, Value>, line: number): Va
   }
   if (typeof l !== "number" || typeof r !== "number") throw new LangError(`can't use ${e.op} on ${typeName(l)} and ${typeName(r)}`, e.line);
   switch (e.op) {
-    case "+": return l + r;
-    case "-": return l - r;
-    case "*": return l * r;
-    case "**": return l ** r;
+    case "+": return exact(l + r, e.line);
+    case "-": return exact(l - r, e.line);
+    case "*": return exact(l * r, e.line);
+    case "**": return exact(l ** r, e.line);
     case "<": return l < r;
     case ">": return l > r;
     case "<=": return l <= r;
     case ">=": return l >= r;
   }
   if (r === 0) throw new LangError("division by zero", e.line);
-  if (e.op === "/") return l / r;
+  if (e.op === "/") return exact(l / r, e.line);
   const q = Math.floor(l / r);
   // Python's remainder takes the sign of the divisor.
   return e.op === "//" ? q : l - q * r;
@@ -208,9 +220,9 @@ export function evaluate(e: Expr, vars: Record<string, Value>, line: number): Va
 
 /** Runs the program, yielding a snapshot after each statement so a page can step through it. */
 export function* run(prog: Stmt[]): Generator<Step> {
-  const vars: Record<string, Value> = {};
+  const vars: Record<string, Value> = Object.create(null);
   const out: string[] = [];
-  let steps = 0;
+  let steps = 0, printed = 0;
   const snap = (line: number): Step => {
     if (++steps > MAX_STEPS) throw new LangError(`stopped after ${MAX_STEPS.toLocaleString("en-US")} steps`, line);
     return { line, vars: { ...vars }, out: [...out] };
@@ -221,7 +233,9 @@ export function* run(prog: Stmt[]): Generator<Step> {
         vars[s.name] = evaluate(s.e, vars, s.line);
         yield snap(s.line);
       } else if (s.k === "print") {
-        out.push(s.args.map((a) => show(evaluate(a, vars, s.line))).join(" "));
+        const text = s.args.map((a) => show(evaluate(a, vars, s.line))).join(" ");
+        if ((printed += text.length) > MAX_OUTPUT) throw new LangError("that's more output than fits here", s.line);
+        out.push(text);
         yield snap(s.line);
       } else if (s.k === "if") {
         const yes = evaluate(s.cond, vars, s.line);
