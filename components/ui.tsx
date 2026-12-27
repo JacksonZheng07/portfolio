@@ -193,7 +193,7 @@ const paletteItems: PaletteItem[] = [
   { label: "The lab", hint: "Run something", href: "/lab/" },
   { label: "Experience", hint: "Page", href: "/experience/" },
   { label: "Résumé", hint: "Page and PDF", href: "/resume/" },
-  { label: "My story", hint: "Graphic novel", href: "/story/" },
+  { label: "My story", hint: "Photo essay", href: "/story/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },

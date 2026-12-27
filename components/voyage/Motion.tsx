@@ -112,19 +112,24 @@ export default function Motion() {
 
     // Decode what's left while the reader is still on the opening, so no scene decodes mid-scroll.
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1200));
-    const warm = idle(() => {
+    let warm = 0;
+    const warmUp = () => (warm = idle(() => {
       root.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((img) => {
         if (!img.offsetParent && !img.closest("[data-stage]")) return; // the hidden rendering of chapter 01
         img.loading = "eager";
         img.decode().catch(() => {});
       });
-    });
+    }) as number);
+    // Not before the page has loaded, or these compete with the opening photo on a slow connection.
+    if (document.readyState === "complete") warmUp();
+    else addEventListener("load", warmUp, { once: true });
 
     return () => {
+      removeEventListener("load", warmUp);
       save();
       removeEventListener("pagehide", save);
       history.scrollRestoration = "auto";
-      (window.cancelIdleCallback ?? clearTimeout)(warm as number);
+      (window.cancelIdleCallback ?? clearTimeout)(warm);
       mm.revert();
       base.revert();
     };
@@ -158,7 +163,7 @@ function reveals(root: HTMLElement, all: (sel: string, scope?: ParentNode) => HT
   );
 }
 
-/** Leaving the opening: the title lifts away fastest, the traveller less, and Manhattan comes closer. */
+/** Leaving the opening: the title lifts away and the bridge comes closer. */
 function prologue(root: HTMLElement) {
   const pro = root.querySelector("#prologue");
   const q = (n: string) => root.querySelector(`[data-j="${n}"]`);
@@ -166,19 +171,18 @@ function prologue(root: HTMLElement) {
   gsap
     .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: pro, start: "top top", end: "bottom top", scrub: true } })
     .to(q("p-title"), { y: vh(-24) }, 0)
-    .to(q("p-hero"), { y: vh(-7) }, 0)
     .to(q("p-horizon"), { scale: 1.3 }, 0);
 }
 
 /**
  * Chapter 01 as one camera move, scrubbed by scroll (positions are in story beats, ~0.6 screens each):
- *  0    New York: the camera tracks the walker; lamps sweep past, the close-up opens out of the street
+ *  0    New York: the camera tracks along the street; lamps sweep past, the close-up opens out of the street
  *  2.1  a northbound train pulls in across the street and stops on window 4
  *  4.4  the camera pushes into that window; the train pulls out and New York slides away behind it
- *  5.1  Boston slides in outside the glass; Jackson's own window seat appears over the carriage wall
+ *  5.1  Boston passes outside the glass; the tracks appear over the carriage wall
  *  7.2  the window opens out into the full riverbank; the arrival panel irises in
  *  8.9  a Green Line trolley crosses the frame and Northeastern is revealed behind it
- *  9.4  ISEC, EXP and PedX settle into depth while Jackson walks onto campus
+ *  9.4  prints of ISEC, Behrakis and PedX settle into depth
  */
 function journey(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>("[data-stage]");
@@ -195,7 +199,7 @@ function journey(root: HTMLElement) {
   const unit = () => train.offsetHeight / 600; // px per SVG unit; window 4 is 200 x 150 units
   const framed = () => (0.46 * innerWidth) / (200 * unit());
   const through = () => 1.25 * Math.max(innerWidth / (200 * unit()), innerHeight / (150 * unit()));
-  const [far, panel, walker, close, nyc] = ["n-far", "n-panel", "n-walker", "n-close", "nyc"].map(j);
+  const [far, panel, close, nyc] = ["n-far", "n-panel", "n-close", "nyc"].map(j);
   const [route, inset, arrival, trolley] = ["t-route", "t-inset", "o-arrival", "trolley"].map(j);
 
   // Coming up from the opening: the street settles into its frame before the pin takes over.
@@ -203,7 +207,6 @@ function journey(root: HTMLElement) {
     .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top bottom", end: "top top", scrub: true } })
     .fromTo(j("n-panel-art"), { scale: 1.16 }, { scale: 1 }, 0)
     .fromTo(far, { y: vh(16) }, { y: 0 }, 0)
-    .fromTo(walker, { xPercent: -45 }, { xPercent: 0 }, 0)
     .fromTo(narr(panel), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.35 }, 0.62);
   drawFrame(enter, frameOf(panel), 0.05, 0.75);
 
@@ -219,7 +222,6 @@ function journey(root: HTMLElement) {
   // New York
   tl.fromTo(far, { x: 0 }, { x: vw(-4), duration: 4.4 }, 0)
     .fromTo(panel, { x: 0 }, { x: vw(-12), duration: 4.4 }, 0)
-    .fromTo(walker, { x: 0 }, { x: vw(7), duration: 4.4 }, 0)
     .fromTo(j("lamps"), { x: vw(10) }, { x: vw(-200), duration: 4.4 }, 0)
     .fromTo(close, { xPercent: -260, yPercent: 120, scale: 0.18, autoAlpha: 0 }, { xPercent: 0, yPercent: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: "power3.out" }, 0.5)
     .fromTo(narr(close.parentElement!), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.5, ease: "power2.out" }, 1.5);
@@ -235,12 +237,10 @@ function journey(root: HTMLElement) {
     .to(j("tracks"), { autoAlpha: 0, duration: 0.4 }, 4.5)
     .to(nyc, { x: vw(-105), duration: 1.8, ease: "power2.in" }, 4.9)
     .to(far, { x: vw(58), scale: 0.8, autoAlpha: 0, duration: 1.8, ease: "power1.in" }, 4.9)
-    .fromTo(j("o-boston"), { x: vw(48) }, { x: 0, duration: 2.2, ease: "power2.out" }, 5.1)
-    .fromTo(j("o-water"), { x: 0 }, { x: vw(-36), duration: 6.5 }, 4.4)
-    .fromTo(j("o-sky"), { x: 0 }, { x: vw(-8), duration: 6.5 }, 4.4)
+    .fromTo(j("o-boston"), { x: 0 }, { x: vw(-24), duration: 6.5 }, 4.4)
     .set(nyc, { autoAlpha: 0 }, 6.8);
 
-  // aboard: the route overhead, Jackson at his own window
+  // aboard: the route overhead, the tracks behind
   const insetPanel = inset.querySelector(".panel")!;
   tl.fromTo(route, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, 5.2)
     .fromTo(route.querySelector("[data-draw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2 }, 5.4)
@@ -272,20 +272,7 @@ function journey(root: HTMLElement) {
   tl.fromTo(j("c-isec"), { x: vw(8), y: vh(4) }, { x: 0, y: 0, duration: 2.4, ease: "power2.out" }, 9.4)
     .fromTo(j("c-exp"), { x: vw(14) }, { x: 0, duration: 2.4, ease: "power2.out" }, 9.4)
     .fromTo(j("c-pedx"), { x: vw(22) }, { x: 0, duration: 2.2, ease: "power2.out" }, 9.3)
-    .fromTo(j("c-walker"), { x: vw(-22) }, { x: vw(28), duration: 2.4 }, 9.6)
     .fromTo(narr(j("c-note")), { clipPath: WIPE.from }, { clipPath: WIPE.to, duration: 0.45, ease: "power2.out" }, 10.4)
     .fromTo(stage.querySelectorAll("[data-tag]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.15, ease: "power2.out" }, 10.6)
     .to({}, { duration: 0.4 }, 12);
-
-  // secondary motion, running only while the stage is on screen
-  const ambient = [
-    gsap.to(j("o-sail"), { y: -6, rotation: 3, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }),
-    gsap.to(stage.querySelectorAll('[data-j="o-water"] img'), { x: 18, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.6, paused: true }),
-  ];
-  ScrollTrigger.create({
-    trigger: stage,
-    start: "top bottom",
-    end: () => tl.scrollTrigger!.end + innerHeight,
-    onToggle: (s) => ambient.forEach((a) => (s.isActive ? a.play() : a.pause())),
-  });
 }

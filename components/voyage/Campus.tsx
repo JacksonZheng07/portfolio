@@ -1,6 +1,5 @@
 import timeline from "@/content/timeline.json";
-import type { InkName } from "@/lib/voyage-assets";
-import { ChapterMark, ComicPanel, Mono, NarrationBox, ParallaxLayer } from "./comic";
+import { ChapterMark, ComicPanel, Mono, NarrationBox, ParallaxLayer, type PhotoName } from "./comic";
 
 const { education, academic } = timeline;
 
@@ -16,8 +15,8 @@ const subjects = [
 const current = academic.find((t) => "current" in t && t.current);
 
 // Smaller panels set around the arrival shot, each at its own size and offset.
-const around: { art: InkName; name: string; className: string }[] = [
-  { art: "snell-library", name: "Snell Library", className: "col-span-12 sm:col-span-6 md:col-span-4 md:-mt-24 md:ml-8" },
+const around: { art: PhotoName; name: string; className: string }[] = [
+  { art: "centennial-common", name: "Centennial Common", className: "col-span-12 sm:col-span-6 md:col-span-4 md:-mt-24 md:ml-8" },
   { art: "shillman-hall", name: "Shillman Hall", className: "col-span-6 md:col-span-3 md:mt-10" },
   { art: "krentzman-quad", name: "Krentzman Quad", className: "col-span-6 md:col-span-5 md:-mt-6" },
 ];
@@ -30,16 +29,15 @@ export default function Campus() {
 
         {/* the arrival: one establishing shot with the manifest in its margin */}
         <div className="mt-10 grid grid-cols-12 gap-5 md:mt-14 md:gap-6">
-          <ComicPanel className="col-span-12 md:col-span-8" label="Arriving on campus between ISEC and EXP">
+          <ComicPanel className="col-span-12 md:col-span-8" label="Arriving on campus over the PedX bridge">
             <ParallaxLayer
-              name="neu-arrival"
-              alt="Jackson, seen from behind with his backpack, walking onto Northeastern's campus between ISEC, EXP and the PedX bridge"
+              name="campus-arrival"
+              alt="The PedX bridge curving onto Northeastern's campus beside ISEC, with the Boston skyline behind"
               className="w-full"
             />
             <div aria-hidden="true" className="absolute inset-0 hidden font-mono text-[11px] uppercase tracking-[0.18em] sm:block">
-              <span className="absolute left-[10%] top-[8%] bg-v-ink px-1.5 py-0.5 text-v-off">ISEC</span>
-              <span className="absolute right-[16%] top-[44%] bg-v-ink px-1.5 py-0.5 text-v-off">PedX</span>
-              <span className="absolute right-[10%] top-[8%] bg-v-ink px-1.5 py-0.5 text-v-off">EXP</span>
+              <span className="absolute right-[8%] top-[8%] bg-v-ink px-1.5 py-0.5 text-v-off">ISEC</span>
+              <span className="absolute bottom-[10%] left-[42%] bg-v-ink px-1.5 py-0.5 text-v-off">PedX</span>
             </div>
           </ComicPanel>
 
@@ -67,10 +65,12 @@ export default function Campus() {
           ))}
         </div>
 
-        {/* studying: the figure at the desk, coursework set in the margins around him */}
+        {/* studying: the ISEC atrium, coursework set in its margins */}
         <div className="mt-20 grid grid-cols-12 items-start gap-6 md:mt-28">
           <div className="col-span-12 md:col-span-4">
-            <ParallaxLayer name="studying" alt="Jackson typing on a laptop with books stacked beside him" className="w-[80%] max-w-[360px] md:w-full" />
+            <ComicPanel label="Inside ISEC">
+              <ParallaxLayer name="isec-atrium" alt="The spiral staircase inside the ISEC atrium" className="w-full" />
+            </ComicPanel>
             {current && (
               <NarrationBox dark tag={`Currently · ${current.term}`} className="mt-6">
                 {current.courses.map((c) => c.name).join(" · ")}

@@ -1,6 +1,7 @@
 import timeline from "@/content/timeline.json";
 import { site } from "@/lib/site";
-import { ChapterMark, ComicPanel, Mono, ParallaxLayer, Sun } from "./comic";
+import photos from "@/content/photos.json";
+import { ChapterMark, ComicPanel, Mono, ParallaxLayer } from "./comic";
 
 // Reflections, each drawn from the work it came out of; nothing here is a claim the projects don't back.
 const entries = [
@@ -17,7 +18,16 @@ const tally = [
 ];
 const current = timeline.academic.find((t) => "current" in t && t.current);
 
-/** Chapter 05: a two-page journal spread. */
+/** "CC BY-SA 4.0" -> its page on creativecommons.org */
+const licenseUrl = (l: string) => `https://creativecommons.org/licenses/${l.slice(3).toLowerCase().replace(" ", "/")}/`;
+
+/** A project screenshot, cropped to the top and printed in the page's ink. */
+const Shot = ({ src, alt }: { src: string; alt: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- static export, images are pre-sized WebP
+  <img src={src} alt={alt} width={1600} height={1000} loading="lazy" decoding="async" className="aspect-square w-full object-cover object-left-top mix-blend-multiply grayscale" />
+);
+
+/** Chapter 04: a two-page journal spread. */
 export function CaptainsLog() {
   return (
     <section id="log" data-chapter="04" aria-labelledby="log-title" className="relative pt-28 md:pt-40">
@@ -42,11 +52,11 @@ export function CaptainsLog() {
           {/* right page */}
           <div className="ruled relative border-t-2 border-v-ink p-6 md:border-t-0 md:p-10">
             <div className="grid grid-cols-2 gap-4">
-              <ComicPanel label="Thinking it through">
-                <ParallaxLayer name="portrait-thinking" alt="Jackson, chin on hand, thinking" className="w-full" />
+              <ComicPanel label="Hermit">
+                <Shot src="/shots/hermit.webp" alt="Hermit, built at HackPrinceton" />
               </ComicPanel>
-              <ComicPanel className="mt-8" label="Laughing">
-                <ParallaxLayer name="portrait-smile" alt="Jackson laughing" className="w-full" />
+              <ComicPanel className="mt-8" label="AfterCare">
+                <Shot src="/shots/aftercare.webp" alt="AfterCare, built at VitalHack" />
               </ComicPanel>
             </div>
 
@@ -66,7 +76,6 @@ export function CaptainsLog() {
 
             {current && (
               <div className="mt-8 flex items-start gap-4">
-                <ParallaxLayer name="pocket-compass" className="w-14 shrink-0 md:w-16" />
                 <div>
                   <Mono className="text-v-char">Currently studying</Mono>
                   <p className="mt-1 font-hand text-2xl leading-tight">{current.courses.map((c) => c.name).join(", ")}</p>
@@ -98,23 +107,9 @@ export function Epilogue() {
         </h2>
       </div>
 
-      {/* the closing scene: the sun on the horizon and a ship heading for it */}
-      <div aria-hidden="true" className="relative -mt-4 h-[clamp(260px,42vw,520px)]">
-        <div data-speed="16" className="absolute bottom-[34%] left-1/2 w-[min(70vw,600px)] -translate-x-1/2">
-          <Sun />
-        </div>
-        <ParallaxLayer name="clouds" speed={-14} className="absolute left-[6%] top-[22%] w-[min(28vw,320px)] opacity-80" />
-        <ParallaxLayer name="lighthouse-coast" className="absolute bottom-[34%] left-0 w-[min(40vw,560px)] opacity-80" />
-        <ParallaxLayer name="boston-skyline" className="absolute bottom-[34%] right-[3%] w-[min(26vw,300px)] opacity-70" />
-        <span className="absolute inset-x-0 bottom-[34%] h-0.5 bg-v-ink" />
-        <div data-drift="70" className="absolute bottom-[12%] left-[14%] w-[min(34vw,240px)]">
-          <ParallaxLayer name="sailing-ship" className="w-full" />
-        </div>
-        <div className="absolute inset-x-0 -bottom-2 flex">
-          <ParallaxLayer name="wave" className="w-1/3 min-w-[260px]" />
-          <ParallaxLayer name="wave" className="w-1/3 min-w-[260px] -scale-x-100" />
-          <ParallaxLayer name="wave" className="w-1/3 min-w-[260px]" />
-        </div>
+      {/* the closing scene: Boston Light, its sky fading into the page */}
+      <div className="relative [mask-image:linear-gradient(180deg,transparent,#000_35%)]">
+        <ParallaxLayer name="boston-light" alt="Boston Light on Little Brewster Island at dusk" className="h-[clamp(300px,54vw,860px)]! w-full object-cover" />
       </div>
 
         <footer className="relative border-t-2 border-v-ink bg-v-ink text-v-off">
@@ -138,6 +133,18 @@ export function Epilogue() {
             <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
             <a href="#prologue" className="hover:text-v-off">↑ Back to the beginning</a>
           </div>
+          <details className="mx-auto max-w-[1400px] border-t border-v-char px-5 py-3 text-[13px] text-v-off/80 md:px-8">
+            <summary className="w-max cursor-pointer py-1">Photo credits</summary>
+            <p className="mt-2">Photos from Wikimedia Commons, cropped and printed in one ink. The adapted versions keep each photo&apos;s license.</p>
+            <ul className="mt-3 grid gap-x-8 gap-y-2 pb-4 md:grid-cols-2">
+              {Object.values(photos).map((p) => (
+                <li key={p.src}>
+                  <a href={p.page} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-v-orange">{p.title}</a>, {p.by},{" "}
+                  {p.license === "Public domain" ? "public domain" : <a href={licenseUrl(p.license)} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-v-orange">{p.license}</a>}
+                </li>
+              ))}
+            </ul>
+          </details>
         </footer>
     </section>
   );

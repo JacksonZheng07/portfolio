@@ -1,10 +1,12 @@
 import { useId } from "react";
-import { ink, type InkName } from "@/lib/voyage-assets";
+import photos from "@/content/photos.json";
+
+export type PhotoName = keyof typeof photos;
 
 /**
- * One ink drawing from the asset pack. `speed` is a parallax travel in px across its section
+ * One photo, printed in black ink on the page's orange. Sources and licenses are in content/photos.json. `speed` is a parallax travel in px across its section
  * (negative drifts up, i.e. farther away); `fade` lets a decorative layer ease in. Both are
- * desktop/motion-only extras: without them the drawing simply sits where the layout puts it.
+ * desktop/motion-only extras: without them the photo simply sits where the layout puts it.
  * Keep transform classes off anything with `speed`: GSAP owns its transform.
  */
 export function ParallaxLayer({
@@ -16,7 +18,7 @@ export function ParallaxLayer({
   fade,
   priority,
 }: {
-  name: InkName;
+  name: PhotoName;
   alt?: string;
   className?: string;
   style?: React.CSSProperties;
@@ -24,11 +26,14 @@ export function ParallaxLayer({
   fade?: boolean;
   priority?: boolean;
 }) {
-  const a = ink[name];
+  const a = photos[name];
   return (
     // eslint-disable-next-line @next/next/no-img-element -- static export, images are pre-sized WebP
     <img
       src={a.src}
+      // The two photos that fill the screen come in a phone size too.
+      srcSet={a.src.endsWith(".avif") ? `${a.src.replace(".avif", "-800.avif")} 800w, ${a.src} ${a.w}w` : undefined}
+      sizes={a.src.endsWith(".avif") ? "(max-width: 767px) 50vw, 100vw" : undefined}
       width={a.w}
       height={a.h}
       alt={alt}
@@ -159,24 +164,4 @@ export function Rails({ d, className = "" }: { d: string; className?: string }) 
 /** Small mono label: technical information set like a chart annotation. */
 export function Mono({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <p className={`font-mono text-[11px] uppercase tracking-[0.18em] ${className}`}>{children}</p>;
-}
-
-/** The setting sun: a halftone disc sinking behind ruled horizon lines. Drawn, so it stays crisp at any size. */
-export function Sun({ className = "" }: { className?: string }) {
-  // Two suns share the page; a fixed pattern id would make one paint with the other's pattern.
-  const dots = useId();
-  return (
-    <svg viewBox="0 0 200 120" aria-hidden="true" className={`w-full ${className}`}>
-      <defs>
-        <pattern id={dots} width="6" height="6" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="3" r="1.3" fill="var(--color-v-ink)" />
-        </pattern>
-      </defs>
-      <path d="M22 100 A78 78 0 0 1 178 100 Z" fill={`url(#${dots})`} opacity=".55" />
-      <path d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="var(--color-v-ink)" strokeWidth="1.6" />
-      {[100, 106, 111, 115, 118].map((y, i) => (
-        <line key={y} x1={20 + i * 14} x2={180 - i * 14} y1={y} y2={y} stroke="var(--color-v-ink)" strokeWidth={1.6 - i * 0.25} />
-      ))}
-    </svg>
-  );
 }

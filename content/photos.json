@@ -1,0 +1,200 @@
+{
+  "manhattan-bridge": {
+    "src": "/story/manhattan-bridge.avif",
+    "w": 1600,
+    "h": 965,
+    "title": "Brooklyn, NYC (2014) - 15",
+    "by": "Another Believer",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brooklyn,_NYC_(2014)_-_15.jpg"
+  },
+  "manhattan-skyline": {
+    "src": "/story/manhattan-skyline.webp",
+    "w": 900,
+    "h": 346,
+    "title": "Lower Manhattan skyline and Brooklyn Bridge from the East River, New York",
+    "by": "Christian David",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_skyline_and_Brooklyn_Bridge_from_the_East_River,_New_York.jpg"
+  },
+  "orchard-street": {
+    "src": "/story/orchard-street.webp",
+    "w": 1200,
+    "h": 800,
+    "title": "Orchard Street Manhattan IMG 9187",
+    "by": "Gryffindor",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Orchard_Street_Manhattan_IMG_9187.JPG"
+  },
+  "fire-escapes": {
+    "src": "/story/fire-escapes.webp",
+    "w": 640,
+    "h": 640,
+    "title": "97 Orchard Street Front",
+    "by": "Fletcher6",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:97_Orchard_Street_Front.jpg"
+  },
+  "northeast-corridor": {
+    "src": "/story/northeast-corridor.webp",
+    "w": 1000,
+    "h": 667,
+    "title": "Wires, Wires Everywhere (6468558851)",
+    "by": "jpmueller99",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wires,_Wires_Everywhere_(6468558851).jpg"
+  },
+  "back-bay": {
+    "src": "/story/back-bay.webp",
+    "w": 1700,
+    "h": 1026,
+    "title": "Boating on the Charles River",
+    "by": "Eric Kilby",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boating_on_the_Charles_River.jpg"
+  },
+  "charles-basin": {
+    "src": "/story/charles-basin.webp",
+    "w": 1100,
+    "h": 769,
+    "title": "Sailboats on the Charles River (51580942691)",
+    "by": "Nick Ledford",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sailboats_on_the_Charles_River_(51580942691).jpg"
+  },
+  "charles-sailing": {
+    "src": "/story/charles-sailing.webp",
+    "w": 900,
+    "h": 529,
+    "title": "Boston Skyline from Charles river",
+    "by": "EgorovaSvetlana",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boston_Skyline_from_Charles_river.jpg"
+  },
+  "green-line": {
+    "src": "/story/green-line.webp",
+    "w": 800,
+    "h": 615,
+    "title": "Outbound train on South Huntington Avenue (2), September 2022",
+    "by": "Pi.1415926535",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Outbound_train_on_South_Huntington_Avenue_(2),_September_2022.JPG"
+  },
+  "isec": {
+    "src": "/story/isec.webp",
+    "w": 1000,
+    "h": 690,
+    "title": "ISEC Northeastern 2",
+    "by": "Edward Orde",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ISEC_Northeastern_2.jpg"
+  },
+  "isec-bridge": {
+    "src": "/story/isec-bridge.webp",
+    "w": 1200,
+    "h": 750,
+    "title": "ISEC Pedestrian Bridge - Northeastern University (54954549020)",
+    "by": "ajay_suresh",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ISEC_Pedestrian_Bridge_-_Northeastern_University_(54954549020).jpg"
+  },
+  "campus-arrival": {
+    "src": "/story/campus-arrival.webp",
+    "w": 1200,
+    "h": 800,
+    "title": "ISEC Pedestrian Bridge 01",
+    "by": "Edward Orde",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ISEC_Pedestrian_Bridge_01.jpg"
+  },
+  "behrakis": {
+    "src": "/story/behrakis.webp",
+    "w": 1000,
+    "h": 690,
+    "title": "Bouvé College of Health Sciences - Northeastern University (54953357362)",
+    "by": "ajay_suresh",
+    "license": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bouv%C3%A9_College_of_Health_Sciences_-_Northeastern_University_(54953357362).jpg"
+  },
+  "centennial-common": {
+    "src": "/story/centennial-common.webp",
+    "w": 900,
+    "h": 621,
+    "title": "Centennial Common, Northeastern University",
+    "by": "Piotrus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Centennial_Common,_Northeastern_University.jpg"
+  },
+  "shillman-hall": {
+    "src": "/story/shillman-hall.webp",
+    "w": 800,
+    "h": 593,
+    "title": "Shillman Hall 03, Northeastern University",
+    "by": "Piotrus",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shillman_Hall_03,_Northeastern_University.jpg"
+  },
+  "krentzman-quad": {
+    "src": "/story/krentzman-quad.webp",
+    "w": 900,
+    "h": 529,
+    "title": "Northeastern University - Krentzman Quadrangle, Huntington Ave",
+    "by": "Eden Aviv",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Northeastern_University_-_Krentzman_Quadrangle,_Huntington_Ave.jpg"
+  },
+  "isec-atrium": {
+    "src": "/story/isec-atrium.webp",
+    "w": 760,
+    "h": 895,
+    "title": "Northeastern University Interdisciplinary Science & Engineering Complex Interior",
+    "by": "CarpenterNorth",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Northeastern_University_Interdisciplinary_Science_%26_Engineering_Complex_Interior.jpg"
+  },
+  "server-room": {
+    "src": "/story/server-room.webp",
+    "w": 1000,
+    "h": 769,
+    "title": "139 Server Room 01",
+    "by": "Indrajit Das",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:139_Server_Room_01.jpg"
+  },
+  "boston-aerial": {
+    "src": "/story/boston-aerial.webp",
+    "w": 1000,
+    "h": 667,
+    "title": "Back Bay skyline and Charles River from above the Fenway, Boston, 2026-12-01",
+    "by": "Alexander Szeremeta",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Back_Bay_skyline_and_Charles_River_from_above_the_Fenway,_Boston,_2026-12-01.jpg"
+  },
+  "mid-hudson-bridge": {
+    "src": "/story/mid-hudson-bridge.webp",
+    "w": 900,
+    "h": 621,
+    "title": "Mid-Hudson Br",
+    "by": "Crispy1995",
+    "license": "Public domain",
+    "page": "https://commons.wikimedia.org/wiki/File:Mid-Hudson_Br.jpg"
+  },
+  "boston-light": {
+    "src": "/story/boston-light.avif",
+    "w": 1600,
+    "h": 912,
+    "title": "Boston Light Evening",
+    "by": "MBTafan2011",
+    "license": "CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Boston_Light_Evening.JPG"
+  },
+  "home-bridge": {
+    "src": "/story/home-bridge.webp",
+    "w": 1400,
+    "h": 1000,
+    "title": "Lower Manhattan skyline, Manhattan Bridge, and One Manhattan Square from East River Ferry, New York Harbor - 20200904",
+    "by": "Andre Carrotflower",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_skyline,_Manhattan_Bridge,_and_One_Manhattan_Square_from_East_River_Ferry,_New_York_Harbor_-_20200904.jpg"
+  }
+}

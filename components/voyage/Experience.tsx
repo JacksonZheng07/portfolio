@@ -64,7 +64,7 @@ export default function Experience() {
       <div className="mx-auto w-full max-w-[1320px] px-5 md:px-10">
         <ChapterMark n="03" id="experience-title" title="Learning to navigate" kicker="Every port taught me a new instrument." />
 
-        {/* in port now: the workstation, annotated like a blueprint */}
+        {/* in port now: annotated like a blueprint */}
         <article className="mt-10 md:mt-14" aria-labelledby="dealwire-title">
           <p className="inline-flex items-center gap-2 bg-v-ink px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-v-off">
             <span aria-hidden="true">●</span>In port · current
@@ -76,8 +76,8 @@ export default function Experience() {
 
           <div className="blueprint relative mt-8 grid grid-cols-12 gap-5 border-2 border-v-ink p-4 md:gap-8 md:p-8">
             <Mono className="col-span-12 text-v-char">Sheet 03.1 · Engineering log · Dealwire</Mono>
-            <ComicPanel className="col-span-12 md:col-span-6" label="At the workstation">
-              <ParallaxLayer name="workstation" alt="Jackson at his desk, chin on hand, reading code on the monitors behind his laptop" className="w-full" />
+            <ComicPanel className="col-span-12 md:col-span-6" label="Server racks">
+              <ParallaxLayer name="server-room" alt="Racks of servers in a server room" className="w-full" />
               <NarrationBox className="absolute bottom-3 left-3 right-3 text-[14px] md:bottom-4 md:left-4 md:right-auto md:max-w-[19rem]">
                 {dealwireCase.summary}
               </NarrationBox>
@@ -117,8 +117,8 @@ export default function Experience() {
           <Mono className="relative text-v-char">The route ahead · two ports plotted</Mono>
           <ol className="relative mt-8 space-y-16 md:space-y-24">
             <Destination flag="Next port · incoming" company="Klaviyo" roleName={role("Klaviyo")} dates="Spring 2027 · Jan — May" place="Boston, MA" className="md:pr-[22%]">
-              <ComicPanel dashed label="Looking out at the hills ahead">
-                <ParallaxLayer name="back-view" alt="Jackson seen from behind, looking out over hills toward the horizon" className="w-full" />
+              <ComicPanel dashed label="Boston from the air">
+                <ParallaxLayer name="boston-aerial" alt="Back Bay and the Charles River from the air" className="w-full" />
               </ComicPanel>
             </Destination>
             <Destination
@@ -130,7 +130,9 @@ export default function Experience() {
               place="Poughkeepsie, NY"
               className="md:pl-[22%]"
             >
-              <ParallaxLayer name="seated" alt="Jackson sitting on a rock, looking up" className="w-[80%] max-w-[320px] sm:w-full" />
+              <ComicPanel dashed label="Poughkeepsie">
+                <ParallaxLayer name="mid-hudson-bridge" alt="Driving over the Mid-Hudson Bridge at Poughkeepsie" className="w-full" />
+              </ComicPanel>
             </Destination>
           </ol>
           <p className="mt-10 max-w-md border-l-2 border-dashed border-v-ink pl-4 text-[15px] leading-relaxed md:ml-[22%]">

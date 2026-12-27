@@ -25,8 +25,8 @@ function JourneyStatic() {
         <div className="relative mt-10 grid grid-cols-12 gap-5 md:mt-14 md:gap-6">
           <ComicPanel className="col-span-12 md:col-span-9" label="A Lower East Side street">
             <ParallaxLayer
-              name="nyc-street"
-              alt="Jackson on a Lower East Side street lined with fire escapes and storefronts, the Empire State Building beyond and an elevated railway alongside"
+              name="orchard-street"
+              alt="Orchard Street on the Lower East Side, lined with fire escapes and shop signs"
               className="w-full"
             />
             <NarrationBox className="absolute left-3 top-3 max-w-[15rem] md:left-5 md:top-5 md:max-w-[17rem]">
@@ -34,8 +34,8 @@ function JourneyStatic() {
             </NarrationBox>
           </ComicPanel>
           <div className="col-span-12 grid grid-cols-2 items-end gap-5 md:col-span-3 md:flex md:flex-col md:items-stretch md:justify-end md:gap-8">
-            <ComicPanel reveal="emerge" className="relative z-10 md:-ml-28 md:w-[calc(100%+7rem)]" label="Close-up: looking up at the buildings">
-              <ParallaxLayer name="portrait-up" alt="Close-up of Jackson looking up" className="w-full" />
+            <ComicPanel reveal="emerge" className="relative z-10 md:-ml-28 md:w-[calc(100%+7rem)]" label="Fire escapes on Orchard Street">
+              <ParallaxLayer name="fire-escapes" alt="Fire escapes on a brick tenement at 97 Orchard Street" className="w-full" />
             </ComicPanel>
             <div className="md:pb-14">
               <NarrationBox dark>New York City, all my life, until Northeastern.</NarrationBox>
@@ -57,15 +57,14 @@ function JourneyStatic() {
             <div className="col-span-12 flex flex-col gap-6 md:col-span-4 md:justify-between">
               <NarrationBox tag="New York" className="max-w-xs">Leaving the Lower East Side.</NarrationBox>
               <div aria-hidden="true">
-                <ParallaxLayer name="nyc-skyline" className="w-[70%] max-w-[260px] opacity-80 md:w-full" />
-                <span className="block h-0.5 bg-v-ink" />
+                <ParallaxLayer name="manhattan-skyline" className="w-full border-2 border-v-ink" />
                 <Mono className="mt-2 text-v-char">Manhattan, behind</Mono>
               </div>
             </div>
             <ComicPanel reveal="wipe-l" className="col-span-12 md:col-span-8" label="The train north">
               <ParallaxLayer
-                name="train-boston"
-                alt="Inside the train: Jackson at the window as a commuter rail runs beside the river and the Boston skyline appears"
+                name="northeast-corridor"
+                alt="Railway tracks and overhead wires on the Northeast Corridor"
                 className="w-full"
               />
               <NarrationBox className="absolute bottom-3 right-3 max-w-[15rem] md:bottom-5 md:right-5">
@@ -75,27 +74,20 @@ function JourneyStatic() {
           </div>
         </div>
 
-        <div aria-hidden="true" className="relative mt-16 h-[clamp(120px,16vw,200px)] md:mt-24">
-          <span className="absolute inset-x-0 bottom-8 h-0.5 bg-v-ink" />
-          <ParallaxLayer name="boston-skyline" speed={-24} className="absolute bottom-8 right-[6%] w-[min(70vw,520px)]" />
-          <ParallaxLayer name="sailboat" fade className="absolute bottom-6 left-[28%] w-10 md:w-14" />
-          <ParallaxLayer name="waves" className="absolute -bottom-2 left-[8%] w-[min(40vw,320px)] opacity-70" />
-        </div>
-
         <div className="relative mt-12 grid grid-cols-12 gap-5 md:mt-16 md:gap-6">
           <ComicPanel reveal="iris" className="col-span-12 md:col-span-7" label="Boston, from the Charles">
-            <ParallaxLayer name="boston-arrival" alt="Jackson by the Charles River, looking up at the Prudential Tower beyond a stone bridge" className="w-full" />
+            <ParallaxLayer name="charles-basin" alt="Sailboats moored on the Charles River below the Back Bay skyline" className="w-full" />
             <NarrationBox dark tag="Boston, MA" className="absolute left-3 top-3 max-w-[14rem] md:left-5 md:top-5">
               A new city. A new chapter.
             </NarrationBox>
           </ComicPanel>
           <div className="col-span-12 flex flex-col gap-5 md:col-span-5 md:gap-6 md:pt-20">
             <ComicPanel reveal="rise" className="md:-ml-16" label="The Charles River and Back Bay">
-              <ParallaxLayer name="charles-river" alt="A sailboat on the Charles River below the Back Bay skyline" className="w-full" />
+              <ParallaxLayer name="charles-sailing" alt="Sailboats racing on the Charles River in front of Boston" className="w-full" />
             </ComicPanel>
             <div className="grid grid-cols-5 items-start gap-5">
               <ComicPanel className="col-span-3" label="A Green Line trolley">
-                <ParallaxLayer name="mbta-green-line" alt="An MBTA Green Line trolley" className="w-full" />
+                <ParallaxLayer name="green-line" alt="A Green Line trolley on South Huntington Avenue" className="w-full" />
               </ComicPanel>
               <Note className="col-span-2 pt-2">The Green Line, Back Bay, the Charles.</Note>
             </div>
@@ -140,6 +132,28 @@ function Train() {
   );
 }
 
+/** A Green Line car, side on, drawn like the train above. Its middle hides the edge of the wipe to campus. */
+function Trolley() {
+  return (
+    <svg viewBox="0 0 850 600" className="h-full w-auto" aria-hidden="true">
+      <path d="M400 70l60-52h90M460 18l50 52" fill="none" stroke="var(--color-v-ink)" strokeWidth="7" />
+      <rect x="120" y="66" width="610" height="34" rx="10" fill="var(--color-v-ink)" />
+      <rect x="10" y="94" width="830" height="410" rx="40" fill="var(--color-v-ink)" stroke="var(--color-v-orange)" strokeWidth="6" />
+      {[50, 270, 390, 510, 710].map((x) => <rect key={x} x={x} y="150" width="90" height="130" rx="10" fill="var(--color-v-off)" />)}
+      {[158, 618].map((x) => (
+        <g key={x} fill="none" stroke="var(--color-v-orange)" strokeWidth="5">
+          <rect x={x} y="140" width="76" height="350" rx="6" />
+          <path d={`M${x + 38} 140v350`} />
+        </g>
+      ))}
+      {[[24, 126], [242, 368], [702, 124]].map(([x, w]) => <rect key={x} x={x} y="330" width={w} height="16" fill="var(--color-v-orange)" />)}
+      {[170, 250, 600, 680].map((x) => (
+        <g key={x}><circle cx={x} cy="538" r="40" fill="var(--color-v-ink)" /><circle cx={x} cy="538" r="13" fill="var(--color-v-orange)" /></g>
+      ))}
+    </svg>
+  );
+}
+
 /** A cast-iron street lamp, drawn so it stays crisp when it sweeps past the camera. */
 function Lamp({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
@@ -173,26 +187,12 @@ function JourneyStage() {
 
         {/* outside the window: the Charles, Back Bay, and Boston from the riverbank */}
         <div data-j="outside" className="paper absolute inset-0">
-          <div data-j="o-sky" className="absolute inset-0">
-            <ParallaxLayer name="thin-clouds" className="absolute left-[10vw] top-[15vh] w-[28vw] opacity-70" />
-            <ParallaxLayer name="birds" className="absolute left-[46vw] top-[24vh] w-[12vw] opacity-80" />
-          </div>
-          <span className="absolute inset-x-0 top-[64vh] h-0.5 bg-v-ink" />
-          <div data-j="o-boston" className="absolute bottom-[36vh] left-[14vw] w-[60vw]">
-            <ParallaxLayer name="boston-back-bay" alt="The Back Bay skyline and the Prudential Tower across the river" className="w-full" />
-          </div>
-          <div data-j="o-water" className="absolute left-0 top-[67vh] h-[30vh] w-[140vw]">
-            <ParallaxLayer name="water-ripples" className="absolute left-[4vw] top-[2vh] w-[30vw] opacity-80" />
-            <ParallaxLayer name="waves" className="absolute left-[46vw] top-[9vh] w-[22vw] opacity-70" />
-            <ParallaxLayer name="water-ripples" className="absolute left-[82vw] top-[3vh] w-[28vw] opacity-70" />
-            <ParallaxLayer name="waves" className="absolute left-[118vw] top-[12vh] w-[18vw] opacity-60" />
-          </div>
-          <div data-j="o-sail" className="absolute left-[30vw] top-[57vh] w-[4.5vw]">
-            <ParallaxLayer name="sailboat" className="w-full" />
+          <div data-j="o-boston" className="absolute inset-y-0 left-0 w-[125vw]">
+            <ParallaxLayer name="back-bay" alt="The Back Bay skyline across the Charles River" className="!h-full w-full object-cover" />
           </div>
           <div data-j="o-arrival" className="absolute right-[4vw] top-[calc(48px+8vh)] w-[min(30vw,52vh)]">
             <ComicPanel reveal={null} label="Boston, from the Charles">
-              <ParallaxLayer name="boston-arrival" alt="Jackson by the Charles River, looking up at the Prudential Tower beyond a stone bridge" className="w-full" />
+              <ParallaxLayer name="charles-basin" alt="Sailboats moored on the Charles River below the Back Bay skyline" className="w-full" />
             </ComicPanel>
             <NarrationBox dark tag="Boston, MA" className="absolute -bottom-6 -left-10 max-w-[15rem]">
               A new city. A new chapter.
@@ -203,17 +203,15 @@ function JourneyStage() {
         {/* New York: the street panel, the close-up it opens into, and the walk toward the train */}
         <div data-j="nyc" className="paper absolute inset-0">
           <div data-j="n-far" className="absolute inset-0">
-            <ParallaxLayer name="clouds" className="absolute left-[64vw] top-[calc(48px+6vh)] w-[14vw] opacity-80" />
-            <ParallaxLayer name="manhattan-skyline" className="absolute bottom-[7vh] left-[62vw] h-[46vh] w-auto" />
-            <ParallaxLayer name="nyc-skyline" className="absolute bottom-[7vh] left-[74vw] w-[22vw] opacity-80" />
+            <ParallaxLayer name="manhattan-bridge" className="absolute bottom-[7vh] left-[40vw] w-[66vw] opacity-80 [mask-image:linear-gradient(90deg,transparent,#000_35%)]" />
           </div>
           <span className="absolute inset-x-0 bottom-[7vh] h-0.5 bg-v-ink" />
           <div data-j="n-panel" className="absolute left-[5vw] top-[calc(48px+8vh)] w-[min(56vw,98vh)]">
             <ComicPanel reveal={null} label="A Lower East Side street">
               <div data-j="n-panel-art">
                 <ParallaxLayer
-                  name="nyc-street"
-                  alt="Jackson on a Lower East Side street lined with fire escapes and storefronts, the Empire State Building beyond and an elevated railway alongside"
+                  name="orchard-street"
+                  alt="Orchard Street on the Lower East Side, lined with fire escapes and shop signs"
                   className="w-full"
                 />
               </div>
@@ -222,14 +220,11 @@ function JourneyStage() {
           </div>
           <div className="absolute right-[5vw] top-[calc(48px+5vh)] flex w-[15vw] flex-col gap-5">
             <div data-j="n-close">
-              <ComicPanel reveal={null} label="Close-up: looking up at the buildings">
-                <ParallaxLayer name="portrait-up" alt="Close-up of Jackson looking up" className="w-full" />
+              <ComicPanel reveal={null} label="Fire escapes on Orchard Street">
+                <ParallaxLayer name="fire-escapes" alt="Fire escapes on a brick tenement at 97 Orchard Street" className="w-full" />
               </ComicPanel>
             </div>
             <NarrationBox dark>New York City, all my life, until Northeastern.</NarrationBox>
-          </div>
-          <div data-j="n-walker" className="absolute bottom-[4vh] left-[47vw] h-[44vh]">
-            <ParallaxLayer name="walking-full" alt="Jackson walking toward the train with his backpack" className="h-full w-auto" />
           </div>
         </div>
         <div data-j="lamps" className="absolute inset-0">
@@ -263,8 +258,8 @@ function JourneyStage() {
           <NarrationBox tag="New York" className="mb-4 max-w-[15rem]">Leaving the Lower East Side.</NarrationBox>
           <ComicPanel reveal={null} label="The train north">
             <ParallaxLayer
-              name="train-boston"
-              alt="Inside the train: Jackson at the window as a commuter rail runs beside the river and the Boston skyline appears"
+              name="northeast-corridor"
+              alt="Railway tracks and overhead wires on the Northeast Corridor"
               className="w-full"
             />
           </ComicPanel>
@@ -273,30 +268,26 @@ function JourneyStage() {
         {/* Northeastern: revealed behind the trolley as it crosses */}
         <div data-j="campus" className="absolute inset-0 overflow-hidden">
           <div data-j="c-inner" className="paper absolute inset-0">
-            <ParallaxLayer name="clouds" className="absolute left-[40vw] top-[calc(48px+8vh)] w-[14vw] opacity-70" />
-            <div data-j="c-isec" className="absolute bottom-[30vh] left-[1vw] w-[43vw]">
-              <ParallaxLayer name="isec" alt="ISEC, Northeastern's Interdisciplinary Science and Engineering Complex" className="w-full" />
-              <span data-tag className={`${tag} left-[30%] top-[6%]`}>ISEC</span>
+            {/* three prints at three depths */}
+            <div data-j="c-isec" className="absolute left-[24vw] top-[calc(48px+8vh)] w-[min(36vw,62vh)]">
+              <ComicPanel reveal={null} label="ISEC"><ParallaxLayer name="isec" alt="ISEC, Northeastern's Interdisciplinary Science and Engineering Complex" className="w-full" /></ComicPanel>
+              <span data-tag className={`${tag} -top-3 left-4 z-10`}>ISEC</span>
             </div>
-            <div data-j="c-exp" className="absolute bottom-[30vh] right-[1vw] w-[39vw]">
-              <ParallaxLayer name="exp" alt="EXP, Northeastern's science and engineering building" className="w-full" />
-              <span data-tag className={`${tag} right-[30%] top-[2%]`}>EXP</span>
+            <div data-j="c-exp" className="absolute right-[4vw] top-[calc(48px+13vh)] w-[min(31vw,54vh)]">
+              <ComicPanel reveal={null} label="Behrakis"><ParallaxLayer name="behrakis" alt="The glass front of the Behrakis Health Sciences Center" className="w-full" /></ComicPanel>
+              <span data-tag className={`${tag} -top-3 right-4 z-10`}>Behrakis</span>
             </div>
-            <span className="absolute inset-x-0 bottom-[7vh] h-0.5 bg-v-ink" />
-            <div data-j="c-pedx" className="absolute bottom-[7vh] left-[20vw] w-[60vw]">
-              <ParallaxLayer name="pedx-bridge" alt="The PedX bridge over the tracks" className="w-full" />
-              <span data-tag className={`${tag} left-[44%] top-[30%]`}>PedX</span>
+            <div data-j="c-pedx" className="absolute bottom-[4vh] left-[40vw] w-[min(42vw,72vh)]">
+              <ComicPanel reveal={null} label="PedX"><ParallaxLayer name="isec-bridge" alt="People crossing the pedestrian bridge toward campus" className="w-full" /></ComicPanel>
+              <span data-tag className={`${tag} -top-3 left-4 z-10`}>PedX</span>
             </div>
             <div data-j="c-note" className="absolute left-[4vw] top-[calc(48px+11vh)] max-w-[17rem]">
               <NarrationBox dark tag="Huntington Ave, Boston">Northeastern University.</NarrationBox>
             </div>
-            <div data-j="c-walker" className="absolute bottom-[3vh] left-[8vw] h-[40vh]">
-              <ParallaxLayer name="walking-full" className="h-full w-auto" />
-            </div>
           </div>
         </div>
         <div data-j="trolley" className="absolute bottom-[2vh] left-0 h-[62vh]">
-          <ParallaxLayer name="trolley" alt="A Green Line trolley crossing the frame" className="h-full w-auto" />
+          <Trolley />
         </div>
 
         {/* running head: where the camera is */}
