@@ -1,6 +1,8 @@
 import aftercare from "@/content/projects/aftercare.json";
+import dealwire from "@/content/projects/dealwire.json";
 import emptyneu from "@/content/projects/emptyneu.json";
 import hermit from "@/content/projects/hermit.json";
+import impactTrails from "@/content/projects/impact-trails.json";
 import l3 from "@/content/projects/l3.json";
 import pystruct from "@/content/projects/pystruct.json";
 import skyprint from "@/content/projects/skyprint.json";
@@ -23,9 +25,16 @@ type Raw = {
   timeline: { date: string; what: string; how: string }[];
 };
 
-export type Project = Raw & { kind: string; year: string; shot?: string; live?: string; tags: { value: string; label: string }[] };
+export type Project = Raw & { kind: string; year: string; shot?: string; live?: string; lab?: { id: string; title: string }; tags: { value: string; label: string }[] };
 
-const raw = [hermit, pystruct, l3, skyprint, aftercare, emptyneu, sprouted] as Raw[];
+const raw = [dealwire, hermit, pystruct, l3, impactTrails, skyprint, aftercare, emptyneu, sprouted] as Raw[];
+
+/** Projects whose core idea can be tried at /lab/. */
+const labs: Record<string, { id: string; title: string }> = {
+  dealwire: { id: "load", title: "a cache under load" },
+  hermit: { id: "rooms", title: "matching rooms to a business" },
+  pystruct: { id: "language", title: "stepping through a program" },
+};
 
 export const projects: Project[] = raw.map((p) => {
   const c = cases.find((c) => c.slug === p.slug);
@@ -36,6 +45,7 @@ export const projects: Project[] = raw.map((p) => {
     year: p.start.slice(0, 4),
     shot: c?.shot,
     live: c?.live,
+    lab: labs[p.slug],
     repo: c?.repo ?? cold?.repo ?? p.repo,
     tags: c?.tags ?? [],
   };

@@ -3,15 +3,14 @@ import Campus from "@/components/voyage/Campus";
 import { CaptainsLog, Epilogue } from "@/components/voyage/Closing";
 import Experience from "@/components/voyage/Experience";
 import Motion from "@/components/voyage/Motion";
-import { NewYork, Prologue, Transit } from "@/components/voyage/Opening";
+import Journey from "@/components/voyage/Journey";
+import { Prologue } from "@/components/voyage/Opening";
 import VoyageProgress from "@/components/voyage/VoyageProgress";
+import { pageMeta } from "@/lib/meta";
+import { page } from "@/lib/pages";
 import { SITE_URL, site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "My story",
-  description: `${site.description} His portfolio, told as a scroll-driven graphic novel: growing up in New York, moving to Boston for Northeastern, and Dealwire.`,
-  alternates: { canonical: "/story/" },
-};
+export const metadata: Metadata = pageMeta(page("/story/"));
 
 export const viewport: Viewport = { themeColor: "#FF7B26", colorScheme: "light" };
 
@@ -35,8 +34,7 @@ export default function Home() {
       <VoyageProgress />
       <main className="relative">
         <Prologue />
-        <NewYork />
-        <Transit />
+        <Journey />
         <Campus />
         <Experience />
         <CaptainsLog />

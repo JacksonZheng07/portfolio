@@ -304,23 +304,6 @@ export default function Effects() {
         links[wrapI(target)].focus({ preventScroll: true });
       };
 
-      // Autoplay: the active title's fill animation is the clock. Paused while you're at the helm or it's off screen.
-      const onFilled = (e: AnimationEvent) => {
-        if (e.animationName === "arc-fill" && links[wrapI(target)].contains(e.target as Node)) go(target + 1);
-      };
-      const hold = new Set<string>();
-      const pause = (why: string, on: boolean) => {
-        if (on) hold.add(why);
-        else hold.delete(why);
-        arc.classList.toggle("paused", hold.size > 0);
-      };
-      const onEnter = () => pause("hover", true);
-      const onLeave = () => pause("hover", false);
-      const onIn = (e: FocusEvent) => pause("focus", kbd(e.target as Element));
-      const onOut = () => pause("focus", kbd(document.activeElement) && arc.contains(document.activeElement));
-      const io = new IntersectionObserver(([en]) => pause("offscreen", !en.isIntersecting));
-      io.observe(arc);
-
       list.addEventListener("wheel", onWheel, { passive: false });
       list.addEventListener("pointerdown", onDown);
       list.addEventListener("pointermove", onMoveDrag);
@@ -329,17 +312,11 @@ export default function Effects() {
       list.addEventListener("click", onClick, true);
       list.addEventListener("focusin", onFocus);
       list.addEventListener("keydown", onKey);
-      arc.addEventListener("animationend", onFilled);
-      arc.addEventListener("pointerenter", onEnter);
-      arc.addEventListener("pointerleave", onLeave);
-      arc.addEventListener("focusin", onIn);
-      arc.addEventListener("focusout", onOut);
       wide.addEventListener("change", render);
       render();
       cleanups.push(() => {
         cancelAnimationFrame(raf);
         clearTimeout(settle);
-        io.disconnect();
         list.removeEventListener("wheel", onWheel);
         list.removeEventListener("pointerdown", onDown);
         list.removeEventListener("pointermove", onMoveDrag);
@@ -348,11 +325,6 @@ export default function Effects() {
         list.removeEventListener("click", onClick, true);
         list.removeEventListener("focusin", onFocus);
         list.removeEventListener("keydown", onKey);
-        arc.removeEventListener("animationend", onFilled);
-        arc.removeEventListener("pointerenter", onEnter);
-        arc.removeEventListener("pointerleave", onLeave);
-        arc.removeEventListener("focusin", onIn);
-        arc.removeEventListener("focusout", onOut);
         wide.removeEventListener("change", render);
       });
     }

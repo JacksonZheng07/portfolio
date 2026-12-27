@@ -1,0 +1,19 @@
+{
+  "slug": "impact-trails",
+  "name": "Impact Trails",
+  "tagline": "A gamified volunteering platform that turns community-reported issues into personalized volunteer quests. First place at HackBeanPot 2026.",
+  "start": "2026-03",
+  "end": "2026-04",
+  "skills": ["TypeScript", "Next.js", "React", "Supabase", "PostgreSQL"],
+  "overview": "People notice problems in their neighborhood, and other people want to volunteer, but the two rarely meet. Impact Trails takes the issues a community reports and turns them into quests matched to each volunteer.",
+  "contributions": [
+    "Led the five-person team that built it and took first place at HackBeanPot 2026.",
+    "Integrated the REST APIs that turn community-reported issues into personalized volunteer quests."
+  ],
+  "technical": [
+    { "area": "Product", "points": ["Community members report issues.", "Volunteers receive them as personalized quests."] },
+    { "area": "Stack", "points": ["TypeScript, Next.js and React on the front.", "Supabase and PostgreSQL behind it."] }
+  ],
+  "architecture": ["Community reports an issue", "REST API", "Supabase and PostgreSQL", "Personalized volunteer quest"],
+  "timeline": []
+}

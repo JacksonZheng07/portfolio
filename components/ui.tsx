@@ -8,7 +8,7 @@ export const wrap = "mx-auto max-w-[1200px] px-6";
 export const shadow =
   "shadow-[0_40px_80px_-24px_rgb(0_0_0/0.28),0_16px_32px_-16px_rgb(0_0_0/0.18)]";
 export const primary =
-  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#e64a12] transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
+  "group inline-flex items-center rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-ink hover:bg-[#ff713b] transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const outline =
   "group inline-flex items-center rounded-full px-6 py-3 text-[15px] font-semibold ring-1 transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 export const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -190,8 +190,10 @@ export function Sea({
 const paletteItems: PaletteItem[] = [
   { label: "Home", hint: "Page", href: "/" },
   { label: "Projects", hint: "Page", href: "/projects/" },
-  { label: "My voyage", hint: "Page", href: "/experience/" },
-  { label: "My story", hint: "Graphic novel", href: "/story/" },
+  { label: "The lab", hint: "Run something", href: "/lab/" },
+  { label: "Experience", hint: "Page", href: "/experience/" },
+  { label: "Résumé", hint: "Page and PDF", href: "/resume/" },
+  { label: "My story", hint: "Photo essay", href: "/story/" },
   ...projects.map((p) => ({ label: p.name, hint: p.kind, href: `/projects/${p.slug}/` })),
   { label: "Copy email", hint: site.email, copy: site.email },
   { label: "GitHub", hint: "github.com", href: site.github },
@@ -202,13 +204,13 @@ export function Nav() {
   return (
     // A detached pill that floats over the page as it scrolls underneath.
     <header className="pointer-events-none sticky top-0 z-30 -mb-[68px] h-[68px] px-3 pt-3">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/80 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between pointer-events-auto rounded-full bg-paper/95 pl-4 pr-4 sm:pl-5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.07] backdrop-blur-md sm:pr-2.5">
         <Link
           href="/"
           className="flex items-center gap-2 whitespace-nowrap text-base font-extrabold tracking-tight sm:text-lg"
         >
           <Ship className="size-7 -translate-y-0.5" />
-          <span className="max-[359px]:sr-only">
+          <span className="max-[420px]:sr-only">
             {site.name}
             <span className="text-accent">.</span>
           </span>
@@ -218,20 +220,23 @@ export function Nav() {
           className="flex items-center gap-3 text-sm font-medium sm:gap-6 md:gap-9"
         >
           <Palette items={paletteItems} />
-          <Link href="/projects/" className="hover:text-accent">
-            Projects
+          <Link href="/projects/" className="py-3 hover:text-accent">
+            Work
           </Link>
-          <Link href="/experience/" className="hover:text-accent">
-            Voyage
+          <Link href="/lab/" className="py-3 hover:text-accent">
+            Lab
           </Link>
-          <Link href="/story/" className="hover:text-accent">
+          <Link href="/experience/" className="py-3 hover:text-accent">
+            Experience
+          </Link>
+          <Link href="/story/" className="py-3 hover:text-accent">
             Story
           </Link>
           <a
             href="#contact"
             className="group hidden items-center rounded-full px-4 py-2 font-semibold ring-1 ring-ink/80 hover:bg-ink hover:text-white sm:inline-flex transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
           >
-            Get in touch
+            Contact
             <Arrow />
           </a>
         </nav>
@@ -256,8 +261,8 @@ export function Footer() {
               <span className="text-accent">.</span>
             </Link>
             <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-white/60">
-              Software engineer in {site.location}. Always up for talking
-              backends and infrastructure.
+              Have a hard systems problem, or just want to talk engineering?
+              I&apos;d love to hear from you.
             </p>
             <a
               href={`mailto:${site.email}`}
@@ -279,12 +284,27 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/projects/" className={link}>
-                  Projects
+                  Work
+                </Link>
+              </li>
+              <li>
+                <Link href="/lab/" className={link}>
+                  Lab
                 </Link>
               </li>
               <li>
                 <Link href="/experience/" className={link}>
-                  Voyage
+                  Experience
+                </Link>
+              </li>
+              <li>
+                <Link href="/resume/" className={link}>
+                  Résumé
+                </Link>
+              </li>
+              <li>
+                <Link href="/story/" className={link}>
+                  Story
                 </Link>
               </li>
             </ul>

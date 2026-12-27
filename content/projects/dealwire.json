@@ -1,0 +1,25 @@
+{
+  "slug": "dealwire",
+  "name": "Dealwire",
+  "tagline": "Backend and infrastructure for a commercial real-estate platform: the Gmail sync pipeline, the property data layer, and the MCP server teams build their AI workflows on.",
+  "start": "2026-05",
+  "end": "present",
+  "skills": ["TypeScript", "PostgreSQL", "Redis", "MCP", "Docker"],
+  "overview": "The platform had three things slowing it down. Gmail sync had a 176-day backlog, and one database scan was taking 61.6% of total execution time. Property data was spread across fragmented sources, and lookups were slow. And CI spent 10 minutes on setup most changes didn't need. The code is private, so this page describes the work without showing it.",
+  "contributions": [
+    "Resolved 16,500+ Gmail sync failures with PostgreSQL conflict handling, which cleared the 176-day backlog.",
+    "Removed the database scan that took 61.6% of total execution time.",
+    "Redesigned the data layer for 200K+ property records, merging fragmented sources into one model.",
+    "Put Redis in front of property lookups, making them 40× faster.",
+    "Scaled a TypeScript MCP server to 200+ production tools and 100K+ daily requests.",
+    "Reworked microservice CI tests to skip unneeded setup, from 10 minutes to 40 seconds."
+  ],
+  "technical": [
+    { "area": "Sync pipeline", "points": ["PostgreSQL conflict handling resolved the failing writes.", "The most expensive scan is gone from the hot path."] },
+    { "area": "Property data", "points": ["One centralized model for 200K+ records.", "Redis answers repeated lookups before they reach PostgreSQL."] },
+    { "area": "MCP server", "points": ["200+ typed tools in production.", "Teams build their own AI workflows on it."] },
+    { "area": "Delivery", "points": ["Tests skip setup the change doesn't need.", "CI feedback in 40 seconds."] }
+  ],
+  "architecture": ["Gmail API", "Sync worker", "PostgreSQL: one property model", "Redis: repeated lookups", "MCP server: 200+ tools", "AI workflows built by teams"],
+  "timeline": []
+}

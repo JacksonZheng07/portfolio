@@ -70,7 +70,6 @@ export const cases: Case[] = [
       { value: "15+", label: "typed AST node kinds" },
     ],
     stack: ["TypeScript", "Next.js", "React"],
-    repo: "https://github.com/JacksonZheng07/PyStruct",
     live: demos.pystruct,
     shot: "/shots/pystruct.webp",
   },

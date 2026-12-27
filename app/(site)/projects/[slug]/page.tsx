@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FlowDiagram from "@/components/FlowDiagram";
+import PipelineDiagram from "@/components/PipelineDiagram";
 import { Arrow, Chevron, Label, Lead, Screen, Ship, d, outline, primary, wrap } from "@/components/ui";
+import { pageMeta } from "@/lib/meta";
+import { page } from "@/lib/pages";
+import { SITE_URL, site } from "@/lib/site";
 import { projectBySlug, projects } from "@/lib/projects";
 
 export const dynamicParams = false;
@@ -12,12 +16,12 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = projectBySlug((await params).slug);
-  return p ? { title: p.name, description: p.tagline } : {};
+  return p ? pageMeta(page(`/projects/${p.slug}/`)) : {};
 }
 
-const sections = [
-  ["1.0", "Overview"],
-  ["2.0", "What I did"],
+const allSections = [
+  ["1.0", "The problem"],
+  ["2.0", "What I built"],
   ["3.0", "How it works"],
   ["4.0", "Build log"],
 ] as const;
@@ -25,12 +29,12 @@ const anchor = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={anchor(title)} data-reveal className="scroll-mt-24 grid gap-6 border-t border-line py-14 md:grid-cols-[220px_1fr] md:gap-12">
+    <section id={anchor(title)} data-reveal className="scroll-mt-24 grid gap-6 border-t border-line py-14 lg:grid-cols-[220px_1fr] lg:gap-12">
       <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-body">
         <span className="mr-3 font-mono tracking-normal text-accent">{n}</span>
         {title}
       </h2>
-      <div>{children}</div>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
@@ -40,6 +44,16 @@ export default async function CaseStudy({ params }: Props) {
   if (!p) notFound();
   const i = projects.indexOf(p);
   const nextUp = projects[(i + 1) % projects.length];
+  const sections = allSections.filter(([, title]) => title !== "Build log" || p.timeline.length > 0);
+  const work = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: p.name,
+    description: p.tagline,
+    url: `${SITE_URL}/projects/${p.slug}/`,
+    author: { "@type": "Person", name: site.name, url: SITE_URL },
+    keywords: p.skills.join(", "),
+  };
 
   return (
     <>
@@ -60,7 +74,7 @@ export default async function CaseStudy({ params }: Props) {
       <header className={`scallop-bottom -mt-[68px] bg-ink pt-[68px] text-white ${p.shot ? "pb-56 md:pb-72" : "pb-20"}`}>
         <div className={`${wrap} pt-12 md:pt-16`}>
           <Link href="/projects/" className="group inline-flex items-center text-sm font-semibold text-white/60 hover:text-white">
-            <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>All projects
+            <span className="mr-2 transition-transform group-hover:-translate-x-0.5">←</span>Back to projects
           </Link>
           <div data-intro className="mt-10">
             <Label light>{p.kind} · {p.year}</Label>
@@ -82,12 +96,10 @@ export default async function CaseStudy({ params }: Props) {
                 Source<Chevron />
               </a>
             )}
-            <ul className="flex flex-wrap gap-2 md:ml-4">
-              {p.skills.map((s) => (
-                <li key={s} className="rounded-full bg-white/10 px-3 py-1 text-[13px] text-white/80">{s}</li>
-              ))}
-            </ul>
           </div>
+          <p data-intro style={d(280)} className="mt-6 font-mono text-xs text-white/60">
+            Built with {p.skills.join(" · ")}
+          </p>
         </div>
       </header>
 
@@ -110,11 +122,11 @@ export default async function CaseStudy({ params }: Props) {
         )}
 
         <div className="mx-auto mt-16 max-w-5xl">
-          <Section n="1.0" title="Overview">
+          <Section n="1.0" title="The problem">
             <p className="text-xl leading-relaxed">{p.overview}</p>
           </Section>
 
-          <Section n="2.0" title="What I did">
+          <Section n="2.0" title="What I built">
             <ol className="grid gap-4">
               {p.contributions.map((c, k) => (
                 <li key={c} className="flex gap-5 text-[17px] leading-relaxed">
@@ -126,7 +138,17 @@ export default async function CaseStudy({ params }: Props) {
           </Section>
 
           <Section n="3.0" title="How it works">
-            <FlowDiagram steps={p.architecture} title={p.name} />
+            {p.slug === "dealwire" ? (
+              <div tabIndex={0} role="group" aria-label="Data flow diagram" className="overflow-x-auto rounded-2xl bg-white ring-1 ring-line"><PipelineDiagram /></div>
+            ) : (
+              <FlowDiagram steps={p.architecture} title={p.name} />
+            )}
+            {p.lab && (
+              <Link href={`/lab/#${p.lab.id}`} className="group mt-4 flex items-center justify-between gap-6 rounded-2xl bg-ink p-6 font-bold text-white hover:bg-accent hover:text-ink">
+                Try it in the lab: {p.lab.title}
+                <Arrow />
+              </Link>
+            )}
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {p.technical.map((t) => (
                 <div key={t.area} className="rounded-2xl bg-white p-6 ring-1 ring-line">
@@ -144,6 +166,7 @@ export default async function CaseStudy({ params }: Props) {
             </div>
           </Section>
 
+          {p.timeline.length > 0 && (
           <Section n="4.0" title="Build log">
             <ol data-timeline className="relative">
               <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-line" />
@@ -158,6 +181,7 @@ export default async function CaseStudy({ params }: Props) {
               ))}
             </ol>
           </Section>
+          )}
         </div>
 
         <Link href={`/projects/${nextUp.slug}/`} className="group mx-auto mt-6 flex max-w-5xl items-center justify-between gap-6 rounded-3xl bg-white p-8 ring-1 ring-line transition-colors hover:bg-ink hover:text-white md:p-10">
@@ -184,6 +208,7 @@ export default async function CaseStudy({ params }: Props) {
           </ol>
         </nav>
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(work) }} />
     </>
   );
 }

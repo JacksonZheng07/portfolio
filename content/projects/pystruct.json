@@ -12,7 +12,6 @@
     "Next.js",
     "React"
   ],
-  "repo": "https://github.com/JacksonZheng07/PyStruct",
   "notionUrl": "https://app.notion.com/p/390fa392363c817d8187e8483533ccca",
   "overview": "PyStruct is a Python-inspired programming language runtime written in TypeScript. It includes a tokenizer, recursive descent parser, AST representation, evaluator, lexical scoping, typed variables/functions, Python-style arithmetic and boolean semantics, built-ins such as print and type, property-based tests, and a browser-based IDE/playground.",
   "timeline": [
